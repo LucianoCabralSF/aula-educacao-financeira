@@ -180,6 +180,30 @@ tr.tot td{font-weight:700;background:var(--cell)}
 .gate input:focus{border-color:var(--gold);outline:none}
 .gate .btn{font-size:1.05rem;padding:12px;background:var(--navy);color:var(--onnavy);border-color:var(--navy);text-align:center}
 .gate .err{color:var(--bad);font-weight:600;min-height:1.4em}
+/* trava, modo professor e QR */
+.linkbtn{background:none;border:0;color:var(--muted);text-decoration:underline;font:600 .85rem var(--body);cursor:pointer;padding:0;align-self:flex-start}
+.gate input[type=password]{font:600 1.15rem var(--body);padding:12px 14px;border:2px solid var(--line);border-radius:10px;width:100%;background:var(--card);color:var(--fg)}
+.profbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}
+.estado{font:700 .75rem var(--mono);letter-spacing:.05em;border-radius:4px;padding:3px 8px}
+.estado.lib{background:var(--livesoft);color:var(--live)} .estado.blq{background:var(--badsoft);color:var(--bad)}
+.menu{position:relative}
+.menu-pop{position:absolute;bottom:calc(100% + 8px);right:0;width:300px;z-index:15;box-shadow:0 8px 30px rgba(0,0,0,.18)}
+.menu-pop label{display:flex;gap:10px;align-items:center;cursor:pointer;font-size:.92rem}
+body.modo-atv #nav,body.modo-atv #prev,body.modo-atv #next{display:none}
+body.modo-atv .ctrl-in{justify-content:center}
+.qrbox{position:fixed;inset:0;z-index:30;background:rgba(10,16,30,.82);display:flex;align-items:center;justify-content:center;padding:16px}
+.qrin{background:#fff;color:#14284B;border-radius:16px;padding:24px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;max-width:94vw;max-height:96vh;overflow:auto}
+.qrin h2{color:#14284B}
+.qrin .num{font-size:.85rem;word-break:break-all;color:#5B6578}
+.qrin img,.qrin canvas{display:block}
+.qrin .btn{background:#14284B;color:#fff;border-color:#14284B}
+.qrprint{position:fixed;inset:0;z-index:30;background:#fff;color:#14284B;overflow:auto;padding:24px}
+.qrgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.qrcard{border:1px solid #D7DDE8;border-radius:10px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;break-inside:avoid}
+.qrcard b{font:700 .8rem var(--mono);color:#B5841F}
+.qrcard span{font:800 1rem var(--display)}
+.qrcard small{font:500 .65rem var(--mono);color:#5B6578;word-break:break-all}
+@media print{body{overflow:visible;display:block;background:#fff}body>*:not(#qrPrint){display:none!important}.qrprint{position:static;padding:0}.noprint{display:none!important}.qrgrid{grid-template-columns:repeat(3,1fr)}}
 @media (max-width:860px){.two,.resumo{grid-template-columns:1fr}.three,.encs,.rules{grid-template-columns:1fr 1fr}}
 @media (max-width:640px){.brand{display:none}.barline{grid-template-columns:1fr;gap:2px}.three,.encs,.rules{grid-template-columns:1fr}.qrow{grid-template-columns:1fr}}
 </style>
@@ -198,6 +222,38 @@ tr.tot td{font-weight:700;background:var(--cell)}
     <button class="btn" type="submit">Entrar no curso</button>
     <p class="err" id="gateErr"></p>
   </form>
+</div>
+
+<div class="gate" id="lock">
+  <div class="card" style="max-width:520px;width:100%">
+    <span class="addr">EDUCAÇÃO FINANCEIRA · TURMA CF27-EDF4</span>
+    <h2 id="lockTit">Carregando…</h2>
+    <p id="lockTxt"></p>
+    <div class="row" id="lockAcoes"></div>
+    <form id="profForm" novalidate hidden style="display:flex;flex-direction:column;gap:10px">
+      <label class="lbl" for="profSenha">Senha do professor</label>
+      <input id="profSenha" type="password" autocomplete="current-password">
+      <button class="btn on" type="submit" style="text-align:center">Entrar como professor</button>
+      <p class="err" id="profErr" style="color:var(--bad);font-weight:600;min-height:1.4em"></p>
+    </form>
+    <button class="linkbtn" type="button" id="souProf" hidden>Sou o professor</button>
+  </div>
+</div>
+
+<div class="qrbox" id="qrBox" hidden>
+  <div class="qrin">
+    <span class="addr" id="qrRot"></span>
+    <h2 id="qrTit"></h2>
+    <div id="qrImg"></div>
+    <p class="num" id="qrUrl"></p>
+    <p>Aponte a câmera do celular para o código e faça a atividade.</p>
+    <button class="btn" type="button" id="qrFechar">Fechar</button>
+  </div>
+</div>
+
+<div class="qrprint" id="qrPrint" hidden>
+  <div class="row noprint" style="justify-content:space-between;margin-bottom:16px"><h2 style="color:#14284B">QR codes das atividades</h2><div class="row"><button class="btn on" type="button" id="qrImprimir">Imprimir</button><button class="btn" type="button" id="qrPrintFechar">Fechar</button></div></div>
+  <div class="qrgrid" id="qrGrid"></div>
 </div>
 
 <div class="bar">
@@ -541,10 +597,27 @@ tr.tot td{font-weight:700;background:var(--cell)}
   <div class="ctrl-in">
     <button class="btn" type="button" id="prev">← Anterior</button>
     <span class="pos" id="pos"></span>
+    <div class="profbar" id="profBar" hidden>
+      <span class="estado" id="pEstado"></span>
+      <button class="btn good" type="button" id="pLiberar">Liberar esta atividade</button>
+      <button class="btn" type="button" id="pQr">QR code</button>
+      <div class="menu"><button class="btn" type="button" id="pMenuBtn" aria-expanded="false">Painel</button>
+        <div class="card menu-pop" id="pMenu" hidden>
+          <b>Painel do professor</b>
+          <span class="hint" id="pResumo"></span>
+          <label><input type="checkbox" id="pVerTudo"> Mostrar as atividades ainda não liberadas (só nesta tela)</label>
+          <label><input type="checkbox" id="pCompleto"> Liberar o site completo para os alunos (fim do curso)</label>
+          <button class="btn" type="button" id="pImprimir">Ver e imprimir todos os QR codes</button>
+          <button class="btn" type="button" id="pSair">Sair do modo professor</button>
+          <span class="sync" id="pSync"></span>
+        </div>
+      </div>
+    </div>
     <button class="btn on" type="button" id="next">Próximo →</button>
   </div>
 </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU" crossorigin="anonymous"></script>
 <script>
 var AULA={
   chave:'aula-edfin',
@@ -566,6 +639,7 @@ var aluno=ler('nome',''),idade=ler('idade',0);
 var codigo=ler('codigo','');
 if(!codigo){var bytes=new Uint8Array(16);crypto.getRandomValues(bytes);codigo=[].map.call(bytes,function(b){return (b%36).toString(36)}).join('')+Date.now().toString(36);gravar('codigo',codigo)}
 function enviar(dados,el){
+  if(modo==='prof'){if(el){el.className='sync';el.textContent='(Modo professor: nada é gravado.)'}return Promise.resolve(false)}
   if(!aluno||!AULA.api){if(el&&!AULA.api){el.className='sync';el.textContent='(Registro na planilha ainda não ligado.)'}return Promise.resolve(false)}
   dados.nome=aluno;dados.codigo=codigo;
   if(el){el.className='sync';el.textContent='Salvando no painel da turma…'}
@@ -576,10 +650,20 @@ function enviar(dados,el){
 }
 
 // ---------- slides ----------
-var slides=[].slice.call(document.querySelectorAll('.slide')),atual=0,nav=$('nav');
-slides.forEach(function(s,i){var b=document.createElement('button');b.type='button';b.textContent=s.dataset.rotulo;
-  if(i>0&&s.dataset.enc!==slides[i-1].dataset.enc)b.className='sep';
-  b.addEventListener('click',function(){ir(i)});nav.appendChild(b)});
+// modo: 'prof' (professor, com senha) · 'atividade' (aluno pelo QR: só uma atividade) · 'aluno' (site completo liberado) · 'bloqueado'
+var modo='',P=new URLSearchParams(location.search),ATV=(P.get('a')||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+var BASE=location.origin+location.pathname;
+var todos=[].slice.call(document.querySelectorAll('.slide')),slides=[],atual=0,nav=$('nav');
+var CFG={liberadas:[],completo:false},senhaProf=ler('senhaProf',''),verTudo=false;
+function liberada(id){return CFG.liberadas.indexOf(id)>=0}
+function montarDeck(lista,idAtual){
+  todos.forEach(function(s){s.hidden=lista.indexOf(s)<0});
+  slides=lista;nav.innerHTML='';
+  lista.forEach(function(s,i){var b=document.createElement('button');b.type='button';b.textContent=(modo==='prof'&&s.id!=='inicio'&&!liberada(s.id)?'○ ':'')+s.dataset.rotulo;
+    if(i>0&&s.dataset.enc!==lista[i-1].dataset.enc)b.className='sep';
+    b.addEventListener('click',function(){ir(i)});nav.appendChild(b)});
+  var k=lista.findIndex(function(s){return s.id===idAtual});ir(k>=0?k:0);
+}
 var aoEntrar={};
 function ir(i){
   i=Math.max(0,Math.min(slides.length-1,i));atual=i;
@@ -587,17 +671,19 @@ function ir(i){
   var bts=nav.querySelectorAll('button');bts.forEach(function(b,k){b.classList.toggle('on',k===i)});
   var b=bts[i];if(b)nav.scrollLeft=b.offsetLeft-nav.clientWidth/2+b.offsetWidth/2;
   $('progress').style.width=((i+1)/slides.length*100)+'%';
-  $('pos').textContent=(i+1)+' / '+slides.length;
+  $('pos').textContent=modo==='atividade'?'Terminou? Olhe para o telão.':(i+1)+' / '+slides.length;
+  if(modo==='prof')atualizarProf();
   $('prev').disabled=i===0;$('next').disabled=i===slides.length-1;
   slides[i].scrollTop=0;
   if(aoEntrar[slides[i].id])aoEntrar[slides[i].id]();
   try{history.replaceState(null,'','#'+slides[i].id)}catch(e){}
 }
-function irPara(id){var k=slides.findIndex(function(s){return s.id===id});if(k>=0)ir(k)}
+function irPara(id){var k=slides.findIndex(function(s){return s.id===id});if(k>=0)ir(k);else if(modo==='atividade')location.href=BASE+'?a='+id}
 $('prev').addEventListener('click',function(){ir(atual-1)});
 $('next').addEventListener('click',function(){ir(atual+1)});
 addEventListener('keydown',function(e){
-  if(!$('gate').hidden||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
+  if(e.key==='Escape'){$('qrBox').hidden=true;$('pMenu').hidden=true;return}
+  if(!$('gate').hidden||!$('lock').hidden||!$('qrBox').hidden||!$('qrPrint').hidden||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
   if(e.key==='ArrowRight'||e.key==='PageDown'||(e.key===' '&&!/BUTTON|LABEL/.test(document.activeElement.tagName))){e.preventDefault();ir(atual+1)}
   if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();ir(atual-1)}
 });
@@ -606,7 +692,6 @@ $('deck').addEventListener('touchstart',function(e){toque={x:e.touches[0].client
 $('deck').addEventListener('touchend',function(e){if(!toque)return;var dx=e.changedTouches[0].clientX-toque.x,dy=e.changedTouches[0].clientY-toque.y;
   if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.5&&!e.target.closest('.tablewrap,input,textarea,select,.seg'))ir(atual+(dx<0?1:-1));toque=null});
 document.addEventListener('click',function(e){var b=e.target.closest('[data-ir]');if(b)irPara(b.dataset.ir)});
-var inicio=slides.findIndex(function(s){return '#'+s.id===location.hash});
 
 // ---------- componentes reutilizados ----------
 function flips(el,itens){
@@ -1007,7 +1092,10 @@ $('plEnviar').addEventListener('click',function(){
 function aplicarIdade(){contaIdade();cartaoIdade();if(idade>=13&&idade<=29)$('rdIdade').value=idade;desenharRenda();$('hNome').textContent=aluno||'Você'}
 
 // ---------- entrada com nome ----------
-function mostrarAluno(){$('me').hidden=!aluno;$('meNome').textContent=aluno.split(' ')[0];$('gate').hidden=!!aluno||!AULA.api;if(!$('gate').hidden)$('gateNome').focus();aplicarIdade()}
+function mostrarAluno(){
+  var deAluno=modo==='aluno'||modo==='atividade';
+  $('me').hidden=!(deAluno&&aluno)&&modo!=='prof';$('meNome').textContent=modo==='prof'?'Professor':aluno.split(' ')[0];$('meTrocar').hidden=modo==='prof';
+  $('gate').hidden=!deAluno||!!aluno||!AULA.api;if(!$('gate').hidden)$('gateNome').focus();aplicarIdade()}
 $('gateForm').addEventListener('submit',function(e){
   e.preventDefault();var nome=$('gateNome').value.replace(/\s+/g,' ').trim(),id=parseInt($('gateIdade').value,10);
   if(nome.length<3||nome.indexOf(' ')<0){$('gateErr').textContent='Digite seu nome e sobrenome.';return}
@@ -1016,7 +1104,105 @@ $('gateForm').addEventListener('submit',function(e){
 });
 $('meTrocar').addEventListener('click',function(){aluno='';try{localStorage.removeItem(AULA.chave+'-nome')}catch(err){}$('gateNome').value='';$('gateIdade').value='';mostrarAluno()});
 
-ir(inicio>=0?inicio:0);mostrarAluno();
+// =============== MODOS: TRAVA, PROFESSOR, ATIVIDADE PELO QR ===============
+function post(d){return fetch(AULA.api,{method:'POST',body:JSON.stringify(d)}).then(function(r){return r.json()})}
+function trava(tit,txt,acoes,mostrarProf){
+  $('lock').hidden=false;$('lockTit').textContent=tit;$('lockTxt').innerHTML=txt||'';
+  $('lockAcoes').innerHTML='';(acoes||[]).forEach(function(a){var b=document.createElement('button');b.type='button';b.className='btn on';b.textContent=a[0];b.onclick=a[1];$('lockAcoes').appendChild(b)});
+  $('souProf').hidden=!mostrarProf||!$('profForm').hidden;
+}
+function recarregar(){location.reload()}
+function hashId(){return location.hash.replace('#','')}
+
+function entrarProf(){
+  modo='prof';$('lock').hidden=true;$('profBar').hidden=false;$('pos').hidden=true;
+  $('pCompleto').checked=CFG.completo;$('pVerTudo').checked=verTudo;
+  deckProf(hashId());mostrarAluno();
+}
+// Professor vê: início, o que já liberou e a próxima atividade a liberar (ou tudo, se marcar "mostrar")
+function deckProf(idAtual){
+  var ativs=todos.filter(function(s){return s.id!=='inicio'});
+  var prox=ativs.find(function(s){return !liberada(s.id)});
+  montarDeck(todos.filter(function(s){return verTudo||s.id==='inicio'||liberada(s.id)||s===prox}),idAtual||(slides[atual]&&slides[atual].id));
+  $('pResumo').textContent=CFG.liberadas.length+' de '+ativs.length+' atividades liberadas. Site completo para os alunos: '+(CFG.completo?'SIM':'NÃO')+'.';
+}
+function atualizarProf(){
+  var s=slides[atual],ini=!s||s.id==='inicio',lib=s&&liberada(s.id);
+  $('pEstado').hidden=$('pLiberar').hidden=$('pQr').hidden=ini;
+  if(ini)return;
+  $('pEstado').className='estado '+(lib?'lib':'blq');$('pEstado').textContent=lib?'LIBERADA':'BLOQUEADA';
+  $('pLiberar').textContent=lib?'Bloquear':'Liberar esta atividade';$('pLiberar').className='btn '+(lib?'':'good');
+  $('pQr').disabled=!lib;$('pQr').title=lib?'':'Libere a atividade para mostrar o QR code';
+}
+function salvarCfg(nova){
+  $('pSync').className='sync';$('pSync').textContent='Salvando…';
+  return post({acao:'config',senha:senhaProf,liberadas:nova.liberadas,completo:nova.completo}).then(function(j){
+    if(!j.ok){$('pSync').className='sync err';$('pSync').textContent=j.erro||'Não consegui salvar.';return false}
+    CFG={liberadas:j.liberadas,completo:j.completo};$('pSync').className='sync ok';$('pSync').textContent='Salvo.';$('pCompleto').checked=CFG.completo;return true;
+  }).catch(function(){$('pSync').className='sync err';$('pSync').textContent='Sem internet. Tente de novo.';return false});
+}
+$('pLiberar').addEventListener('click',function(){
+  var s=slides[atual],b=this;if(!s||s.id==='inicio')return;
+  var lib=liberada(s.id),lista=lib?CFG.liberadas.filter(function(x){return x!==s.id}):CFG.liberadas.concat([s.id]);
+  b.disabled=true;b.textContent='Salvando…';
+  salvarCfg({liberadas:lista,completo:CFG.completo}).then(function(ok){b.disabled=false;deckProf(s.id);if(ok&&!lib)mostrarQr(s);if(!ok)alert('Não consegui salvar. Confira a internet e tente de novo.')});
+});
+$('pQr').addEventListener('click',function(){mostrarQr(slides[atual])});
+$('pMenuBtn').addEventListener('click',function(){var m=$('pMenu');m.hidden=!m.hidden;this.setAttribute('aria-expanded',!m.hidden)});
+$('pVerTudo').addEventListener('change',function(){verTudo=this.checked;deckProf()});
+$('pCompleto').addEventListener('change',function(){var c=this.checked;
+  if(c&&!confirm('Liberar o site completo para os alunos? Todos poderão ver todas as atividades pelo link.')){this.checked=false;return}
+  salvarCfg({liberadas:CFG.liberadas,completo:c}).then(function(){deckProf()})});
+$('pSair').addEventListener('click',function(){senhaProf='';try{localStorage.removeItem(AULA.chave+'-senhaProf')}catch(e){}location.href=BASE});
+
+// QR codes
+function urlAtv(s){return BASE+'?a='+s.id}
+function tituloAtv(s){var h=s.querySelector('h2');return h?h.textContent:s.dataset.rotulo}
+function desenharQr(el,texto,tam){el.innerHTML='';if(typeof QRCode==='undefined'){el.textContent='(Não consegui gerar o QR code: confira a internet.)';return}
+  new QRCode(el,{text:texto,width:tam,height:tam,colorDark:'#14284B',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M})}
+function mostrarQr(s){if(!s)return;$('qrRot').textContent=s.dataset.rotulo.toUpperCase();$('qrTit').textContent=tituloAtv(s);$('qrUrl').textContent=urlAtv(s);
+  $('qrBox').hidden=false;desenharQr($('qrImg'),urlAtv(s),Math.max(200,Math.min(innerHeight-260,innerWidth-80,560)));$('qrFechar').focus()}
+$('qrFechar').addEventListener('click',function(){$('qrBox').hidden=true});
+$('qrBox').addEventListener('click',function(e){if(e.target===this)this.hidden=true});
+$('pImprimir').addEventListener('click',function(){$('pMenu').hidden=true;$('qrPrint').hidden=false;
+  var ativs=todos.filter(function(s){return s.id!=='inicio'});
+  $('qrGrid').innerHTML=ativs.map(function(s,i){return '<div class="qrcard"><b>'+esc(s.dataset.rotulo)+'</b><div id="qrc'+i+'"></div><span>'+esc(tituloAtv(s))+'</span><small>'+esc(urlAtv(s))+'</small></div>'}).join('');
+  ativs.forEach(function(s,i){desenharQr($('qrc'+i),urlAtv(s),170)})});
+$('qrImprimir').addEventListener('click',function(){print()});
+$('qrPrintFechar').addEventListener('click',function(){$('qrPrint').hidden=true});
+
+// Login do professor
+function pedirSenha(){$('profForm').hidden=false;$('souProf').hidden=true;$('profSenha').focus()}
+$('souProf').addEventListener('click',pedirSenha);
+$('profForm').addEventListener('submit',function(e){e.preventDefault();var s=$('profSenha').value.trim();if(!s)return;
+  var b=this.querySelector('button');b.disabled=true;$('profErr').textContent='Conferindo…';
+  post({acao:'login',senha:s}).then(function(j){b.disabled=false;
+    if(!j.ok){$('profErr').textContent=j.erro||'Senha incorreta.';return}
+    senhaProf=s;gravar('senhaProf',s);CFG={liberadas:j.liberadas,completo:j.completo};$('profErr').textContent='';entrarProf()})
+  .catch(function(){b.disabled=false;$('profErr').textContent='Sem internet. Tente de novo.'})});
+
+function iniciar(){
+  trava('Carregando…','');
+  fetch(AULA.api).then(function(r){return r.json()}).then(function(c){
+    CFG={liberadas:c.liberadas||[],completo:!!c.completo};
+    if(senhaProf&&!ATV){
+      return post({acao:'login',senha:senhaProf}).then(function(j){
+        if(j.ok){CFG={liberadas:j.liberadas,completo:j.completo};entrarProf()}
+        else{senhaProf='';try{localStorage.removeItem(AULA.chave+'-senhaProf')}catch(e){}trava('Modo professor','A senha mudou. Entre de novo.',[],true);pedirSenha()}});
+    }
+    if(ATV){
+      var s=todos.find(function(x){return x.id===ATV&&x.id!=='inicio'});
+      if(!s){trava('Atividade não encontrada','Confira o QR code e tente de novo.',[],true);return}
+      if(!CFG.completo&&!liberada(ATV)){trava('Esta atividade ainda não foi liberada','Espere o professor liberar e toque em <b>Tentar de novo</b>.',[['Tentar de novo',recarregar]],true);return}
+      modo='atividade';document.body.classList.add('modo-atv');$('lock').hidden=true;montarDeck([s],s.id);mostrarAluno();return;
+    }
+    if(CFG.completo){modo='aluno';$('lock').hidden=true;montarDeck(todos,hashId());mostrarAluno();return}
+    modo='bloqueado';
+    trava('O curso está acontecendo','As atividades abrem pelos <b>QR codes</b> que o professor mostra no telão. O site completo será liberado para você no final do curso.',[],true);
+    if(P.has('prof'))pedirSenha();
+  }).catch(function(){trava('Não consegui carregar','Confira a internet e tente de novo.',[['Tentar de novo',recarregar]],true)});
+}
+iniciar();
 })();
 </script>
 </body>

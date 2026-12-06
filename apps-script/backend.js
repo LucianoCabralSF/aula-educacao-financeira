@@ -32,8 +32,51 @@ var TEXTOS = {
 // Para liberar o aluno em outro computador, apague o código dele na planilha.
 var FIXAS = ['Aluno', 'Idade', 'Entrou em', 'Última atividade'];
 
-function doGet() {
-  return json({ ok: true, servico: 'aula-educacao-financeira' });
+// Aba "Controle" (só o professor mexe): B1 = senha do professor,
+// B2 = atividades liberadas (códigos separados por vírgula, ex.: e1b1,e1b2),
+// B3 = SIM/NÃO (site completo liberado para os alunos). Pode ser editada direto na planilha.
+var CONTROLE = 'Controle';
+var ATIVIDADES = ['e1b1', 'e1b2', 'e1b3', 'e1b4', 'e1q', 'e2b5', 'e2b6', 'e2b7', 'e2b8', 'e2q',
+  'e3b9', 'e3b10', 'e3b11', 'e3q', 'e3b12'];
+
+function soValidas(lista) {
+  return ATIVIDADES.filter(function (a) { return lista.indexOf(a) >= 0; });
+}
+
+function lerControle() {
+  var aba = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(CONTROLE);
+  if (!aba) return { senha: '', liberadas: [], completo: false };
+  var v = aba.getRange('B1:B3').getValues();
+  return {
+    senha: String(v[0][0] || '').trim(),
+    liberadas: soValidas(String(v[1][0] || '').toLowerCase().split(/[\s,;]+/)),
+    completo: chave(v[2][0]) === 'sim'
+  };
+}
+
+function senhaCerta(senha) {
+  var c = lerControle();
+  var ok = c.senha && String(senha || '') === c.senha;
+  if (!ok) Utilities.sleep(1500); // atrasa quem tenta adivinhar
+  return ok;
+}
+
+function doGet(e) {
+  var c = lerControle();
+  return json({ ok: true, liberadas: c.liberadas, completo: c.completo });
+}
+
+// Ações do professor: {acao:'login', senha} e {acao:'config', senha, liberadas:[...], completo}
+function acaoProfessor(d) {
+  if (!senhaCerta(d.senha)) return json({ ok: false, erro: 'Senha incorreta.' });
+  if (d.acao === 'config') {
+    if (!Array.isArray(d.liberadas) || typeof d.completo !== 'boolean') return json({ ok: false, erro: 'Valores inválidos.' });
+    var aba = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(CONTROLE);
+    aba.getRange('B2:B3').setNumberFormat('@')
+      .setValues([[soValidas(d.liberadas.map(String)).join(',')], [d.completo ? 'SIM' : 'NÃO']]);
+  }
+  var c = lerControle();
+  return json({ ok: true, liberadas: c.liberadas, completo: c.completo });
 }
 
 // Recebe {nome, codigo, idade?, etapa?, valor?, textos?}; guarda a melhor tentativa de cada etapa
@@ -42,6 +85,7 @@ function doPost(e) {
   lock.waitLock(10000);
   try {
     var d = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    if (d.acao === 'login' || d.acao === 'config') return acaoProfessor(d);
     var nome = limpar(d.nome, 60);
     if (!nome) return json({ ok: false, erro: 'Informe o nome.' });
     var codigo = String(d.codigo || '');
