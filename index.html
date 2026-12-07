@@ -204,6 +204,38 @@ td input[type=text]{width:100%}
 tr.tot td{font-weight:700;background:var(--cell)}
 input.n{width:90px}
 .so-cel{display:none}
+/* atividades no celular: alvos de toque grandes (mínimo 44 px) e opções empilhadas */
+@media (max-width:640px){
+  .atv-in{gap:14px;font-size:17px}
+  .atv-in .card{padding:16px}
+  .atv-in .btn{min-height:48px;font-size:1rem;padding:10px 16px;text-align:center;justify-content:center}
+  .atv-in .btn.sm{min-height:44px}
+  .atv-in .row>.btn.on,.atv-in .row>.btn:not(.sm){flex:1 1 auto}
+  .atv-in input[type=text],.atv-in input[type=number],.atv-in select,.atv-in textarea{font-size:16px;min-height:48px;padding:10px 12px}
+  .atv-in .row>label{width:100%}
+  .atv-in .row>input.money{flex:1;width:auto}
+  .atv-in .chip{min-height:44px;padding:10px 16px;font-size:.95rem}
+  .atv-in .chips{gap:10px}
+  /* questionário: Nunca / Às vezes / Sempre ocupam a largura toda */
+  .atv-in .qrow{gap:8px;padding:12px 0}
+  .atv-in .qrow .seg{display:flex;width:100%}
+  .atv-in .qrow .seg button{flex:1;min-height:46px;font-size:.95rem}
+  .atv-in .seg{display:flex;width:100%}
+  .atv-in .seg button{flex:1;min-height:46px;font-size:.9rem;padding:8px 6px}
+  /* quiz e perguntas de escolha: uma opção por linha, botão inteiro */
+  .atv-in .q .opts,#fatOpts,#apOpts{flex-direction:column;align-items:stretch}
+  .atv-in .q .opts .btn,#fatOpts .btn,#apOpts .btn{width:100%;text-align:left;justify-content:flex-start}
+  /* cartões em sequência (necessidade x desejo, golpe ou seguro): dois botões grandes */
+  .seqcard .row .btn[data-v]{flex:1 1 40%;min-height:58px;font-size:1.05rem}
+  .seqcard .btn[data-prox],.seqcard .btn[data-rec]{width:100%;min-height:52px}
+  .atv-in .item-big{font-size:1.35rem}
+  .atv-in input[type=checkbox]{width:26px;height:26px}
+  .atv-in .check{padding:6px 0;font-size:1rem}
+  .atv-in input[type=range]{height:36px}
+  .holerite{font-size:.95rem}
+  .holerite table td,.holerite table th{padding:8px}
+  .resumo,.three{grid-template-columns:1fr}
+}
 @media (max-width:640px){
   .cartoes{border:0;background:none;overflow:visible}
   .cartoes table,.cartoes tbody{display:block;width:100%}
@@ -213,7 +245,7 @@ input.n{width:90px}
   .cartoes td[data-l]::before{content:attr(data-l);font:700 .68rem var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
   .cartoes td.cheia{grid-column:1/-1}
   .cartoes td.acao{grid-column:1/-1;align-items:flex-end}
-  .cartoes td.acao .btn.sm{width:auto;min-height:36px;padding:4px 14px}
+  .cartoes td.acao .btn.sm{width:auto;min-height:44px;padding:6px 16px}
   .cartoes td.gasto{font-weight:600;font-size:1.05rem;order:-1}
   .cartoes select{padding-left:8px;padding-right:4px}
   .cartoes td.res:empty{display:none}
@@ -603,10 +635,10 @@ body.modo-atv .ctrl-in{justify-content:center}
   </div>
   <div class="card">
     <h3>Meus compromissos</h3>
-    <label class="check"><input type="checkbox" id="cp1"> Vou <b>guardar primeiro</b>, assim que receber.</label>
-    <label class="check"><input type="checkbox" id="cp2"> Vou esperar <b>24 horas</b> antes de comprar o que não preciso.</label>
-    <label class="check"><input type="checkbox" id="cp3"> Digo <b>não às apostas</b>: a casa sempre ganha.</label>
-    <label class="check"><input type="checkbox" id="cp4"> Antes de parcelar, comparo com o <b>preço à vista</b>.</label>
+    <label class="check"><input type="checkbox" id="cp1"><span>Vou <b>guardar primeiro</b>, assim que receber.</span></label>
+    <label class="check"><input type="checkbox" id="cp2"><span>Vou esperar <b>24 horas</b> antes de comprar o que não preciso.</span></label>
+    <label class="check"><input type="checkbox" id="cp3"><span>Digo <b>não às apostas</b>: a casa sempre ganha.</span></label>
+    <label class="check"><input type="checkbox" id="cp4"><span>Antes de parcelar, comparo com o <b>preço à vista</b>.</span></label>
     <label for="plPasso"><b>Meu primeiro passo, já amanhã:</b></label>
     <textarea id="plPasso" maxlength="400" placeholder="Ex.: separar R$ 20 da mesada no dia que receber e guardar na conta que rende."></textarea>
     <div class="row"><button class="btn on" type="button" id="plEnviar">Enviar minha entrega final</button></div>
