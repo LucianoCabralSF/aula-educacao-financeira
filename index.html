@@ -419,6 +419,7 @@ body.modo-atv .ctrl-in{justify-content:center}
     <span style="flex:1"></span>
     <button class="icone" type="button" id="btnMus" title="Caixa de música">♪ Música</button>
     <button class="icone" type="button" id="btnTema" title="Modo claro ou escuro">Modo escuro</button>
+    <button class="icone" type="button" id="btnTela" title="Tela cheia (tecla F)" hidden>Tela cheia</button>
     <div class="me" id="me" hidden><span>Olá, <b id="meNome"></b></span><button type="button" id="meTrocar">trocar</button></div>
   </div>
   <div class="progress" id="progress"></div>
@@ -1647,6 +1648,7 @@ document.querySelectorAll('[data-ref]').forEach(function(box){var n=box.dataset.
 // ---------- idade e entrada com nome ----------
 function aplicarIdade(){if(idade>=13&&idade<=29)$('rdIdade').value=idade;desenharRenda();$('hNome').textContent=aluno||'Você'}
 function mostrarAluno(){
+  botaoTela();
   var deAluno=modo==='aluno'||modo==='atividade';
   $('me').hidden=!((deAluno&&aluno)||modo==='prof');$('meNome').textContent=modo==='prof'?'Professor':aluno.split(' ')[0];$('meTrocar').hidden=modo==='prof';
   $('gate').hidden=!deAluno||!!aluno||DEMO||!AULA.api;if(!$('gate').hidden)$('gateNome').focus();aplicarIdade()}
@@ -1685,6 +1687,23 @@ var tema=ler('tema','claro');
 function aplicarTema(){document.documentElement.dataset.theme=tema==='escuro'?'dark':'light';$('btnTema').textContent=tema==='escuro'?'Modo claro':'Modo escuro'}
 $('btnTema').addEventListener('click',function(){tema=tema==='escuro'?'claro':'escuro';gravar('tema',tema);aplicarTema()});
 aplicarTema();
+// tela cheia: esconde a barra de endereços. O navegador só deixa entrar depois de um clique ou tecla,
+// então o site entra sozinho no primeiro clique da apresentação (e o botão liga/desliga quando quiser)
+var telaAuto=true,podeTela=!!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
+function emTela(){return !!(document.fullscreenElement||document.webkitFullscreenElement)}
+function telaCheia(on){var d=document.documentElement;try{
+  if(on&&!emTela()){var r=(d.requestFullscreen||d.webkitRequestFullscreen).call(d);if(r&&r.catch)r.catch(function(){})}
+  else if(!on&&emTela())(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}}
+function botaoTela(){$('btnTela').hidden=!podeTela||modo==='atividade'||modo==='bloqueado'||!modo;$('btnTela').textContent=emTela()?'Sair da tela cheia':'Tela cheia'}
+document.addEventListener('fullscreenchange',botaoTela);document.addEventListener('webkitfullscreenchange',botaoTela);
+$('btnTela').addEventListener('click',function(){telaAuto=false;telaCheia(!emTela())});
+function telaNoPrimeiroClique(e){
+  if(!telaAuto||!podeTela||(modo!=='prof'&&modo!=='aluno')||innerWidth<=760)return;
+  if(e.type==='keydown'&&(e.key==='Escape'||e.key==='f'||e.key==='F'||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))return;
+  if(e.target&&e.target.closest&&e.target.closest('#btnTela'))return;
+  telaAuto=false;telaCheia(true)}
+addEventListener('pointerdown',telaNoPrimeiroClique,true);addEventListener('keydown',telaNoPrimeiroClique,true);
+addEventListener('keydown',function(e){if((e.key==='f'||e.key==='F')&&podeTela&&(modo==='prof'||modo==='aluno')&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&!e.ctrlKey&&!e.metaKey&&!e.altKey){telaAuto=false;telaCheia(!emTela())}});
 function entrarProf(){
   modo='prof';$('lock').hidden=true;$('profBar').hidden=false;$('pos').hidden=true;
   $('pCompleto').checked=CFG.completo;$('pVerTudo').checked=verTudo;
