@@ -62,8 +62,86 @@ function senhaCerta(senha) {
 }
 
 function doGet(e) {
+  var atv = e && e.parameter && e.parameter.parcial;
+  if (atv) return json(parcial(String(atv)));
   var c = lerControle();
   return json({ ok: true, liberadas: c.liberadas, completo: c.completo });
+}
+
+// ---------- respostas anônimas (para o painel parcial do telão) ----------
+// Aba "Respostas": uma linha por aluno e por atividade, sem nome. A chave é um resumo (hash) do
+// código do navegador; o painel só recebe os totais, nunca linhas individuais.
+var RESPOSTAS = 'Respostas';
+var MIN_PARA_MOSTRAR = 3; // com menos de 3 respostas daria para adivinhar quem respondeu
+
+function abaRespostas() {
+  var p = SpreadsheetApp.getActiveSpreadsheet();
+  var aba = p.getSheetByName(RESPOSTAS);
+  if (!aba) {
+    aba = p.insertSheet(RESPOSTAS);
+    aba.getRange(1, 1, 1, 4).setValues([['Chave anônima', 'Atividade', 'Respostas', 'Quando']])
+      .setFontWeight('bold').setBackground('#4A609D').setFontColor('#FFFFFF');
+    aba.setFrozenRows(1);
+  }
+  return aba;
+}
+
+function respostasValidas(r) {
+  if (!r || typeof r !== 'object' || Array.isArray(r)) return null;
+  var ks = Object.keys(r);
+  if (ks.length > 40) return null;
+  var limpo = {};
+  for (var i = 0; i < ks.length; i++) {
+    var k = ks[i], v = r[k];
+    if (!/^[a-z0-9_]{1,20}$/.test(k)) return null;
+    if (typeof v === 'number' && isFinite(v)) limpo[k] = Math.round(v * 100) / 100;
+    else if (typeof v === 'string') limpo[k] = limpar(v, 80);
+    else if (Array.isArray(v) && v.length <= 12) limpo[k] = v.map(function (x) { return limpar(x, 80); });
+    else return null;
+  }
+  return limpo;
+}
+
+function salvarRespostas(atv, codigo, respostas) {
+  if (ATIVIDADES.indexOf(atv) < 0) return;
+  var r = respostasValidas(respostas);
+  if (!r) return;
+  var hash = Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, codigo)).slice(0, 16);
+  var chave = atv + '|' + hash;
+  var aba = abaRespostas();
+  var agora = Utilities.formatDate(new Date(), 'America/Manaus', 'dd/MM/yyyy HH:mm:ss');
+  var achou = aba.getRange('A:A').createTextFinder(chave).matchEntireCell(true).findNext();
+  var linha = achou ? achou.getRow() : aba.getLastRow() + 1;
+  aba.getRange(linha, 1, 1, 4).setNumberFormat('@').setValues([[chave, atv, JSON.stringify(r), agora]]);
+  CacheService.getScriptCache().remove('parcial_' + atv);
+}
+
+// Totais de uma atividade: {n, k:{pergunta:{total, c:{resposta:quantos}}}}
+function parcial(atv) {
+  if (ATIVIDADES.indexOf(atv) < 0) return { ok: false, erro: 'Atividade desconhecida.' };
+  var cache = CacheService.getScriptCache();
+  var guardado = cache.get('parcial_' + atv);
+  if (guardado) return JSON.parse(guardado);
+  var aba = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(RESPOSTAS);
+  var n = 0, k = {};
+  if (aba && aba.getLastRow() > 1) {
+    var linhas = aba.getRange(2, 2, aba.getLastRow() - 1, 2).getValues();
+    linhas.forEach(function (l) {
+      if (l[0] !== atv) return;
+      var r;
+      try { r = JSON.parse(l[1]); } catch (e) { return; }
+      n++;
+      Object.keys(r).forEach(function (p) {
+        var v = r[p], lista = Array.isArray(v) ? v : [v];
+        if (!k[p]) k[p] = { total: 0, c: {} };
+        k[p].total++;
+        lista.forEach(function (x) { x = String(x); k[p].c[x] = (k[p].c[x] || 0) + 1; });
+      });
+    });
+  }
+  var res = n < MIN_PARA_MOSTRAR ? { ok: true, n: n, poucos: true, min: MIN_PARA_MOSTRAR } : { ok: true, n: n, k: k };
+  cache.put('parcial_' + atv, JSON.stringify(res), 4);
+  return res;
 }
 
 // Ações do professor: {acao:'login', senha} e {acao:'config', senha, liberadas:[...], completo}
@@ -82,7 +160,7 @@ function acaoProfessor(d) {
 // Recebe {nome, codigo, idade?, etapa?, valor?, textos?}; guarda a melhor tentativa de cada etapa
 function doPost(e) {
   var lock = LockService.getScriptLock();
-  lock.waitLock(10000);
+  lock.waitLock(60000); // turma inteira terminando junto: espera na fila em vez de falhar
   try {
     var d = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     if (d.acao === 'login' || d.acao === 'config') return acaoProfessor(d);
@@ -126,6 +204,7 @@ function doPost(e) {
     }
     atual[3] = agora;
     aba.getRange(linha, 1, 1, cab.length).setNumberFormat('@').setValues([atual]);
+    if (d.atv && d.respostas) salvarRespostas(String(d.atv), codigo, d.respostas);
     return json({ ok: true, linha: linha });
   } catch (err) {
     return json({ ok: false, erro: String(err) });
@@ -148,13 +227,13 @@ function prepararAba() {
   var titulos = Object.keys(ETAPAS).map(function (k) { return ETAPAS[k].titulo; })
     .concat(Object.keys(TEXTOS).map(function (k) { return TEXTOS[k]; }))
     .concat(['Código']);
-  titulos.forEach(function (t) {
-    if (cab.indexOf(t) < 0) {
-      aba.getRange(1, cab.length + 1).setValue(t);
-      cab.push(t);
-    }
-  });
-  aba.getRange(1, 1, 1, cab.length).setFontWeight('bold').setBackground('#14284B').setFontColor('#FFFFFF').setWrap(true);
+  var faltam = titulos.filter(function (t) { return cab.indexOf(t) < 0; });
+  // só mexe no cabeçalho quando falta coluna (antes formatava a cada resposta e deixava tudo lento)
+  if (faltam.length) {
+    aba.getRange(1, cab.length + 1, 1, faltam.length).setValues([faltam]);
+    cab = cab.concat(faltam);
+    aba.getRange(1, 1, 1, cab.length).setFontWeight('bold').setBackground('#4A609D').setFontColor('#FFFFFF').setWrap(true);
+  }
   return aba;
 }
 

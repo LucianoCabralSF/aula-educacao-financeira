@@ -261,6 +261,19 @@ body.modo-atv .ctrl-in{justify-content:center}
 .qrcard b{font:700 .8rem var(--mono);color:#7A6E0B}
 .qrcard span{font:600 1rem var(--display);text-transform:uppercase}
 .qrcard small{font:500 .65rem var(--mono);color:#5B6578;word-break:break-all}
+.parcial{position:fixed;inset:0;z-index:28;background:var(--bg);overflow:auto;padding:clamp(16px,3vw,40px)}
+.parcial-in{max-width:1500px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.parcial-n{font:700 clamp(1rem,1.6vw,1.4rem) var(--mono);color:var(--navy);background:var(--goldsoft);border-radius:999px;padding:6px 16px}
+.parcial-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:18px}
+.pcard{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--navy);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px;font-size:clamp(.95rem,1.25vw,1.15rem)}
+.pcard h3{font-size:1.1em}
+.nuvem{display:flex;flex-wrap:wrap;gap:.3em .8em;align-items:center;justify-content:center;min-height:9em;text-align:center}
+.nuvem span{font-family:var(--display);text-transform:uppercase;line-height:1.05;transition:font-size .6s ease,opacity .6s}
+.plinha{display:grid;grid-template-columns:minmax(0,2.2fr) 2fr auto;gap:10px;align-items:center}
+.plinha .track{height:16px}
+.plinha small{grid-column:1/-1;color:var(--muted);margin-top:-6px;font-size:.8em}
+.pgrande{font:700 2.6em var(--mono);color:var(--navy);line-height:1}
+.aguarde{font:600 clamp(1.2rem,2vw,1.8rem) var(--display);color:var(--muted);text-align:center;padding:60px 20px;text-transform:uppercase}
 @media print{body{overflow:visible;display:block;background:#fff}body>*:not(#qrPrint){display:none!important}.qrprint{position:static;padding:0}.noprint{display:none!important}}
 
 /* tela estreita (celular): os slides viram páginas que rolam */
@@ -317,6 +330,17 @@ body.modo-atv .ctrl-in{justify-content:center}
     <p class="num" id="qrUrl"></p>
     <p>Aponte a câmera do celular para o código e faça a atividade.</p>
     <button class="btn" type="button" id="qrFechar">Fechar</button>
+  </div>
+</div>
+
+<div class="parcial" id="parcialBox" hidden>
+  <div class="parcial-in">
+    <div class="row" style="justify-content:space-between;align-items:flex-start">
+      <div><span class="addr">PARCIAL AO VIVO · SEM NOMES</span><h2 id="parcialTit" style="font-size:clamp(1.4rem,2.6vw,2.2rem)"></h2></div>
+      <div class="row"><span class="parcial-n" id="parcialN"></span><button class="btn" type="button" id="parcialFechar">Fechar</button></div>
+    </div>
+    <div class="parcial-grid" id="parcialGrid"></div>
+    <p class="hint" id="parcialHora"></p>
   </div>
 </div>
 
@@ -582,6 +606,7 @@ body.modo-atv .ctrl-in{justify-content:center}
       <span class="estado" id="pEstado"></span>
       <button class="btn good" type="button" id="pLiberar">Liberar esta atividade</button>
       <button class="btn" type="button" id="pQr">QR grande</button>
+      <button class="btn" type="button" id="pParcial" title="Respostas da turma, sem nomes, ao vivo">Ver parcial</button>
       <span class="pos" id="pPos"></span>
       <div class="menu"><button class="btn" type="button" id="pMenuBtn" aria-expanded="false">Painel</button>
         <div class="card menu-pop" id="pMenu" hidden>
@@ -883,11 +908,19 @@ function enviar(dados,el){
   if(!aluno||!AULA.api)return Promise.resolve(false);
   dados.nome=aluno;dados.codigo=codigo;
   if(el){el.className='sync';el.textContent='Salvando no seu boletim…'}
-  return fetch(AULA.api,{method:'POST',body:JSON.stringify(dados)}).then(function(r){return r.json()}).then(function(j){
-    if(!j.ok){if(el){el.className='sync err';el.textContent=j.erro||'Não consegui salvar.'}return false}
-    if(el){el.className='sync ok';el.textContent='Salvo no seu boletim.'}return true;
-  }).catch(function(){if(el){el.className='sync err';el.textContent='Não consegui salvar. Confira a internet e tente de novo.'}return false});
+  // se a rede falhar, tenta de novo sozinho (até 3 vezes), sem o aluno precisar fazer nada
+  function tentar(n){
+    return fetch(AULA.api,{method:'POST',body:JSON.stringify(dados)}).then(function(r){return r.json()}).then(function(j){
+      if(!j.ok){if(el){el.className='sync err';el.textContent=j.erro||'Não consegui salvar.'}return false}
+      if(el){el.className='sync ok';el.textContent='Salvo no seu boletim.'}return true;
+    }).catch(function(){
+      if(n<3){if(el)el.textContent='Tentando de novo…';return new Promise(function(ok){setTimeout(ok,1500*n)}).then(function(){return tentar(n+1)})}
+      if(el){el.className='sync err';el.textContent='Não consegui salvar. Confira a internet e tente de novo.'}return false});
+  }
+  return tentar(1);
 }
+// definições usadas pelo painel parcial do professor
+var SEQ={},QDEF={};
 
 // ---------- montar os slides a partir do roteiro ----------
 function cab(s){return (s.k?'<span class="k">'+s.k+'</span>':'')+(s.h?'<h2>'+s.h+'</h2>':'')}
@@ -969,8 +1002,8 @@ function voltar(){ir(atual-1,true)}
 $('prev').addEventListener('click',voltar);
 $('next').addEventListener('click',avancar);
 addEventListener('keydown',function(e){
-  if(e.key==='Escape'){$('qrBox').hidden=true;$('pMenu').hidden=true;return}
-  if(modo==='atividade'||!$('gate').hidden||!$('lock').hidden||!$('qrBox').hidden||!$('qrPrint').hidden||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
+  if(e.key==='Escape'){$('qrBox').hidden=true;$('pMenu').hidden=true;fecharParcial();return}
+  if(modo==='atividade'||!$('gate').hidden||!$('lock').hidden||!$('qrBox').hidden||!$('qrPrint').hidden||!$('parcialBox').hidden||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
   if(e.key==='ArrowRight'||e.key==='PageDown'||(e.key===' '&&!/BUTTON/.test(document.activeElement.tagName))){e.preventDefault();avancar()}
   if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();voltar()}
 });
@@ -1053,29 +1086,29 @@ function barras(el,linhas,max){
     (l.meta!==undefined&&max>0?'<span class="mark" style="left:'+Math.min(100,l.meta/max*100)+'%"></span>':'')+'</div><b class="num" style="text-align:right">'+esc(l.t||brl(l.v))+'</b></div>'}).join('');
 }
 function sequencia(o){
-  var i=0,c=0,feito=false,card=$(o.card);
+  var i=0,c=0,feito=false,card=$(o.card),resp={};if(o.atv)SEQ[o.atv]=o;
   function desenhar(){
     if(i>=o.itens.length){
       card.innerHTML='<h3>Você acertou '+c+' de '+o.itens.length+'</h3><p>'+o.fim+'</p><button class="btn" type="button" data-rec="1">Recomeçar</button>';
-      if(!feito){feito=true;enviar({etapa:o.etapa,valor:c},$(o.sync))}return}
+      if(!feito){feito=true;var r={};Object.keys(resp).forEach(function(k){r['i'+k]=resp[k]});enviar({etapa:o.etapa,valor:c,atv:o.atv,respostas:r},$(o.sync))}return}
     var it=o.itens[i];
     card.innerHTML='<div class="seq-meta"><span class="chan">'+esc(it.c||o.rotulo)+'</span><span class="hint">'+(i+1)+' de '+o.itens.length+(o.ficticio?' · <span class="fake">FICTÍCIO</span>':'')+'</span></div>'+
       (o.balao?'<div class="bubble">'+esc(it.m)+'</div>':'<div class="item-big">'+esc(it.m)+'</div>')+
       '<div class="row">'+o.opcoes.map(function(op){return '<button class="btn '+op.cls+'" type="button" data-v="'+op.v+'">'+esc(op.t)+'</button>'}).join('')+'</div><p class="toast"></p>';
   }
   card.addEventListener('click',function(e){
-    if(e.target.closest('[data-rec]')){i=0;c=0;feito=false;desenhar();return}
+    if(e.target.closest('[data-rec]')){i=0;c=0;feito=false;resp={};desenhar();return}
     if(e.target.closest('[data-prox]')){i++;desenhar();return}
     var b=e.target.closest('button[data-v]');if(!b)return;
-    var it=o.itens[i],certo=b.dataset.v===it.v;if(certo)c++;
+    var it=o.itens[i],certo=b.dataset.v===it.v;if(certo)c++;resp[i]=b.dataset.v;
     card.querySelectorAll('button[data-v]').forEach(function(x){x.disabled=true});
     var fb=card.querySelector('.toast');fb.style.color=certo?'var(--live)':'var(--bad)';fb.textContent=(certo?'Certo! ':'Não. ')+it.r;
     var n=document.createElement('button');n.className='btn on';n.type='button';n.dataset.prox='1';n.textContent=i+1<o.itens.length?'Próximo':'Ver resultado';card.appendChild(n);n.focus();
   });
   desenhar();
 }
-function quiz(box,scoreId,syncId,etapa,Q){
-  var notaQ={},enviado=false;
+function quiz(box,scoreId,syncId,etapa,Q,atv){
+  var notaQ={},escolha={},enviado=false;if(atv)QDEF[atv]=Q;
   Q.forEach(function(q,qi){var d=document.createElement('div');d.className='card q';
     d.innerHTML='<b>'+(qi+1)+'. '+esc(q.t)+'</b><div class="opts"></div><div class="fb"></div>';
     var o=d.querySelector('.opts'),fb=d.querySelector('.fb');
@@ -1084,10 +1117,10 @@ function quiz(box,scoreId,syncId,etapa,Q){
         o.querySelectorAll('button').forEach(function(x){x.classList.remove('right','wrong')});
         var ok=k===q.c;b.classList.add(ok?'right':'wrong');fb.style.color=ok?'var(--live)':'var(--bad)';
         fb.textContent=ok?q.e:'Ainda não. Pense de novo.';
-        if(notaQ[qi]===undefined)notaQ[qi]=ok;
+        if(notaQ[qi]===undefined){notaQ[qi]=ok;escolha['q'+qi]=String(k)}
         var feitas=Object.keys(notaQ).length,certas=Object.keys(notaQ).filter(function(x){return notaQ[x]}).length;
         if(feitas===Q.length){$(scoreId).textContent='Acertou de primeira: '+certas+' de '+Q.length;
-          if(!enviado){enviado=true;enviar({etapa:etapa,valor:certas},$(syncId)).then(function(s){if(!s&&modo!=='prof'&&!DEMO)enviado=false})}}
+          if(!enviado){enviado=true;enviar({etapa:etapa,valor:certas,atv:atv,respostas:escolha},$(syncId)).then(function(s){if(!s&&modo!=='prof'&&!DEMO)enviado=false})}}
       });o.appendChild(b)});
     $(box).appendChild(d)});
 }
@@ -1189,12 +1222,13 @@ $('habitos').addEventListener('click',function(e){var b=e.target.closest('[data-
   if(k>=0)habEsc.splice(k,1);else{if(habEsc.length>=2)habEsc.shift();habEsc.push(h)}gravar('habitos',habEsc);desenharHab()});
 $('habSalvar').addEventListener('click',function(){
   if(habEsc.length<2){$('syncHab').className='sync err';$('syncHab').textContent='Escolha 2 hábitos antes de registrar.';return}
-  enviar({etapa:'habitos',valor:2,textos:{habitos:habEsc.join(' | '),origem:origem.join(', ')}},$('syncHab'));
+  var r={habitos:habEsc.slice(),origem:origem.slice()};PERG.forEach(function(p,i){if(resp[i]!==undefined)r['q'+i]=['Nunca','Às vezes','Sempre'][resp[i]]});
+  enviar({etapa:'habitos',valor:2,textos:{habitos:habEsc.join(' | '),origem:origem.join(', ')},atv:'e1b1',respostas:r},$('syncHab'));
 });
 desenharQuest();desenharHab();
 
 // =============== ATIVIDADE E1·2 ===============
-sequencia({card:'ndCard',sync:'syncNd',etapa:'impulso',rotulo:'Necessidade ou desejo?',
+sequencia({card:'ndCard',sync:'syncNd',etapa:'impulso',atv:'e1b2',rotulo:'Necessidade ou desejo?',
   opcoes:[{v:'n',t:'Necessidade',cls:'good'},{v:'d',t:'Desejo',cls:''}],
   itens:[
     {m:'Remédio receitado pelo médico',v:'n',r:'Saúde vem primeiro. É necessidade.'},
@@ -1253,7 +1287,7 @@ $('orcSalvar').addEventListener('click',function(){
   if(!s.renda){el.className='sync err';el.textContent='Digite quanto você recebe por mês.';return}
   if(orc.linhas.filter(function(l){return l[0]&&num(l[1])>0}).length<3){el.className='sync err';el.textContent='Coloque pelo menos 3 gastos, com nome e valor.';return}
   if(s.sobra<-0.005){el.className='sync err';el.textContent='Seus gastos passaram da sua renda. Ajuste antes de salvar.';return}
-  enviar({etapa:'orcamento',valor:1,textos:{orcamento:textoOrc()}},el);
+  enviar({etapa:'orcamento',valor:1,textos:{orcamento:textoOrc()},atv:'e1b3',respostas:{perfil:orc.perfil||'outro',renda:s.renda,nec:Math.round(s.nec/s.renda*100),des:Math.round(s.des/s.renda*100),sobra:Math.round(s.sobra/s.renda*100)}},el);
 });
 if(orc.renda)$('orcRenda').value=String(orc.renda).replace('.',',');marcarPerfil();linhasOrc();resumoOrc();
 
@@ -1272,7 +1306,8 @@ $('ctlConferir').addEventListener('click',function(){
   var c=0,falt=0;SEMANA.forEach(function(g,i){var r=$('ctlR'+i);if(!ctl[i]){falt++;r.innerHTML='<span style="color:var(--muted)">—</span>';return}
     var ok=ctl[i]===g[3];if(ok)c++;r.innerHTML=ok?'<b style="color:var(--live)">✓</b>':'<b style="color:var(--bad)" title="Pense: para que serviu esse gasto?">✗</b>'});
   $('ctlScore').textContent=c+' de '+SEMANA.length+' certos'+(falt?' · faltam '+falt:'');
-  if(c>ctlMelhor){ctlMelhor=c;enviar({etapa:'controle',valor:c},$('syncCtl'))}
+  var rc={};if(!falt)SEMANA.forEach(function(g,i){rc['g'+i]=ctl[i]});
+  if(c>ctlMelhor||!falt){ctlMelhor=Math.max(c,ctlMelhor);enviar(falt?{etapa:'controle',valor:c}:{etapa:'controle',valor:c,atv:'e1b4',respostas:rc},$('syncCtl'))}
   if(!falt){var tot={};SEMANA.forEach(function(g){tot[g[3]]=(tot[g[3]]||0)+g[2]});var soma=SEMANA.reduce(function(a,g){return a+g[2]},0);
     $('ctlBarras').hidden=false;barras($('ctlBarras'),CATS.map(function(k){return {n:k,v:tot[k]||0,c:k==='Jogos e apps'?'var(--bad)':'var(--navy)'}}),Math.max.apply(null,CATS.map(function(k){return tot[k]||0})));
     $('ctlConclusao').innerHTML='Total da semana: <b class="num">'+brl(soma)+'</b>. O maior gasto da Júlia foi com <b>jogos (R$ 35)</b>, mais do que com a escola. Em um mês, só de jogos, são uns <b>R$ 150</b>.'}
@@ -1284,24 +1319,26 @@ quiz('quiz1','quiz1Score','syncQ1','quiz1',[
   {t:'Para que serve a regra das 24 horas?',o:['Para esperar a promoção acabar','Para evitar comprar por impulso','Para pagar com 24 horas de atraso'],c:1,e:'Isso. Com tempo, a vontade passa e sobra a decisão.'},
   {t:'No 50-30-20 adaptado, o que vem primeiro quando você recebe?',o:['Os desejos','As contas','Guardar'],c:2,e:'Isso. Guardar primeiro, gastar depois.'},
   {t:'A recarga de R$ 20 que você faz todo mês é uma despesa…',o:['Fixa','Variável','Desnecessária'],c:0,e:'Isso. Mesmo valor, todo mês: fixa.'},
-  {t:'O influenciador escreveu "#publi" no post. Isso quer dizer que…',o:['Ele comprou com o dinheiro dele','Ele foi pago para divulgar','O produto está em promoção'],c:1,e:'Isso. É propaganda.'}]);
+  {t:'O influenciador escreveu "#publi" no post. Isso quer dizer que…',o:['Ele comprou com o dinheiro dele','Ele foi pago para divulgar','O produto está em promoção'],c:1,e:'Isso. É propaganda.'}],'e1q');
 quiz('quiz2','quiz2Score','syncQ2','quiz2',[
   {t:'Celular: R$ 1.200 à vista ou 12x de R$ 135. Quanto se paga a mais no parcelado?',o:['R$ 135','R$ 420','R$ 1.620'],c:1,e:'Isso. 12 × 135 = 1.620; 1.620 − 1.200 = 420.'},
   {t:'Você pagou só o mínimo da fatura. O que acontece com o resto?',o:['Some no mês seguinte','Vai para o rotativo, com juros altíssimos','Fica parado, sem juros'],c:1,e:'Isso. O rotativo é um dos juros mais caros que existem.'},
   {t:'Você usa o cartão adicional da sua mãe. De quem é a dívida?',o:['Só sua','Da loja','Da família: entra na fatura dela'],c:2,e:'Isso. O nome que fica sujo é o do titular.'},
   {t:'"Vaga de Jovem Aprendiz: pague R$ 80 de inscrição." Isso é…',o:['Golpe','Normal','Seguro, se for barato'],c:0,e:'Isso. Vaga de verdade não cobra para você entrar.'},
-  {t:'Por que, no longo prazo, quem aposta perde?',o:['Porque teve azar','Porque as regras dão vantagem à casa','Porque não sabe jogar'],c:1,e:'Isso. A vantagem está nas regras, em toda rodada.'}]);
+  {t:'Por que, no longo prazo, quem aposta perde?',o:['Porque teve azar','Porque as regras dão vantagem à casa','Porque não sabe jogar'],c:1,e:'Isso. A vantagem está nas regras, em toda rodada.'}],'e2q');
 quiz('quiz3','quiz3Score','syncQ3','quiz3',[
   {t:'Reserva de emergência é…',o:['Dinheiro para comprar o que eu quiser','Dinheiro guardado para imprevistos','Um tipo de cartão de crédito'],c:1,e:'Isso. É para o celular que quebrou, o remédio, a conta inesperada.'},
   {t:'"Investimento com 10% ao mês garantido." Isso é…',o:['Uma ótima oportunidade','Golpe','Poupança'],c:1,e:'Isso. Rendimento alto e garantido é sinal de golpe.'},
   {t:'Com que idade dá para ser jovem aprendiz?',o:['A partir de 14 anos','A partir de 16 anos','Só depois dos 18'],c:0,e:'Isso. De 14 a 24 anos.'},
   {t:'Salário bruto de R$ 1.000 e descontos de R$ 75. Qual é o líquido?',o:['R$ 1.075','R$ 925','R$ 1.000'],c:1,e:'Isso. Líquido = bruto − descontos.'},
-  {t:'O FGTS…',o:['é descontado do meu salário','é depositado pela empresa numa conta em meu nome','é um imposto que eu pago no fim do ano'],c:1,e:'Isso. Não sai do seu bolso.'}]);
+  {t:'O FGTS…',o:['é descontado do meu salário','é depositado pela empresa numa conta em meu nome','é um imposto que eu pago no fim do ano'],c:1,e:'Isso. Não sai do seu bolso.'}],'e3q');
 
 // =============== ATIVIDADE E2·5 JUROS ===============
-var jurosOk=false;
+var jurosOk=false,jPrim=true;
+function nr(x){return String(Math.round(x*100)/100)}
 $('jConferir').addEventListener('click',function(){
   var t=num($('jTotal').value),m=num($('jMais').value),okT=perto(t,1620),okM=perto(m,420);
+  if(jPrim){jPrim=false;if(okT&&okM)jurosOk=true;enviar({etapa:'juros',valor:okT&&okM?1:0,atv:'e2b5',respostas:{total:nr(t),mais:nr(m)}},$('syncJ'))}
   $('jTotal').className='money '+(okT?'ok':'bad');$('jMais').className='money '+(okM?'ok':'bad');
   var fb=$('jFb');
   if(okT&&okM){fb.style.color='var(--live)';fb.innerHTML='Certo! Você paga <b>R$ 420 a mais</b>: 35% do preço do celular só de juros.';
@@ -1313,14 +1350,15 @@ dicas('jDica','jDicas',['Quantas parcelas são, e de quanto é cada uma?','O tot
 
 // =============== ATIVIDADE E2·6 FATURA ===============
 montarFatura('fatModo','fatTabela','fatResumo');
-var fatOk=false,FATOPC=[['Porque o banco errou a conta',0],['Porque os juros do rotativo são cobrados em cima de tudo que ficou sem pagar',1],['Porque o mínimo é só a primeira parcela',0]];
+var fatOk=false,fatPrim=true,FATOPC=[['Porque o banco errou a conta',0],['Porque os juros do rotativo são cobrados em cima de tudo que ficou sem pagar',1],['Porque o mínimo é só a primeira parcela',0]];
 $('fatOpts').innerHTML=FATOPC.map(function(o,i){return '<button class="btn" type="button" data-f="'+i+'">'+esc(o[0])+'</button>'}).join('');
 $('fatOpts').addEventListener('click',function(e){var b=e.target.closest('[data-f]');if(!b)return;var ok=FATOPC[+b.dataset.f][1]===1,fb=$('fatFb');
   fb.style.color=ok?'var(--live)':'var(--bad)';fb.textContent=ok?'Isso. Você paga 15%, mas os 85% que ficaram ganham 14% de juros. Quase todo o seu pagamento vai embora em juros.':'Não é isso. Olhe a tabela: o que acontece com o que fica sem pagar?';
-  if(ok&&!fatOk){fatOk=true;enviar({etapa:'fatura',valor:1},$('syncFat'))}});
+  if(fatPrim){fatPrim=false;if(ok)fatOk=true;enviar({etapa:'fatura',valor:ok?1:0,atv:'e2b6',respostas:{r:b.dataset.f}},$('syncFat'))}
+  else if(ok&&!fatOk){fatOk=true;enviar({etapa:'fatura',valor:1},$('syncFat'))}});
 
 // =============== ATIVIDADE E2·7 GOLPES ===============
-sequencia({card:'golpeCard',sync:'syncGo',etapa:'golpes',balao:true,ficticio:true,
+sequencia({card:'golpeCard',sync:'syncGo',etapa:'golpes',atv:'e2b7',balao:true,ficticio:true,
   opcoes:[{v:'g',t:'É golpe',cls:'danger'},{v:'s',t:'É seguro',cls:'good'}],
   itens:[
     {c:'WhatsApp · número novo',m:'Oi, filho! Troquei de número, salva esse. Preciso pagar uma conta urgente, faz um Pix de R$ 300 pra mim? Amanhã te devolvo.',v:'g',r:'Golpe do falso parente. Ligue para o número antigo da pessoa antes de mandar qualquer dinheiro.'},
@@ -1335,11 +1373,12 @@ sequencia({card:'golpeCard',sync:'syncGo',etapa:'golpes',balao:true,ficticio:tru
 
 // =============== ATIVIDADE E2·8 APOSTAS ===============
 montarApostas({jogar:'apJogar',saldo:'apSaldo',chart:'apChart',res:'apRes',mil:'apMil',milRes:'apMilRes'});
-var apOk=false,APOPC=[['Porque eu tive azar',0],['Porque as regras dão vantagem à casa em toda rodada',1],['Porque eu não apostei o suficiente',0]];
+var apOk=false,apPrim=true,APOPC=[['Porque eu tive azar',0],['Porque as regras dão vantagem à casa em toda rodada',1],['Porque eu não apostei o suficiente',0]];
 $('apOpts').innerHTML=APOPC.map(function(o,i){return '<button class="btn" type="button" data-a="'+i+'">'+esc(o[0])+'</button>'}).join('');
 $('apOpts').addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b)return;var ok=APOPC[+b.dataset.a][1]===1,fb=$('apFb');
   fb.style.color=ok?'var(--live)':'var(--bad)';fb.textContent=ok?'Isso. A chance é de 45%, e não de 50%. Esses 5% de diferença, multiplicados por milhões de apostas, são o lucro da casa.':'Não. Apostar mais só faz perder mais rápido. Olhe a simulação de 1.000 jogadores.';
-  if(ok&&!apOk){apOk=true;enviar({etapa:'apostas',valor:1},$('syncAp'))}});
+  if(apPrim){apPrim=false;if(ok)apOk=true;enviar({etapa:'apostas',valor:ok?1:0,atv:'e2b8',respostas:{r:b.dataset.a}},$('syncAp'))}
+  else if(ok&&!apOk){apOk=true;enviar({etapa:'apostas',valor:1},$('syncAp'))}});
 
 // =============== ATIVIDADE E3·9 METAS ===============
 var metas=ler('metas',[{n:'Reserva de emergência',v:300,p:12},{n:'',v:0,p:0},{n:'',v:0,p:0}]);
@@ -1358,7 +1397,8 @@ function contaMetas(){var n=metas.filter(metaValida).length;$('metaScore').textC
 function textoMetas(){return metas.filter(metaValida).map(function(m){return m.n+': '+brl(m.v)+' em '+m.p+' meses ('+tipoMeta(m.p)+' prazo; '+brl(m.v/m.p)+'/mês)'}).join(' | ')}
 $('metaSalvar').addEventListener('click',function(){var n=contaMetas(),el=$('syncMeta');
   if(!n){el.className='sync err';el.textContent='Preencha nome, valor e prazo de pelo menos uma meta.';return}
-  enviar({etapa:'metas',valor:n,textos:{metas:textoMetas()}},el)});
+  var mv=metas.filter(metaValida);
+  enviar({etapa:'metas',valor:n,textos:{metas:textoMetas()},atv:'e3b9',respostas:{tipos:mv.map(function(m){return tipoMeta(m.p)}),valor:Math.round(mv.reduce(function(a,m){return a+m.v},0)/mv.length),prazo:Math.round(mv.reduce(function(a,m){return a+m.p},0)/mv.length)}},el)});
 linhasMeta();contaMetas();
 
 // =============== ATIVIDADE E3·10 RENDA ===============
@@ -1385,11 +1425,11 @@ $('rdOutra').addEventListener('input',function(){rdEsc.outra=this.value.trim();g
 function textoRenda(){return rdEsc.lista.concat(rdEsc.outra?['Outra: '+rdEsc.outra]:[]).join(' | ')}
 $('rdSalvar').addEventListener('click',function(){var el=$('syncRd');
   if(!rdEsc.lista.length&&!rdEsc.outra){el.className='sync err';el.textContent='Escolha pelo menos uma possibilidade.';return}
-  enviar({etapa:'renda',valor:1,textos:{renda:textoRenda()}},el)});
+  enviar({etapa:'renda',valor:1,textos:{renda:textoRenda()},atv:'e3b10',respostas:{lista:rdEsc.lista.slice(0,12)}},el)});
 $('rdOutra').value=rdEsc.outra||'';
 
 // =============== ATIVIDADE E3·11 CONTRACHEQUE ===============
-var hMelhor=-1;
+var hMelhor=-1,hPrim=true;
 $('hConferir').addEventListener('click',function(){
   var i=num($('hInss').value),l=num($('hLiq').value),okI=perto(i,75),okL=perto(l,865),c=(okI?1:0)+(okL?1:0),fb=$('hFb');
   $('hInss').className='money '+(okI?'ok':'bad');$('hLiq').className='money '+(okL?'ok':'bad');
@@ -1398,7 +1438,8 @@ $('hConferir').addEventListener('click',function(){
   else if(perto(l,925)){fb.style.color='var(--bad)';fb.textContent='Faltou um desconto: o vale-transporte também sai do salário.'}
   else if(perto(l,845)||perto(l,920)){fb.style.color='var(--bad)';fb.textContent='O FGTS não é descontado: quem paga é a empresa. Tire da conta.'}
   else{fb.style.color='var(--bad)';fb.textContent=okI?'O INSS está certo. Agora tire todos os descontos do bruto.':'Ainda não. Peça uma dica.'}
-  if(c>hMelhor){hMelhor=c;enviar({etapa:'contracheque',valor:c},$('syncH'))}
+  if(hPrim){hPrim=false;hMelhor=c;enviar({etapa:'contracheque',valor:c,atv:'e3b11',respostas:{inss:nr(i),liq:nr(l)}},$('syncH'))}
+  else if(c>hMelhor){hMelhor=c;enviar({etapa:'contracheque',valor:c},$('syncH'))}
 });
 dicas('hDica','hDicas',['7,5% quer dizer 7,5 reais a cada 100 reais. Quantos "100" cabem em 1.000?','INSS = <code>1.000 × 7,5 ÷ 100</code>.','Líquido = <code>1.000 − INSS − vale-transporte</code>. O FGTS fica de fora.']);
 
@@ -1493,6 +1534,7 @@ function deckProf(idAtual){
 function atualizarProf(){
   var s=slides[atual],id=s&&s.dataset.atv,lib=id&&liberada(id);
   $('pEstado').hidden=$('pLiberar').hidden=$('pQr').hidden=!id;
+  $('pParcial').hidden=!id||!PAINEL[id]||!lib;
   if(!id)return;
   $('pEstado').className='estado '+(lib?'lib':'blq');$('pEstado').textContent=lib?'LIBERADA':'BLOQUEADA';
   $('pLiberar').textContent=lib?'Bloquear':'Liberar esta atividade';$('pLiberar').className='btn '+(lib?'':'good');
@@ -1519,6 +1561,60 @@ $('pCompleto').addEventListener('change',function(){var c=this.checked;
   salvarCfg({liberadas:CFG.liberadas,completo:c}).then(function(){deckProf()})});
 $('pSair').addEventListener('click',function(){senhaProf='';try{localStorage.removeItem(AULA.chave+'-senhaProf')}catch(e){}location.href=BASE});
 
+// ---------- painel parcial (respostas da turma, sem nomes) ----------
+function pctTxt(a,b){return b?Math.round(a/b*100)+'%':'—'}
+function maisComum(c,exceto){var best=null,bv=0;Object.keys(c||{}).forEach(function(k){if(k!==exceto&&c[k]>bv){bv=c[k];best=k}});return best}
+var PAINEL={
+  e1b1:function(){return [
+    {t:'Hábitos que a turma quer mudar',tipo:'nuvem',k:'habitos'},
+    {t:'De onde vem o dinheiro da turma',tipo:'barras',k:'origem'},
+    {t:'Quantos responderam “sempre”',tipo:'pct',alvo:'Sempre',itens:PERG.map(function(p,i){return ['q'+i,p.t]})}]},
+  e1b2:function(){var o=SEQ.e1b2;return [{t:'Necessidade ou desejo? Quanto a turma acertou',tipo:'acerto',nomes:{n:'Necessidade',d:'Desejo'},itens:o.itens.map(function(it,i){return ['i'+i,it.m,it.v]})}]},
+  e1b3:function(){return [
+    {t:'Como a turma recebe dinheiro',tipo:'barras',k:'perfil',nomes:{mesada:'Mesada',bico:'Bico',salario:'Primeiro salário',outro:'Outro'}},
+    {t:'O orçamento médio da turma',tipo:'medias',itens:[['renda','Recebe por mês','R$'],['nec','Vai para necessidades','%'],['des','Vai para desejos','%'],['sobra','Sobra no fim do mês','%']]}]},
+  e1b4:function(){return [{t:'Semana da Júlia: acertos por gasto',tipo:'acerto',itens:SEMANA.map(function(g,i){return ['g'+i,g[1],g[3]]})}]},
+  e2b7:function(){var o=SEQ.e2b7;return [{t:'Golpe ou seguro? Quanto a turma acertou',tipo:'acerto',nomes:{g:'Golpe',s:'Seguro'},itens:o.itens.map(function(it,i){return ['i'+i,it.c+': '+it.m.slice(0,60)+(it.m.length>60?'…':''),it.v]})}]}
+};
+PAINEL.e2b5=function(){return [{t:'Celular parcelado: primeira tentativa',tipo:'acerto',moeda:true,itens:[['total','Total pago no parcelado (certo: R$ 1.620)','1620'],['mais','Quanto paga a mais (certo: R$ 420)','420']]}]};
+PAINEL.e2b6=function(){var nm={};FATOPC.forEach(function(o,i){nm[String(i)]=o[0]});return [{t:'Por que a dívida não diminui?',tipo:'barras',k:'r',nomes:nm,certo:'1'}]};
+PAINEL.e2b8=function(){var nm={};APOPC.forEach(function(o,i){nm[String(i)]=o[0]});return [{t:'Por que a casa sempre ganha?',tipo:'barras',k:'r',nomes:nm,certo:'1'}]};
+PAINEL.e3b9=function(){return [{t:'Prazo das metas da turma',tipo:'barras',k:'tipos',nomes:{Curto:'Curto prazo (até 1 ano)','Médio':'Médio prazo (1 a 5 anos)',Longo:'Longo prazo (mais de 5 anos)'}},
+  {t:'A meta média da turma',tipo:'medias',itens:[['valor','Valor médio','R$'],['prazo','Prazo médio','meses']]}]};
+PAINEL.e3b10=function(){return [{t:'Como a turma pode ganhar dinheiro',tipo:'nuvem',k:'lista'}]};
+PAINEL.e3b11=function(){return [{t:'Contracheque: primeira tentativa',tipo:'acerto',moeda:true,itens:[['inss','INSS (certo: R$ 75)','75'],['liq','Salário líquido (certo: R$ 865)','865']]}]};
+['e1q','e2q','e3q'].forEach(function(id){PAINEL[id]=function(){var Q=QDEF[id];return [{t:'Acertos de primeira, por pergunta',tipo:'acerto',itens:Q.map(function(q,i){var nm={};q.o.forEach(function(op,k){nm[String(k)]=op});return ['q'+i,(i+1)+'. '+q.t,String(q.c),nm]})}]}});
+var CORES_NUVEM=['var(--navy)','var(--goldtxt)','var(--live)','var(--navy)','var(--muted)'];
+function desenharCard(cfg,dados){
+  var largo=(cfg.tipo==='pct'||cfg.tipo==='acerto')&&cfg.itens.length>3;
+  var h='<div class="pcard"'+(largo?' style="grid-column:1/-1"':'')+'><h3>'+esc(cfg.t)+'</h3>';
+  if(cfg.tipo==='nuvem'){var d=(dados[cfg.k]||{c:{}}).c,ks=Object.keys(d).sort(function(a,b){return d[b]-d[a]}),mx=ks.length?d[ks[0]]:1;
+    h+='<div class="nuvem">'+(ks.length?ks.map(function(k,i){return '<span style="font-size:'+(0.9+2.2*d[k]/mx).toFixed(2)+'em;color:'+CORES_NUVEM[i%CORES_NUVEM.length]+'">'+esc(k)+'</span>'}).join(''):'<span class="hint">Sem respostas ainda.</span>')+'</div>'}
+  else if(cfg.tipo==='barras'){var e=dados[cfg.k]||{total:0,c:{}},ks2=Object.keys(e.c).sort(function(a,b){return e.c[b]-e.c[a]});
+    h+=ks2.map(function(k){var w=e.total?e.c[k]/e.total*100:0,cor=cfg.certo===undefined?'var(--navy)':k===cfg.certo?'var(--live)':'var(--bad)';return '<div class="plinha"><span>'+(cfg.certo===k?'✓ ':'')+esc((cfg.nomes&&cfg.nomes[k])||k)+'</span><div class="track"><i style="width:'+w+'%;background:'+cor+'"></i></div><b class="num">'+pctTxt(e.c[k],e.total)+'</b></div>'}).join('')||'<span class="hint">Sem respostas ainda.</span>'}
+  else if(cfg.tipo==='pct'){h+=cfg.itens.map(function(it){var e=dados[it[0]]||{total:0,c:{}},v=e.c[cfg.alvo]||0,w=e.total?v/e.total*100:0;return '<div class="plinha"><span>'+esc(it[1])+'</span><div class="track"><i style="width:'+w+'%;background:var(--gold)"></i></div><b class="num">'+pctTxt(v,e.total)+'</b></div>'}).join('')}
+  else if(cfg.tipo==='acerto'){h+=cfg.itens.map(function(it){var e=dados[it[0]]||{total:0,c:{}},ok=e.c[it[2]]||0,w=e.total?ok/e.total*100:0,err=maisComum(e.c,it[2]),nomes=it[3]||cfg.nomes||{};
+      return '<div class="plinha"><span>'+esc(it[1])+'</span><div class="track"><i style="width:'+w+'%;background:'+(w>=70?'var(--live)':w>=40?'var(--gold)':'var(--bad)')+'"></i></div><b class="num">'+pctTxt(ok,e.total)+'</b>'+(err&&e.c[err]?'<small>Resposta errada mais comum: '+esc(nomes[err]||(cfg.moeda?brl(parseFloat(err)):err))+' ('+e.c[err]+')</small>':'')+'</div>'}).join('')}
+  else if(cfg.tipo==='medias'){h+='<div class="grid g2" style="gap:14px">'+cfg.itens.map(function(it){var e=dados[it[0]]||{total:0,c:{}},soma=0,n=0;Object.keys(e.c).forEach(function(v){var x=parseFloat(v);if(isFinite(x)){soma+=x*e.c[v];n+=e.c[v]}});var m=n?soma/n:0;
+      return '<div><span class="lbl">'+esc(it[1])+'</span><div class="pgrande">'+(n?(it[2]==='R$'?brl0(m):it[2]==='meses'?Math.round(m)+' meses':Math.round(m)+'%'):'—')+'</div></div>'}).join('')+'</div>'}
+  return h+'</div>'}
+var parcialAtv=null,parcialTimer=null;
+function atualizarParcial(){
+  var id=parcialAtv;if(!id)return;
+  fetch(AULA.api+'?parcial='+encodeURIComponent(id)).then(function(r){return r.json()}).then(function(j){
+    if(parcialAtv!==id)return;
+    if(!j.ok){$('parcialGrid').innerHTML='<p class="aguarde">'+esc(j.erro||'Não consegui carregar.')+'</p>';return}
+    $('parcialN').textContent=j.n+(j.n===1?' resposta':' respostas');
+    if(j.poucos){$('parcialGrid').innerHTML='<p class="aguarde" style="grid-column:1/-1">Aguardando respostas… a parcial aparece a partir de '+j.min+' alunos, para ninguém ser identificado.</p>'}
+    else $('parcialGrid').innerHTML=PAINEL[id]().map(function(c){return desenharCard(c,j.k||{})}).join('');
+    $('parcialHora').textContent='Atualiza sozinha a cada 5 segundos · última: '+new Date().toLocaleTimeString('pt-BR');
+  }).catch(function(){$('parcialHora').textContent='Sem conexão agora. Tentando de novo…'});
+}
+function abrirParcial(id){parcialAtv=id;$('parcialTit').textContent=tituloAtv(id);$('parcialN').textContent='';$('parcialGrid').innerHTML='<p class="aguarde" style="grid-column:1/-1">Carregando…</p>';$('parcialBox').hidden=false;
+  atualizarParcial();clearInterval(parcialTimer);parcialTimer=setInterval(atualizarParcial,5000)}
+function fecharParcial(){parcialAtv=null;clearInterval(parcialTimer);$('parcialBox').hidden=true}
+$('pParcial').addEventListener('click',function(){var s=slides[atual];if(s&&s.dataset.atv&&PAINEL[s.dataset.atv])abrirParcial(s.dataset.atv)});
+$('parcialFechar').addEventListener('click',fecharParcial);
 function desenharQr(el,texto,tam){el.innerHTML='';if(typeof QRCode==='undefined'){el.textContent='(Não consegui gerar o QR code: confira a internet.)';return}
   new QRCode(el,{text:texto,width:tam,height:tam,colorDark:'#2F3F70',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M})}
 function mostrarQr(id){var c=capaAtv(id);$('qrRot').textContent=(c?c.dataset.b:'').toUpperCase();$('qrTit').textContent=tituloAtv(id);$('qrUrl').textContent=urlAtv(id);
