@@ -86,6 +86,13 @@ h1,h2,h3{font-family:var(--display);color:var(--navy);margin:0;line-height:1.1;t
 .musbox .tocador{background:#000;border-radius:12px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.3)}
 .musbox iframe{display:block;width:100%;aspect-ratio:16/9;border:0}
 .musbox .ctl{display:flex;gap:6px;padding:6px;background:var(--card)}
+.musbox .tocador{position:relative}
+.musbox .restaurar{display:none;position:absolute;top:4px;left:4px;z-index:2;font:700 .7rem var(--body);background:var(--gold);color:#333;border:0;border-radius:999px;padding:3px 10px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.musbox.mini{width:200px}
+.musbox.mini .ctl,.musbox.mini .painel{display:none}
+.musbox.mini .restaurar{display:block}
+.musbox.mini .tocador{opacity:.85}
+.musbox.mini .tocador:hover{opacity:1}
 .musbox .recentes{display:flex;flex-direction:column;gap:4px;max-height:150px;overflow-y:auto}
 .musbox .recentes button{display:flex;gap:8px;align-items:center;text-align:left;background:none;border:1px solid var(--line);border-radius:8px;padding:4px;cursor:pointer;color:var(--fg);font:500 .78rem var(--body)}
 .musbox .recentes img{width:56px;height:32px;object-fit:cover;border-radius:4px;flex:none}
@@ -342,7 +349,8 @@ body.modo-atv .ctrl-in{justify-content:center}
   </section>
   <section class="tocador" id="musTocador" hidden>
     <div id="musPlayer"></div>
-    <div class="ctl"><button class="btn sm" type="button" id="musPausa">Pausar</button><button class="btn sm" type="button" id="musTrocar">Trocar música</button><button class="btn sm danger" type="button" id="musParar">Desligar</button></div>
+    <button class="restaurar" type="button" id="musAbrir" title="Mostrar a caixa de música">♪ Abrir</button>
+    <div class="ctl"><button class="btn sm" type="button" id="musPausa">Pausar</button><button class="btn sm" type="button" id="musTrocar">Trocar</button><button class="btn sm" type="button" id="musMini" title="Deixar o player pequeno no canto, sem parar a música">Minimizar</button><button class="btn sm danger" type="button" id="musParar">Desligar</button></div>
   </section>
 </aside>
 
@@ -979,7 +987,8 @@ function contar(el){var alvo=+el.dataset.count,v=0,passo=Math.max(1,Math.round(a
 // ---------- caixa de música (mesmo esquema do curso de digitação do Portal Lótus V2) ----------
 // Player embutido direto (youtube-nocookie, VISÍVEL, como pede o YouTube), criado no clique;
 // pausar e continuar por postMessage. O cronômetro liga e pausa a música sozinho.
-var ORIGEM_YT='https://www.youtube-nocookie.com';
+// youtube.com (e não youtube-nocookie): assim o navegador logado numa conta Premium toca sem anúncios.
+var ORIGEM_YT='https://www.youtube.com';
 var MUS={on:ler('musOn',true),atual:null,tocando:false,recentes:ler('musRecentes',[])};
 function ytIds(u){u=String(u||'').trim();var v=(u.match(/[?&]v=([\w-]{11})/)||u.match(/youtu\.be\/([\w-]{11})/)||u.match(/(?:embed|live|shorts)\/([\w-]{11})/)||(/^[\w-]{11}$/.test(u)?[0,u]:[]))[1],l=(u.match(/[?&]list=([\w-]{10,})/)||[])[1];return {v:v,l:l}}
 function srcPlayer(m){var p=new URLSearchParams({autoplay:'1',loop:'1',rel:'0',playsinline:'1',enablejsapi:'1',origin:location.origin});
@@ -1000,7 +1009,11 @@ function tocar(){if(!MUS.on)return;
   if(!MUS.atual){if(MUS.recentes.length){escolherMusica(MUS.recentes[0]);return}$('musPainel').hidden=false;$('musMsg').className='sync';$('musMsg').textContent='Escolha uma música para tocar durante o cronômetro.';return}
   if(!$('musPlayer').querySelector('iframe'))escolherMusica(MUS.atual);else{comandoYT('playVideo');MUS.tocando=true;$('musPausa').textContent='Pausar'}$('musTocador').hidden=false}
 function parar(){if(MUS.atual&&MUS.tocando){comandoYT('pauseVideo');MUS.tocando=false;$('musPausa').textContent='Continuar'}}
-$('btnMus').addEventListener('click',function(){var p=$('musPainel');p.hidden=!p.hidden;if(!p.hidden)$('musLink').focus()});
+// minimizar: o player fica pequeno no canto, sem botões, e a música continua tocando
+function minimizar(sim){$('musBox').classList.toggle('mini',sim);if(sim)$('musPainel').hidden=true}
+$('musMini').addEventListener('click',function(){minimizar(true)});
+$('musAbrir').addEventListener('click',function(){minimizar(false)});
+$('btnMus').addEventListener('click',function(){if($('musBox').classList.contains('mini')){minimizar(false);return}var p=$('musPainel');p.hidden=!p.hidden;if(!p.hidden)$('musLink').focus()});
 $('musFechar').addEventListener('click',function(){$('musPainel').hidden=true});
 $('musForm').addEventListener('submit',function(e){e.preventDefault();var m=ytIds($('musLink').value);
   if(!m.v&&!m.l){$('musMsg').className='sync err';$('musMsg').textContent='Não reconheci esse link. Copie o endereço do vídeo ou da playlist no YouTube.';return}
@@ -1009,7 +1022,7 @@ $('musBusca').addEventListener('submit',function(e){e.preventDefault();var t=$('
 $('musRecentes').addEventListener('click',function(e){var b=e.target.closest('[data-rec]');if(b)escolherMusica(MUS.recentes[+b.dataset.rec])});
 $('musPausa').addEventListener('click',function(){if(MUS.tocando){comandoYT('pauseVideo');MUS.tocando=false;this.textContent='Continuar'}else{comandoYT('playVideo');MUS.tocando=true;this.textContent='Pausar'}});
 $('musTrocar').addEventListener('click',function(){$('musPainel').hidden=false;$('musLink').focus()});
-$('musParar').addEventListener('click',function(){$('musPlayer').innerHTML='';$('musTocador').hidden=true;MUS.tocando=false});
+$('musParar').addEventListener('click',function(){$('musPlayer').innerHTML='';$('musTocador').hidden=true;MUS.tocando=false;minimizar(false)});
 desenharRecentes();
 function marcarMus(){document.querySelectorAll('[data-tm="mus"]').forEach(function(b){b.classList.toggle('good',MUS.on);b.textContent=MUS.on?'♪ Música ligada':'♪ Música desligada'})}
 function algumRodando(){return [].some.call(document.querySelectorAll('.timer'),function(t){return !!t._i})}
