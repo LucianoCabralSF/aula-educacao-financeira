@@ -119,6 +119,18 @@ ol.passos li::before{content:counter(p);position:absolute;left:0;top:.05em;font:
 .bl{display:flex;gap:.8em;align-items:center}
 .bl-n{font:700 .85em var(--mono);color:var(--onnavy);background:var(--navy);border-radius:8px;padding:.2em .7em}
 .bl-h{font:700 .85em var(--mono);color:var(--goldtxt)}
+.flash{display:flex;flex-direction:column;align-items:center;gap:.7em;width:100%}
+.fc-top{display:flex;justify-content:space-between;align-items:center;width:min(100%,960px)}
+.fc-n{font:600 1em var(--display);color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.fcard{width:min(100%,960px);min-height:9.5em;background:var(--card);border:2px solid var(--navy);border-radius:22px;box-shadow:0 10px 30px rgba(0,0,0,.12);padding:1em 1.6em;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.5em;text-align:center;cursor:pointer;transition:border-color .25s}
+.fc-q{font:600 1.55em/1.25 var(--display);color:var(--navy);text-wrap:balance;margin:0}
+.fc-a{visibility:hidden;opacity:0;transform:translateY(8px);transition:opacity .3s,transform .3s;background:var(--goldsoft);border-left:5px solid var(--gold);border-radius:0 12px 12px 0;padding:.5em .9em;width:100%}
+.fc-a p{margin:.2em 0 0;font-size:1.15em}
+.flash.virada .fc-a{visibility:visible;opacity:1;transform:none}
+.flash.virada .fcard{border-color:var(--gold)}
+.fc-dots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.fc-dots i{width:12px;height:12px;border-radius:50%;background:var(--line)}
+.fc-dots i.ja{background:var(--gold)}.fc-dots i.on{background:var(--navy)}
 .big-q{font:600 2.1em/1.2 var(--display);color:var(--navy);text-wrap:balance;text-transform:uppercase}
 .stage table{border-collapse:collapse;width:100%;background:var(--card);border-radius:12px;overflow:hidden;border:1px solid var(--line)}
 .stage th,.stage td{padding:.4em .7em;border-bottom:1px solid var(--line);text-align:left;font-size:.85em}
@@ -622,6 +634,10 @@ body.modo-atv .ctrl-in{justify-content:center}
   <p class="sync" id="syncQ3"></p>
 </div></section>
 
+<section class="atv" id="e1r"><div class="atv-in" data-ref="1"></div></section>
+<section class="atv" id="e2r"><div class="atv-in" data-ref="2"></div></section>
+<section class="atv" id="e3r"><div class="atv-in" data-ref="3"></div></section>
+
 <section class="atv" id="e3b12"><div class="atv-in">
   <span class="addr">ENCONTRO 3 · BLOCO 12 · ENTREGA FINAL</span>
   <h2>Seu plano, num lugar só</h2>
@@ -780,6 +796,25 @@ var DECK=[
   ['Desejo espera 24 horas','Se no dia seguinte ainda fizer sentido, aí sim.','gold'],
   ['Anote tudo','Até o açaí e a recarga. Sem anotar, não dá para controlar.']],
   nota:'<b>Tarefa:</b> anotar todos os seus gastos até amanhã. O Encontro 2 começa com isso.'},
+{b:'E1·4',t:'flash',k:'Flashcards · Encontro 1',h:'O que ficou da noite de hoje?',c:[['O que é <b>necessidade</b>?','Aquilo que é indispensável para viver, ter saúde, segurança e estudar. Sem ela, há prejuízo real.'],
+  ['O que é <b>desejo</b>?','A vontade de ter algo que dá prazer, conforto ou status, mas cuja falta não causa prejuízo real.'],
+  ['Celular novo, com o antigo funcionando: necessidade ou desejo?','<b>Desejo.</b> O antigo ainda resolve a necessidade.'],
+  ['Desejo é proibido?','Não. Só não pode vir <b>antes</b> da necessidade, nem ser pago com dinheiro emprestado.'],
+  ['O que é a <b>regra das 24 horas</b>?','Bateu a vontade de comprar algo de que não precisa? Espere um dia antes de decidir.'],
+  ['O gatilho “<b>Só hoje!</b>” serve para quê?','Escassez: criar pressa para você não comparar preço.'],
+  ['“De R$ 199 <b>por R$ 99</b>”: que truque é esse?','Âncora: um preço alto inventado para o outro parecer barato.'],
+  ['Por que o jogo vende <b>diamantes</b> e não reais?','A moeda virtual esconde o preço, e o pacote nunca tem o valor exato que você precisa.'],
+  ['O que são <b>receitas</b>?','Todo dinheiro que entra: mesada, bico, salário, presente.'],
+  ['O que são <b>despesas</b>?','Todo dinheiro que sai para pagar bens e serviços.'],
+  ['Qual a diferença entre despesa <b>fixa</b> e <b>variável</b>?','Fixa tem o mesmo valor todo mês (recarga). Variável muda (lanche, lazer, roupa).'],
+  ['O que quer dizer o <b>50-30-20</b>?','20% para guardar primeiro, 50% para necessidades e 30% para desejos.'],
+  ['Por que <b>guardar primeiro</b>?','Porque o que “sobra no fim do mês” quase nunca sobra.'],
+  ['Mesada de R$ 150: quanto guardar no 20%?','<b>R$ 30 por mês</b>: R$ 360 em um ano.'],
+  ['O que é o “<b>ralo</b>” do dinheiro?','Os pequenos gastos de todo dia que, somados, levam tudo.'],
+  ['Qual o melhor jeito de anotar os gastos?','O que você usa <b>todo dia</b>: caderno, app do banco ou planilha.'],
+  ['O que é um <b>hábito</b>?','O que você faz sem pensar. Para mudar, primeiro é preciso enxergá-lo.'],
+  ['Como começar uma conversa sobre dinheiro em casa?','Num momento calmo, levando o seu orçamento, perguntando e escutando.']]},
+{b:'E1·4',t:'atv',id:'e1r',h:'Como foi a noite de hoje?',p:'Antes de ir embora, conte o que aprendeu e o que espera do próximo encontro. Leva 5 minutos.',passos:['O que aprendeu, o que já sabia e o que foi novidade.','O que vai usar da aula de hoje.','Um comentário, se quiser, e a sua expectativa.'],min:5},
 
 // ======================= ENCONTRO 2 =======================
 {b:'Enc. 2',t:'agenda',k:'Encontro 2 · terça, 08/12 · 18h às 22h',h:'Crédito, golpes e apostas',itens:[
@@ -867,6 +902,26 @@ var DECK=[
   ['Pague a fatura inteira','O mínimo é a porta de entrada do rotativo.','bad'],
   ['Desconfie da pressa','Golpe e aposta vivem da sua pressa.']],
   nota:'<b>Tarefa:</b> pense em 3 coisas que você quer conquistar com o seu dinheiro. Amanhã elas viram metas.'},
+{b:'E2·8',t:'flash',k:'Flashcards · Encontro 2',h:'O que ficou da noite de hoje?',c:[['O que é <b>juro</b>?','O aluguel do dinheiro: quem pega emprestado paga; quem guarda recebe.'],
+  ['R$ 1.200 à vista ou 12x de R$ 135: quanto paga a mais?','<b>R$ 420</b> (35%). O total parcelado é R$ 1.620.'],
+  ['Juros <b>simples</b> x juros <b>compostos</b>?','Simples: juro só sobre o valor inicial. Compostos: juro sobre juro, como no cartão.'],
+  ['R$ 100 de dívida a 10% ao mês, 12 meses sem pagar?','Vira <b>R$ 313,84</b>: a dívida triplica.'],
+  ['O “<b>sem juros</b>” pode ter juros?','Pode. Se à vista sai mais barato, o juro está escondido no preço. Pergunte sempre o valor à vista.'],
+  ['O que é o <b>CET</b>?','Custo Efetivo Total: o juro de verdade, com todas as taxas.'],
+  ['O <b>limite</b> do cartão é dinheiro seu?','Não. É quanto o banco aceita emprestar para você.'],
+  ['O que é o <b>rotativo</b>?','O que faltou pagar da fatura, que vira dívida com um dos juros mais caros do Brasil.'],
+  ['Pagar só o <b>mínimo</b> da fatura resolve?','Não. A dívida quase não diminui, porque o resto vai para o rotativo.'],
+  ['Cartão adicional de menor de idade: de quem é a dívida?','Do <b>titular</b>, ou seja, da família. O nome sujo é o do responsável.'],
+  ['O que é ficar com o <b>nome sujo</b>?','O CPF entra num cadastro de devedores, como o Serasa, e o score cai.'],
+  ['Quais são os <b>3 sinais</b> de golpe?','<b>Pressa</b>, <b>dinheiro antes</b> e algo <b>fora do normal</b>.'],
+  ['“Troquei de número, faz um Pix?” O que fazer?','Ligue para o número antigo antes de qualquer coisa.'],
+  ['Vaga de emprego que cobra taxa ou curso?','<b>Golpe.</b> Emprego de verdade não cobra para você trabalhar.'],
+  ['“Rende 5% ao dia, <b>garantido</b>”?','<b>Golpe.</b> Ninguém garante rendimento alto.'],
+  ['Caiu num golpe do Pix: o que é o <b>MED</b>?','Mecanismo Especial de Devolução: o banco pode bloquear o dinheiro na conta do golpista. Peça na hora.'],
+  ['Por que a casa de apostas <b>sempre ganha</b>?','O prêmio paga menos do que a chance real de ganhar. Em média, quem joga perde.'],
+  ['Menor de 18 anos pode apostar?','<b>Não.</b> No Brasil, aposta é proibida para menores.'],
+  ['Onde pedir ajuda se o jogo virar problema?','Alguém de confiança, o professor, o CAPS. <b>CVV: 188</b>, de graça, 24 horas.']]},
+{b:'E2·8',t:'atv',id:'e2r',h:'Como foi a noite de hoje?',p:'Antes de ir embora, conte o que aprendeu e o que espera do último encontro. Leva 5 minutos.',passos:['O que aprendeu, o que já sabia e o que foi novidade.','O que vai usar da aula de hoje.','Um comentário, se quiser, e a sua expectativa.'],min:5},
 
 // ======================= ENCONTRO 3 =======================
 {b:'Enc. 3',t:'agenda',k:'Encontro 3 · quarta, 09/12 · 18h às 22h',h:'Poupar, ganhar e planejar',itens:[
@@ -934,6 +989,25 @@ var DECK=[
 {b:'E3·12',t:'atv',id:'e3b12',h:'Entrega final: o seu plano',p:'Confira o que montou nos outros blocos, complete o que falta e envie. Vale nota.',passos:['Confira orçamento, metas e hábitos.','Marque os 4 compromissos.','Escreva o seu primeiro passo e envie.'],min:15},
 {b:'E3·12',t:'din',k:'Apresentação',h:'Meu plano em 1 minuto',p:'Cada um apresenta o seu plano para a turma. Zere o cronômetro a cada pessoa.',passos:['A minha meta mais importante.','Quanto vou guardar por mês.','O hábito que vou mudar.','O meu primeiro passo, amanhã.'],grupo:'Individual',min:1},
 {b:'E3·12',t:'lista',k:'Leve para a vida',h:'Cinco regras para o seu dinheiro',itens:['<b>Guarde primeiro</b>, assim que receber.','<b>Desejo espera 24 horas.</b>','<b>Compare com o preço à vista</b> antes de parcelar.','<b>Desconfie da pressa</b> e de lucro garantido.','<b>Aposta não é renda.</b> A casa sempre ganha.']},
+{b:'E3·12',t:'flash',k:'Flashcards · Encontro 3',h:'O que ficou da noite de hoje?',c:[['O que é <b>reserva de emergência</b>?','Dinheiro guardado para o imprevisto, para não precisar pedir emprestado.'],
+  ['Quanto deve ter na reserva?','O ideal são 3 meses dos seus gastos. Para começar: uma meta de R$ 300.'],
+  ['Meta boa tem quais 3 coisas?','<b>Nome, valor e prazo.</b>'],
+  ['Curto, médio e longo prazo: quanto tempo é cada um?','Curto: até 1 ano. Médio: de 1 a 5 anos. Longo: mais de 5 anos.'],
+  ['Fone de R$ 240 em 12 meses: quanto guardar por mês?','<b>R$ 20 por mês.</b>'],
+  ['Poupança, conta que rende ou Tesouro Selic: qual é a mais segura?','O <b>Tesouro Selic</b>, garantido pelo governo federal. As outras duas têm a garantia do FGC.'],
+  ['O que é o <b>FGC</b>?','A garantia de até R$ 250 mil por pessoa, em cada banco, se o banco quebrar.'],
+  ['“Rendimento alto garantido” é o quê?','<b>Golpe.</b>'],
+  ['Com quantos anos pode começar a trabalhar?','<b>14</b>, só como jovem aprendiz. Aos 16, também estágio e carteira. Aos 18, tudo.'],
+  ['Quais os direitos do <b>jovem aprendiz</b>?','Carteira assinada, salário, férias, 13º e FGTS, com até 6 horas por dia.'],
+  ['<b>Estágio</b> tem carteira assinada?','Não. Tem bolsa, horário reduzido e termo de compromisso com a escola.'],
+  ['O que é o <b>MEI</b>?','Microempreendedor Individual: uma empresa pequena, com CNPJ aberto de graça, a partir dos 18 anos.'],
+  ['Antes de aceitar um <b>bico</b>, o que combinar?','O preço, antes e por escrito. E nunca pagar nada para começar.'],
+  ['Salário <b>bruto</b> x salário <b>líquido</b>?','Bruto é o valor do contrato. Líquido é o que cai na conta, depois dos descontos.'],
+  ['INSS de quem ganha R$ 1.000?','<b>7,5% = R$ 75.</b>'],
+  ['O <b>FGTS</b> sai do seu salário?','Não. A empresa deposita numa conta em seu nome: 2% para aprendiz, 8% para os demais.'],
+  ['Quanto a empresa pode descontar de <b>vale-transporte</b>?','Até 6% do salário. Ela paga o resto da passagem.'],
+  ['Qual o seu <b>primeiro passo</b>, já amanhã?','Cada um responde o seu: o que você escreveu na entrega final?']]},
+{b:'E3·12',t:'atv',id:'e3r',h:'Como foi a noite de hoje?',p:'Antes de ir embora, conte o que aprendeu e o que espera daqui para frente. Leva 5 minutos.',passos:['O que aprendeu, o que já sabia e o que foi novidade.','O que vai usar da aula de hoje.','Um comentário, se quiser, e a sua expectativa.'],min:5},
 {b:'E3·12',t:'fim',h:'Parabéns! Você terminou o curso.',p:'Certificado: nota mínima 6,0 e presença em 2 dos 3 encontros · Instituto Lótus · Nova Olinda do Norte'}
 ];
 
@@ -994,11 +1068,13 @@ var MODELO={
   atv:function(s){return '<div class="split"><div class="col"><span class="chip-t">ATIVIDADE NO CELULAR · '+s.min+' MIN</span><h2>'+s.h+'</h2><p class="lead">'+s.p+'</p><ol class="passos">'+s.passos.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ol>'+timerLinha(s.min)+'</div><div class="qrpanel" data-qr="'+s.id+'"></div></div>'},
   din:function(s){return '<div class="split"><div class="col"><span class="chip-t din">'+s.k.toUpperCase()+'</span><h2>'+s.h+'</h2><p class="lead">'+s.p+'</p><ol class="passos">'+s.passos.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ol></div><div class="c ok" style="align-items:center;text-align:center;gap:.8em;padding:1.2em"><span class="k">'+s.grupo+' · '+s.min+' min</span>'+timer(s.min)+'</div></div>'},
   pausa:function(s){return '<div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:.6em"><span class="k">Pausa</span><h1>Hora de respirar</h1><p class="lead">Água, banheiro, alongamento. Voltamos em '+s.min+' minutos.</p>'+timer(s.min,true)+'</div>'},
-  html:function(s){return cab(s)+s.html}
+  html:function(s){return cab(s)+s.html},
+  flash:function(s){return cab(s)+'<div class="flash"><div class="fc-top"><span class="chip-t din">DINÂMICA RÁPIDA · TURMA TODA</span><b class="fc-n"></b></div><div class="fcard" role="button" tabindex="0" title="Clique para virar a carta"><span class="k">Pergunta</span><p class="fc-q"></p><div class="fc-a"><span class="k">Resposta</span><p></p></div></div><div class="fc-dots">'+s.c.map(function(){return '<i></i>'}).join('')+'</div><p class="hint">A turma responde em voz alta. <b>Próximo</b> vira a carta; de novo, passa para a seguinte.</p></div>'}
 };
+var FC={};
 var deckEl=$('deck');
 deckEl.innerHTML=DECK.map(function(s,i){
-  var id=s.t==='atv'?'c-'+s.id:'s'+i;
+  var id=s.t==='atv'?'c-'+s.id:'s'+i;if(s.t==='flash')FC[id]=s.c;
   return '<section class="slide" id="'+id+'" data-b="'+s.b+'"'+(s.t==='atv'?' data-atv="'+s.id+'"':'')+'><div class="stage"><div class="fit">'+MODELO[s.t](s)+'</div></div></section>';
 }).join('');
 var todos=[].slice.call(deckEl.querySelectorAll('.slide')),slides=[],atual=0,nav=$('nav');
@@ -1036,6 +1112,7 @@ function ir(i,voltando){
   if(!slides.length)return;
   i=Math.max(0,Math.min(slides.length-1,i));atual=i;var s=slides[i];
   s.querySelectorAll('.rev').forEach(function(n){n.classList.toggle('vis',!!voltando)});
+  if(FC[s.id])fcMostrar(s,voltando?FC[s.id].length-1:0,voltando?1:0);
   escala();caber(s);
   todos.forEach(function(x){x.classList.toggle('on',x===s);x.setAttribute('aria-hidden',x!==s)});
   nav.querySelectorAll('button').forEach(function(b){var on=b.dataset.b===s.dataset.b;b.classList.toggle('on',on);if(on)nav.scrollLeft=b.offsetLeft-nav.clientWidth/2+b.offsetWidth/2});
@@ -1048,8 +1125,20 @@ function ir(i,voltando){
   try{history.replaceState(null,'',location.search+'#'+s.id)}catch(e){}
 }
 function irPara(id){if(modo==='atividade'){location.href=BASE+'?a='+id+(DEMO?'&demo=1':'');return}var k=slides.findIndex(function(s){return s.id===id||s.dataset.atv===id});if(k>=0)ir(k)}
-function avancar(){var n=slides[atual]&&slides[atual].querySelector('.rev:not(.vis)');if(n&&innerWidth>760){n.classList.add('vis');return}ir(atual+1)}
-function voltar(){ir(atual-1,true)}
+function fcMostrar(sl,i,r){var el=sl.querySelector('.flash'),c=FC[sl.id];if(!el||!c)return;
+  el.dataset.i=i;el.dataset.r=r;el.classList.toggle('virada',!!r);
+  el.querySelector('.fc-q').innerHTML=c[i][0];el.querySelector('.fc-a p').innerHTML=c[i][1];
+  el.querySelector('.fc-n').textContent='Carta '+(i+1)+' de '+c.length;
+  el.querySelectorAll('.fc-dots i').forEach(function(d,k){d.className=k<i||(k===i&&r)?'ja':k===i?'on':''})}
+function fcPasso(sl,dir){var el=sl&&sl.querySelector('.flash'),c=el&&FC[sl.id];if(!c)return false;
+  var i=+el.dataset.i,r=+el.dataset.r;
+  if(dir>0){if(!r)r=1;else if(i<c.length-1){i++;r=0}else return false}
+  else{if(r)r=0;else if(i>0){i--;r=1}else return false}
+  fcMostrar(sl,i,r);return true}
+deckEl.addEventListener('click',function(e){var c=e.target.closest('.fcard');if(!c)return;var sl=c.closest('.slide'),el=sl.querySelector('.flash');fcMostrar(sl,+el.dataset.i,+el.dataset.r?0:1)});
+deckEl.addEventListener('keydown',function(e){if((e.key==='Enter')&&e.target.classList.contains('fcard')){e.preventDefault();e.target.click()}});
+function avancar(){if(fcPasso(slides[atual],1))return;var n=slides[atual]&&slides[atual].querySelector('.rev:not(.vis)');if(n&&innerWidth>760){n.classList.add('vis');return}ir(atual+1)}
+function voltar(){if(fcPasso(slides[atual],-1))return;ir(atual-1,true)}
 $('prev').addEventListener('click',voltar);
 $('next').addEventListener('click',avancar);
 addEventListener('keydown',function(e){
@@ -1525,6 +1614,33 @@ $('plEnviar').addEventListener('click',function(){
     b.disabled=false;
     if(ok){fb.style.color='var(--live)';fb.textContent='Entrega final enviada! Agora apresente o seu plano para a turma. Parabéns por chegar até aqui.'}
     else{fb.style.color='var(--bad)';fb.textContent='Não consegui enviar. Confira a internet e tente de novo.'}
+  });
+});
+
+// ---------- reflexão no fim de cada encontro ----------
+var REFQ=[['aprendeu','O que você aprendeu hoje?','Escreva com as suas palavras.',1],
+  ['sabia','O que você já sabia?','Ex.: que é bom anotar os gastos.',1],
+  ['novidade','O que foi novidade para você?','O que você nunca tinha ouvido falar.',1],
+  ['usar','O que você vai usar da aula de hoje?','Algo que você vai fazer na prática.',1],
+  ['coment','Quer fazer algum comentário? (opcional)','Sobre a aula, o professor, as atividades…',0],
+  ['expect','','',1]];
+var REFEXP={1:['Qual a sua expectativa para o próximo encontro?','Ex.: aprender sobre cartão de crédito.'],2:['Qual a sua expectativa para o último encontro?','Ex.: aprender a montar as minhas metas.'],3:['E daqui para frente: o que você espera? Que outro curso gostaria de fazer?','Ex.: um curso de empreendedorismo.']};
+document.querySelectorAll('[data-ref]').forEach(function(box){var n=box.dataset.ref,salvo=ler('ref'+n,{});
+  box.innerHTML='<span class="addr">ENCONTRO '+n+' · REFLEXÃO</span><h2>Como foi a noite de hoje?</h2><p>Responda com as suas palavras. Não vale nota e não aparece no telão: só o professor lê.</p><div class="card">'+
+    REFQ.map(function(q){var t=q[0]==='expect'?REFEXP[n][0]:q[1],ph=q[0]==='expect'?REFEXP[n][1]:q[2];
+      return '<label for="rf'+n+q[0]+'"><b>'+esc(t)+'</b></label><textarea id="rf'+n+q[0]+'" data-k="'+q[0]+'" maxlength="500" placeholder="'+esc(ph)+'">'+esc(salvo[q[0]]||'')+'</textarea>'}).join('')+
+    '<div class="row"><button class="btn on" type="button" data-refenv>Enviar minhas respostas</button></div><p class="toast" data-reffb></p><p class="sync" data-refsync></p></div>';
+  box.addEventListener('input',function(e){if(e.target.dataset.k){salvo[e.target.dataset.k]=e.target.value;gravar('ref'+n,salvo)}});
+  box.querySelector('[data-refenv]').addEventListener('click',function(){
+    var fb=box.querySelector('[data-reffb]'),r={enc:+n},falta=[];
+    REFQ.forEach(function(q){var v=(salvo[q[0]]||'').trim();r[q[0]]=v;if(q[3]&&v.length<3)falta.push(q[0]==='expect'?'expectativa':q[1].replace('?','').toLowerCase())});
+    if(falta.length){fb.style.color='var(--bad)';fb.textContent='Ainda falta responder: '+falta.join('; ')+'.';return}
+    if(DEMO){fb.style.color='var(--navy)';fb.textContent='Demonstração: tudo certo, mas nada foi enviado.';return}
+    if(!aluno){fb.style.color='var(--bad)';fb.textContent='Entre com o seu nome antes de enviar.';return}
+    var b=this;b.disabled=true;fb.style.color='var(--navy)';fb.textContent='Enviando…';
+    enviar({etapa:'aval'+n,valor:1,avaliacao:r},box.querySelector('[data-refsync]')).then(function(ok){b.disabled=false;
+      if(ok){fb.style.color='var(--live)';fb.textContent=n==='3'?'Obrigado! Foi muito bom ter você no curso.':'Obrigado! Até amanhã.'}
+      else{fb.style.color='var(--bad)';fb.textContent='Não consegui enviar. Confira a internet e tente de novo.'}});
   });
 });
 

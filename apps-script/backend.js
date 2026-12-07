@@ -17,7 +17,10 @@ var ETAPAS = {
   renda:        { titulo: 'E3·10 Possibilidades de renda', total: 1 },
   contracheque: { titulo: 'E3·11 Contracheque (acertos)', total: 2 },
   quiz3:        { titulo: 'E3 Quiz (acertos)', total: 5 },
-  entrega:      { titulo: 'ENTREGA FINAL', total: 1 }
+  entrega:      { titulo: 'ENTREGA FINAL', total: 1 },
+  aval1:        { titulo: 'E1 Reflexão do encontro', total: 1 },
+  aval2:        { titulo: 'E2 Reflexão do encontro', total: 1 },
+  aval3:        { titulo: 'E3 Reflexão do encontro', total: 1 }
 };
 // Respostas escritas pelo aluno (guardam sempre a última versão)
 var TEXTOS = {
@@ -37,7 +40,7 @@ var FIXAS = ['Aluno', 'Idade', 'Entrou em', 'Última atividade'];
 // B3 = SIM/NÃO (site completo liberado para os alunos). Pode ser editada direto na planilha.
 var CONTROLE = 'Controle';
 var ATIVIDADES = ['e1b1', 'e1b2', 'e1b3', 'e1b4', 'e1q', 'e2b5', 'e2b6', 'e2b7', 'e2b8', 'e2q',
-  'e3b9', 'e3b10', 'e3b11', 'e3q', 'e3b12'];
+  'e3b9', 'e3b10', 'e3b11', 'e3q', 'e3b12', 'e1r', 'e2r', 'e3r'];
 
 function soValidas(lista) {
   return ATIVIDADES.filter(function (a) { return lista.indexOf(a) >= 0; });
@@ -192,6 +195,7 @@ function doPost(e) {
     if (etapa) {
       var col = cab.indexOf(etapa.titulo);
       if (d.etapa === 'entrega') atual[col] = 'Enviada em ' + agora;
+      else if (/^aval/.test(d.etapa)) atual[col] = 'Respondida em ' + agora;
       else {
         var antes = parseInt(atual[col], 10);
         if (isNaN(antes) || d.valor >= antes) atual[col] = d.valor + ' de ' + etapa.total;
@@ -205,12 +209,41 @@ function doPost(e) {
     atual[3] = agora;
     aba.getRange(linha, 1, 1, cab.length).setNumberFormat('@').setValues([atual]);
     if (d.atv && d.respostas) salvarRespostas(String(d.atv), codigo, d.respostas);
+    if (etapa && /^aval/.test(d.etapa) && d.avaliacao) salvarAvaliacao(nome, Number(d.etapa.slice(4)), d.avaliacao, agora);
     return json({ ok: true, linha: linha });
   } catch (err) {
     return json({ ok: false, erro: String(err) });
   } finally {
     lock.releaseLock();
   }
+}
+
+// ---------- reflexão do fim de cada encontro: aba "Avaliações", uma linha por aluno e encontro ----------
+var AVALIACOES = 'Avaliações';
+var AVAL_CAMPOS = ['aprendeu', 'sabia', 'novidade', 'usar', 'coment', 'expect'];
+var AVAL_CAB = ['Encontro', 'Aluno', 'Respondida em', 'O que aprendeu', 'O que já sabia', 'O que foi novidade',
+  'O que vai usar', 'Comentário', 'Expectativa'];
+function salvarAvaliacao(nome, enc, r, agora) {
+  if (!r || typeof r !== 'object') return;
+  var p = SpreadsheetApp.getActiveSpreadsheet();
+  var aba = p.getSheetByName(AVALIACOES);
+  if (!aba) {
+    aba = p.insertSheet(AVALIACOES);
+    aba.getRange(1, 1, 1, AVAL_CAB.length).setValues([AVAL_CAB])
+      .setFontWeight('bold').setBackground('#4A609D').setFontColor('#FFFFFF');
+    aba.setFrozenRows(1);
+    aba.setColumnWidths(4, 6, 260);
+  }
+  var linha = 0, ult = aba.getLastRow();
+  if (ult > 1) {
+    var v = aba.getRange(2, 1, ult - 1, 2).getValues(), alvo = chave(nome);
+    for (var i = 0; i < v.length; i++) {
+      if (String(v[i][0]) === 'Encontro ' + enc && chave(String(v[i][1])) === alvo) { linha = i + 2; break; }
+    }
+  }
+  if (!linha) linha = Math.max(ult, 1) + 1;
+  var valores = ['Encontro ' + enc, nome, agora].concat(AVAL_CAMPOS.map(function (k) { return limpar(r[k], 500); }));
+  aba.getRange(linha, 1, 1, valores.length).setNumberFormat('@').setValues([valores]).setWrap(true).setVerticalAlignment('top');
 }
 
 // Cria a aba e as colunas que faltarem (pode acrescentar atividades depois sem apagar nada)
