@@ -70,6 +70,14 @@ h1,h2,h3{font-family:var(--display);color:var(--navy);margin:0;line-height:1.08;
 .c ul{margin:0;padding-left:1.1em;font-size:.9em} .c li{margin:.15em 0}
 .nota{border-left:5px solid var(--gold);background:var(--goldsoft);padding:.5em .8em;border-radius:0 10px 10px 0;font-size:.9em}
 .nota.bad{border-left-color:var(--bad);background:var(--badsoft)} .nota.ok{border-left-color:var(--live);background:var(--livesoft)}
+.fecho{opacity:0;transform:translateY(16px) scale(.98);transition:opacity .55s ease,transform .55s cubic-bezier(.2,.8,.2,1)}
+.fecho.vis{opacity:1;transform:none}
+.conceito{font-size:.8em!important;background:var(--cell);border-radius:8px;padding:.45em .65em;font-style:italic;line-height:1.35}
+.conceito .k{display:block;font-style:normal;font-size:.8em;margin-bottom:.15em}
+.k.ex{font-size:.55em;margin-top:.15em}
+.ytbox{position:fixed;right:14px;bottom:64px;z-index:12;width:192px;height:108px;border-radius:10px;overflow:hidden;box-shadow:0 6px 24px rgba(0,0,0,.35);transition:opacity .3s}
+.ytbox.off{opacity:0;pointer-events:none}
+body.modo-atv .ytbox{display:none}
 ol.passos{margin:0;padding:0;list-style:none;counter-reset:p;display:flex;flex-direction:column;gap:.45em}
 ol.passos li{counter-increment:p;position:relative;padding-left:2.2em;min-height:1.6em;font-size:.95em}
 ol.passos li::before{content:counter(p);position:absolute;left:0;top:.05em;font:700 .8em/1.9em var(--mono);background:var(--navy);color:var(--onnavy);border-radius:50%;width:1.9em;height:1.9em;text-align:center}
@@ -304,6 +312,7 @@ body.modo-atv .ctrl-in{justify-content:center}
 </div>
 
 <main class="deck" id="deck"></main>
+<div class="ytbox off" id="ytBox" aria-label="Música de fundo"></div>
 
 <!-- ===================== ATIVIDADES (abrem no celular do aluno pelo QR) ===================== -->
 <div class="atvwrap" id="atvWrap" hidden>
@@ -541,6 +550,8 @@ body.modo-atv .ctrl-in{justify-content:center}
           <label><input type="checkbox" id="pVerTudo"> Mostrar os slides depois da próxima atividade (só nesta tela)</label>
           <label><input type="checkbox" id="pCompleto"> Liberar o site completo para os alunos (fim do curso)</label>
           <button class="btn" type="button" id="pImprimir">Ver e imprimir todos os QR codes</button>
+          <label for="pMusUrl" style="display:block">Música das atividades (link do YouTube, vídeo ou playlist)</label>
+          <div class="row"><input id="pMusUrl" type="text" style="flex:1"><button class="btn sm" type="button" id="pMusSalvar">Salvar</button></div>
           <button class="btn" type="button" id="pSair">Sair do modo professor</button>
           <span class="sync" id="pSync"></span>
         </div>
@@ -602,8 +613,8 @@ var DECK=[
 // ----- Bloco 2 -----
 {b:'E1·2',t:'bloco',n:'Bloco 2',hora:'19h00 – 20h00',h:'Necessidade x desejo',p:'Publicidade, influenciadores e compras dentro dos jogos'},
 {b:'E1·2',t:'duas',k:'A diferença',h:'Preciso disso, ou só quero?',
-  a:{h:'Necessidade',cls:'ok',itens:['Comida, água e remédio','Material e transporte para estudar','Ajudar nas contas de casa','Um calçado para ir à escola']},
-  b2:{h:'Desejo',cls:'gold',itens:['Lanche diferente todo dia','Roupa ou tênis de marca','Skin, passe e diamantes do jogo','Celular novo, com o antigo funcionando']},
+  a:{h:'Necessidade',cls:'ok',conceito:'Aquilo que é indispensável para manter a vida, a saúde, a segurança e os estudos. Na pirâmide de Maslow, fica na base: sem ela, há prejuízo real.',itens:['Comida, água e remédio','Material e transporte para estudar','Ajudar nas contas de casa','Um calçado para ir à escola']},
+  b2:{h:'Desejo',cls:'gold',conceito:'A vontade de ter algo que dá prazer, conforto ou status, mas cuja falta não causa prejuízo real. Para a economia, os desejos são ilimitados; o dinheiro, não.',itens:['Lanche diferente todo dia','Roupa ou tênis de marca','Skin, passe e diamantes do jogo','Celular novo, com o antigo funcionando']},
   nota:'Desejo não é proibido. Só não pode vir <b>antes</b> da necessidade, nem ser pago com dinheiro emprestado.'},
 {b:'E1·2',t:'atv',id:'e1b2',h:'Necessidade ou desejo?',p:'Oito situações do dia a dia. Classifique cada uma e leia a explicação.',passos:['Leia a situação.','Toque em Necessidade ou Desejo.','Leia por que e passe para a próxima.'],min:5},
 {b:'E1·2',t:'cards',k:'Como a publicidade te pega',h:'Seis gatilhos para você comprar sem pensar',cols:3,c:[
@@ -622,8 +633,8 @@ var DECK=[
 // ----- Bloco 3 -----
 {b:'E1·3',t:'bloco',n:'Bloco 3',hora:'20h00 – 21h00',h:'Orçamento pessoal',p:'Orçamento não é sobre cortar. É sobre escolher.'},
 {b:'E1·3',t:'duas',k:'Receitas e despesas',h:'Tudo o que entra e tudo o que sai',
-  a:{h:'Receitas (entra)',cls:'ok',itens:['Mesada','Bico ou venda','Salário de aprendiz ou estágio','Presente em dinheiro']},
-  b2:{h:'Despesas (sai)',cls:'bad',itens:['<b>Fixas:</b> mesmo valor todo mês (recarga, ajuda em casa)','<b>Variáveis:</b> mudam a cada mês (lanche, lazer, roupa)','<b>Imprevistos:</b> o que ninguém planejou (o celular quebrou)']},
+  a:{h:'Receitas (entra)',cls:'ok',conceito:'Todo dinheiro que entra no seu orçamento num período (um mês, por exemplo), seja de trabalho, ajuda ou venda.',itens:['Mesada','Bico ou venda','Salário de aprendiz ou estágio','Presente em dinheiro']},
+  b2:{h:'Despesas (sai)',cls:'bad',conceito:'Todo dinheiro que sai para pagar bens e serviços. Pode ser fixa (mesmo valor sempre), variável (muda) ou eventual (o imprevisto).',itens:['<b>Fixas:</b> mesmo valor todo mês (recarga, ajuda em casa)','<b>Variáveis:</b> mudam a cada mês (lanche, lazer, roupa)','<b>Imprevistos:</b> o que ninguém planejou (o celular quebrou)']},
   nota:'Orçamento é um plano: decidir <b>antes</b> para onde vai cada real.'},
 {b:'E1·3',t:'html',k:'O 50-30-20 adaptado',h:'Guardar primeiro, gastar depois',html:'<div class="grid g3"><div class="c ok"><span class="counter" style="color:var(--live);font-size:2.2em">20%</span><b class="t">Guardar primeiro</b><p>Assim que receber, separe. O que “sobrar no fim do mês” quase nunca sobra.</p></div><div class="c"><span class="counter" style="color:var(--navy);font-size:2.2em">50%</span><b class="t">Necessidades</b><p>Lanche da escola, passagem, material, ajuda em casa, internet para estudar.</p></div><div class="c gold"><span class="counter" style="color:var(--gold);font-size:2.2em">30%</span><b class="t">Desejos</b><p>Lazer, jogos, roupa nova, açaí com os amigos. Pode, dentro do limite.</p></div></div><div class="c"><div class="row"><b>Simulação:</b><label for="zR5">se eu recebo</label><input class="money" id="zR5" type="text" inputmode="decimal" value="150"><span>por mês…</span></div><div class="bars" id="zR5Bars"></div></div>'},
 {b:'E1·3',t:'tab',k:'Preços da nossa cidade',h:'Quanto custa em Nova Olinda do Norte?',cab:['Item','Preço aproximado','Todo dia útil, por mês'],linhas:[['Açaí (copo médio)','R$ 8','R$ 176'],['X-salada','R$ 15','R$ 330'],['Refrigerante em lata','R$ 5','R$ 110'],['Mototáxi (corrida curta)','R$ 5','R$ 110'],['Recarga de celular','R$ 20 por mês','R$ 20'],['Passe de batalha do jogo','R$ 25 por mês','R$ 25']],
@@ -631,7 +642,7 @@ var DECK=[
 {b:'E1·3',t:'barras',k:'Exemplo',h:'O orçamento da Ana: R$ 150 de mesada',max:50,itens:[['Guardar primeiro',30,'live'],['Lanche da escola',45],['Recarga de celular',20],['Material escolar',10],['Açaí com as amigas',20,'gold'],['Jogos',15,'gold'],['Sobra',10,'p1']],
   nota:'Ana guarda R$ 30 por mês: são <b>R$ 360 em um ano</b>. O que você mudaria no orçamento dela?'},
 {b:'E1·3',t:'atv',id:'e1b3',h:'Monte o seu orçamento',p:'Com a sua realidade: mesada, bico ou primeiro salário. Ele vai para a sua entrega final.',passos:['Escolha um modelo para começar.','Troque os valores pelos seus.','Confira as barras: guardar, necessidades e desejos.','Salve o seu orçamento.'],min:15},
-{b:'E1·3',t:'html',k:'Dinâmica · simulação',h:'A feira do orçamento',html:'<div class="split"><div class="col"><span class="chip-t din">EM DUPLAS · 15 MIN</span><p class="lead">Cada dupla tem <b>R$ 200</b> fictícios para o mês. Montem o orçamento no papel, guardando primeiro.</p><ol class="passos"><li>Separem os 20% e as necessidades.</li><li>A cada rodada, o professor sorteia um imprevisto.</li><li>A dupla ajusta o orçamento sem mexer no que guardou.</li><li>Ganha quem chegar ao fim do mês sem dívida.</li></ol></div><div class="c" style="align-items:center;text-align:center"><button class="btn on" type="button" id="zImpBtn">Sortear imprevisto</button><div id="zImpCard" style="min-height:5.5em;display:flex;flex-direction:column;justify-content:center;gap:.3em"><span class="hint">Clique para sortear.</span></div><div class="timer" data-s="900"><span class="tm">15:00</span><div class="row"><button class="btn on" type="button" data-tm="go">Iniciar</button><button class="btn" type="button" data-tm="reset">Zerar</button></div></div></div></div>'},
+{b:'E1·3',t:'html',k:'Dinâmica · simulação',h:'A feira do orçamento',html:'<div class="split"><div class="col"><span class="chip-t din">EM DUPLAS · 15 MIN</span><p class="lead">Cada dupla tem <b>R$ 200</b> fictícios para o mês. Montem o orçamento no papel, guardando primeiro.</p><ol class="passos"><li>Separem os 20% e as necessidades.</li><li>A cada rodada, o professor sorteia um imprevisto.</li><li>A dupla ajusta o orçamento sem mexer no que guardou.</li><li>Ganha quem chegar ao fim do mês sem dívida.</li></ol></div><div class="c" style="align-items:center;text-align:center"><button class="btn on" type="button" id="zImpBtn">Sortear imprevisto</button><div id="zImpCard" style="min-height:5.5em;display:flex;flex-direction:column;justify-content:center;gap:.3em"><span class="hint">Clique para sortear.</span></div><div class="timer" data-s="900"><span class="tm">15:00</span><div class="row"><button class="btn on" type="button" data-tm="go">Iniciar</button><button class="btn" type="button" data-tm="reset">Zerar</button><button class="btn mus" type="button" data-tm="mus" title="Música de fundo enquanto o cronômetro roda">♪ Música</button></div></div></div></div>'},
 
 // ----- Bloco 4 -----
 {b:'E1·4',t:'bloco',n:'Bloco 4',hora:'21h00 – 22h00',h:'Controle de gastos e conversa com a família',p:'O que não é anotado, desaparece.'},
@@ -645,8 +656,8 @@ var DECK=[
   ['Celular e internet','Recarga, pacote de dados.'],['Lazer','Festa, passeio, cinema.'],['Jogos e apps','Diamantes, passes, assinaturas.','bad']]},
 {b:'E1·4',t:'atv',id:'e1b4',h:'Para onde foi o dinheiro da Júlia?',p:'Uma semana de gastos simulada. Separe cada gasto na categoria certa.',passos:['Escolha a categoria de cada gasto.','Toque em Conferir.','Descubra em qual categoria está o maior “ralo”.'],min:10},
 {b:'E1·4',t:'duas',k:'Conta bancária',h:'Uma conta para você',
-  a:{h:'Menor de 18 anos',cls:'gold',itens:['Conta digital de menor, aberta com o responsável','Gratuita, com cartão de débito e Pix','O responsável acompanha tudo','Ótima para aprender a controlar']},
-  b2:{h:'18 anos ou mais',cls:'ok',itens:['Conta própria, no seu nome','Banco digital: abre pelo celular, sem tarifa','Dica: uma conta para o dia a dia e outra só para guardar','Cuidado com o cheque especial']}},
+  a:{h:'Menor de 18 anos',cls:'gold',conceito:'Conta de pagamento: conta digital, regulada pelo Banco Central, usada para receber, guardar e pagar. Antes dos 18, quem responde por ela é o responsável legal.',itens:['Conta digital de menor, aberta com o responsável','Gratuita, com cartão de débito e Pix','O responsável acompanha tudo','Ótima para aprender a controlar']},
+  b2:{h:'18 anos ou mais',cls:'ok',conceito:'Aos 18 anos a pessoa tem capacidade civil plena: pode abrir conta, assinar contratos e responder sozinha pelas próprias dívidas.',itens:['Conta própria, no seu nome','Banco digital: abre pelo celular, sem tarifa','Dica: uma conta para o dia a dia e outra só para guardar','Cuidado com o cheque especial']}},
 {b:'E1·4',t:'lista',k:'Dinheiro em casa',h:'Como falar de dinheiro com a família',itens:['<b>Escolha a hora:</b> um momento calmo, nunca no meio de uma briga.','<b>Mostre que você se organizou:</b> leve o seu orçamento.','<b>Pergunte e escute:</b> como a casa organiza as contas?','<b>Combinem juntos:</b> mesada, metas e o que cada um faz.']},
 {b:'E1·4',t:'din',k:'Dinâmica · dramatização',h:'A conversa difícil',p:'Em duplas: um faz o jovem, o outro faz o responsável. A turma vota no melhor argumento.',passos:['Sorteiem a cena: pedir um celular novo, ou combinar uma mesada.','O “jovem” usa o orçamento como argumento.','O “responsável” pode dizer não, explicando por quê.','Três duplas apresentam, e a turma vota.'],grupo:'Duplas',min:15},
 {b:'E1·4',t:'atv',id:'e1q',h:'Quiz do Encontro 1',p:'Cinco perguntas sobre a noite de hoje. Vale a primeira resposta de cada uma.',passos:['Responda as 5 perguntas.','Leia a explicação de cada resposta.'],min:5},
@@ -669,15 +680,15 @@ var DECK=[
 {b:'E2·5',t:'bloco',n:'Bloco 5',hora:'18h00 – 19h00',h:'Juros: o preço do dinheiro',p:'Quem compra parcelado paga aluguel pelo dinheiro.'},
 {b:'E2·5',t:'html',k:'O celular de R$ 1.200',h:'Quanto ele custa, de verdade, em 12 parcelas de R$ 135?',html:'<div class="row" style="align-items:baseline;gap:1em"><span class="counter" data-count="1620" style="font-size:5em">R$ 0</span></div><div class="grid g3"><div class="c"><b class="t">À vista</b><p class="num">R$ 1.200</p></div><div class="c bad"><b class="t">Parcelado</b><p class="num">12 × 135 = R$ 1.620</p></div><div class="c gold"><b class="t">Juros</b><p class="num">R$ 420 a mais (35%)</p></div></div>'},
 {b:'E2·5',t:'duas',k:'O que é juro',h:'Juro é o aluguel do dinheiro',
-  a:{h:'Quando você pega emprestado',cls:'bad',itens:['Compra parcelada com juros','Cartão de crédito atrasado','Empréstimo e cheque especial','<b>Você paga</b> o juro']},
-  b2:{h:'Quando você guarda',cls:'ok',itens:['Poupança','Conta que rende','Tesouro Direto','<b>Você recebe</b> o juro']},
+  a:{h:'Quando você pega emprestado',cls:'bad',conceito:'Juro é a remuneração paga pelo uso do dinheiro de outra pessoa durante um tempo. Quem pega emprestado paga esse “aluguel”.',itens:['Compra parcelada com juros','Cartão de crédito atrasado','Empréstimo e cheque especial','<b>Você paga</b> o juro']},
+  b2:{h:'Quando você guarda',cls:'ok',conceito:'Quem empresta, ou guarda no banco, recebe o juro como recompensa por abrir mão do dinheiro durante um tempo.',itens:['Poupança','Conta que rende','Tesouro Direto','<b>Você recebe</b> o juro']},
   nota:'O mesmo juro que afunda quem deve faz crescer quem guarda.'},
 {b:'E2·5',t:'html',k:'Simulação',h:'Juros simples x juros compostos',html:'<div class="split" style="grid-template-columns:1fr 1.2fr"><div class="col"><p>Uma dívida de <b>R$ 100</b> a <b>10% ao mês</b>.</p><div class="c gold"><b class="t">Simples</b><p>O juro é sempre sobre os R$ 100 iniciais: R$ 10 por mês.</p></div><div class="c bad"><b class="t">Compostos</b><p>Juro sobre juro: cada mês cobra 10% do que você <b>já deve</b>. É assim no cartão e no empréstimo.</p></div></div><div class="c"><div class="row"><span>Meses sem pagar</span><input id="zJM" type="range" min="1" max="24" value="12" style="flex:1"><b class="num" id="zJMTxt"></b></div><div class="bars" id="zJBars"></div><p class="hint">Com o tempo, a diferença explode. É a “bola de neve” da dívida.</p></div></div>'},
 {b:'E2·5',t:'tab',k:'A bola de neve',h:'R$ 100 de dívida a 10% ao mês, sem pagar nada',cab:['Mês','Juro cobrado no mês','Você deve'],linhas:[['1','R$ 10,00','R$ 110,00'],['2','R$ 11,00','R$ 121,00'],['3','R$ 12,10','R$ 133,10'],['6','R$ 16,11','R$ 177,16'],['9','R$ 21,44','R$ 235,79'],['12','R$ 28,53','R$ 313,84']],
   nota:'Em um ano, a dívida <b>triplicou</b>. O juro de cada mês é maior que o do mês anterior.'},
 {b:'E2·5',t:'atv',id:'e2b5',h:'Quanto custa o celular parcelado?',p:'R$ 1.200 à vista ou 12x de R$ 135 no crediário. Faça as contas no celular.',passos:['Calcule o total do parcelado.','Calcule quanto você paga a mais.','Use as dicas se travar.'],min:8},
 {b:'E2·5',t:'html',k:'Cuidado',h:'O “sem juros” que tem juros',html:'<div class="row" style="gap:1.2em;justify-content:center"><div class="tag"><span class="hint">Anúncio</span><b>12x R$ 100</b><span>“sem juros”</span></div><span class="counter" style="color:var(--muted);font-size:1.6em">ou</span><div class="tag"><span class="hint">Se perguntar no caixa</span><b>R$ 1.020</b><span>à vista</span></div></div><p class="lead" style="text-align:center">Tem juros ou não tem?</p><div class="row" style="justify-content:center"><button class="btn on" type="button" id="zSJBtn">Ver a resposta</button></div><div id="zSJRes" class="nota bad" style="visibility:hidden"><b>Tem.</b> No parcelado você paga R$ 1.200; à vista, R$ 1.020. São <b>R$ 180 de juros embutidos</b> (17,6% a mais), escondidos no preço. Sempre pergunte: “e à vista, quanto fica?”</div>'},
-{b:'E2·5',t:'html',k:'Dinâmica · simulação',h:'A loja da sala: qual é a melhor oferta?',html:'<p class="lead">Um fone de ouvido Bluetooth, três ofertas. Cada grupo escolhe uma e <b>prova com contas</b>. <span class="chip-t din">GRUPOS DE 4 · 15 MIN</span></p><div class="grid g3"><div class="c"><b class="t">Oferta A</b><p class="num">R$ 180 à vista no Pix</p><p class="num zLoja" style="visibility:hidden;color:var(--live)">Total: R$ 180,00</p></div><div class="c"><b class="t">Oferta B</b><p class="num">10x R$ 20 “sem juros”</p><p class="num zLoja" style="visibility:hidden;color:var(--gold)">Total: R$ 200,00 (+ R$ 20)</p></div><div class="c"><b class="t">Oferta C</b><p class="num">18x R$ 14,90</p><p class="num zLoja" style="visibility:hidden;color:var(--bad)">Total: R$ 268,20 (+ R$ 88,20)</p></div></div><div class="row" style="justify-content:space-between"><button class="btn on" type="button" id="zLojaBtn">Revelar o total de cada oferta</button><div class="timer" data-s="900" style="flex-direction:row;gap:.6em"><span class="tm" style="font-size:1.6em">15:00</span><button class="btn on" type="button" data-tm="go">Iniciar</button><button class="btn" type="button" data-tm="reset">Zerar</button></div></div>'},
+{b:'E2·5',t:'html',k:'Dinâmica · simulação',h:'A loja da sala: qual é a melhor oferta?',html:'<p class="lead">Um fone de ouvido Bluetooth, três ofertas. Cada grupo escolhe uma e <b>prova com contas</b>. <span class="chip-t din">GRUPOS DE 4 · 15 MIN</span></p><div class="grid g3"><div class="c"><b class="t">Oferta A</b><p class="num">R$ 180 à vista no Pix</p><p class="num zLoja" style="visibility:hidden;color:var(--live)">Total: R$ 180,00</p></div><div class="c"><b class="t">Oferta B</b><p class="num">10x R$ 20 “sem juros”</p><p class="num zLoja" style="visibility:hidden;color:var(--gold)">Total: R$ 200,00 (+ R$ 20)</p></div><div class="c"><b class="t">Oferta C</b><p class="num">18x R$ 14,90</p><p class="num zLoja" style="visibility:hidden;color:var(--bad)">Total: R$ 268,20 (+ R$ 88,20)</p></div></div><div class="row" style="justify-content:space-between"><button class="btn on" type="button" id="zLojaBtn">Revelar o total de cada oferta</button><div class="timer" data-s="900" style="flex-direction:row;gap:.6em"><span class="tm" style="font-size:1.6em">15:00</span><button class="btn on" type="button" data-tm="go">Iniciar</button><button class="btn" type="button" data-tm="reset">Zerar</button><button class="btn mus" type="button" data-tm="mus" title="Música de fundo enquanto o cronômetro roda">♪ Música</button></div></div>'},
 
 // ----- Bloco 6 -----
 {b:'E2·6',t:'bloco',n:'Bloco 6',hora:'19h00 – 20h00',h:'Cartão, crediário, Pix parcelado e nome sujo',p:'Cartão de crédito não é dinheiro extra. É dinheiro emprestado.'},
@@ -690,10 +701,10 @@ var DECK=[
   ['Cheque especial','Dinheiro do banco que aparece como “saldo”. Juro altíssimo.','bad']],
   nota:'Antes de parcelar, olhe o <b>CET</b> (Custo Efetivo Total): é o juro de verdade, com todas as taxas.'},
 {b:'E2·6',t:'duas',k:'Cuidado em cada idade',h:'De quem é a dívida?',
-  a:{h:'Menor de 18: cartão adicional',cls:'gold',itens:['O cartão “seu” é ligado ao dos seus pais','Tudo entra na fatura deles','A dívida é <b>da família</b>','Quem fica com o nome sujo é o responsável']},
-  b2:{h:'18 ou mais: o seu CPF',cls:'bad',itens:['Conta atrasada pode ir para o Serasa: <b>nome sujo</b>','O <b>score</b> cai: fica difícil ter crédito ou alugar','Depois de pagar, o nome deve ser limpo em até 5 dias úteis']}},
+  a:{h:'Menor de 18: cartão adicional',cls:'gold',conceito:'Cartão adicional é um cartão extra ligado à conta do titular. Todos os gastos entram na fatura dele, e a dívida é dele.',itens:['O cartão “seu” é ligado ao dos seus pais','Tudo entra na fatura deles','A dívida é <b>da família</b>','Quem fica com o nome sujo é o responsável']},
+  b2:{h:'18 ou mais: o seu CPF',cls:'bad',conceito:'Inadimplência é o atraso no pagamento de uma dívida. O credor pode registrar o CPF num cadastro de devedores, como o Serasa.',itens:['Conta atrasada pode ir para o Serasa: <b>nome sujo</b>','O <b>score</b> cai: fica difícil ter crédito ou alugar','Depois de pagar, o nome deve ser limpo em até 5 dias úteis']}},
 {b:'E2·6',t:'lista',k:'Nome sujo?',h:'Como negociar uma dívida',itens:['<b>Descubra o total:</b> quanto deve, para quem, e desde quando.','<b>Faça as contas:</b> qual parcela cabe no orçamento sem faltar o básico.','<b>Use canais oficiais:</b> o app do banco, o Serasa Limpa Nome, os mutirões de negociação.','<b>Nunca pague</b> “taxa para limpar o nome” a desconhecidos: é golpe.']},
-{b:'E2·6',t:'html',k:'Dinâmica em grupo',h:'Conselheiro financeiro',html:'<p class="lead">Cada grupo recebe um caso e dá um conselho em <b>3 passos</b>. Depois, apresenta para a turma. <span class="chip-t din">GRUPOS DE 4 · 15 MIN</span></p><div class="grid g3"><div class="c bad"><b class="t">Pedro, 19 anos</b><p>Fatura de R$ 800. Pagou só o mínimo três meses seguidos, e agora deve R$ 1.050.</p></div><div class="c gold"><b class="t">Bia, 15 anos</b><p>Usou o cartão adicional da mãe para comprar R$ 300 em diamantes. A mãe descobriu na fatura.</p></div><div class="c"><b class="t">Rafa, 22 anos</b><p>Nome sujo por uma conta de R$ 400 de dois anos atrás. Agora quer financiar uma moto.</p></div></div><div class="timer" data-s="900" style="flex-direction:row;gap:.6em;justify-content:center"><span class="tm" style="font-size:1.8em">15:00</span><button class="btn on" type="button" data-tm="go">Iniciar</button><button class="btn" type="button" data-tm="reset">Zerar</button></div>'},
+{b:'E2·6',t:'html',k:'Dinâmica em grupo',h:'Conselheiro financeiro',html:'<p class="lead">Cada grupo recebe um caso e dá um conselho em <b>3 passos</b>. Depois, apresenta para a turma. <span class="chip-t din">GRUPOS DE 4 · 15 MIN</span></p><div class="grid g3"><div class="c bad"><b class="t">Pedro, 19 anos</b><p>Fatura de R$ 800. Pagou só o mínimo três meses seguidos, e agora deve R$ 1.050.</p></div><div class="c gold"><b class="t">Bia, 15 anos</b><p>Usou o cartão adicional da mãe para comprar R$ 300 em diamantes. A mãe descobriu na fatura.</p></div><div class="c"><b class="t">Rafa, 22 anos</b><p>Nome sujo por uma conta de R$ 400 de dois anos atrás. Agora quer financiar uma moto.</p></div></div><div class="timer" data-s="900" style="flex-direction:row;gap:.6em;justify-content:center"><span class="tm" style="font-size:1.8em">15:00</span><button class="btn on" type="button" data-tm="go">Iniciar</button><button class="btn" type="button" data-tm="reset">Zerar</button><button class="btn mus" type="button" data-tm="mus" title="Música de fundo enquanto o cronômetro roda">♪ Música</button></div>'},
 {b:'E2·6',t:'pausa',min:10},
 
 // ----- Bloco 7 -----
@@ -712,8 +723,8 @@ var DECK=[
   ['Link falso','Promoção, encomenda retida, prêmio: não clique. Abra o app ou o site oficial.'],
   ['Falsa vaga','Vaga de jovem aprendiz ou de emprego que cobra curso, taxa ou uniforme: golpe.','bad']]},
 {b:'E2·7',t:'duas',k:'Renda fácil',h:'Pirâmide e cripto “garantida”',
-  a:{h:'Pirâmide',cls:'bad',itens:['“Coloque R$ 100 e chame 3 amigos”','Só ganha quem entrou primeiro','Quando param de entrar pessoas, desaba','Além de golpe, é crime']},
-  b2:{h:'Cripto e robôs',cls:'bad',itens:['“Rende 5% ao dia, garantido”','Print de lucro é fácil de falsificar','Você deposita, e o saque nunca chega','Rendimento alto garantido é golpe']}},
+  a:{h:'Pirâmide',cls:'bad',conceito:'Esquema em que o “lucro” de quem entrou vem do dinheiro de quem entra depois, e não de um negócio real. É crime contra a economia popular (Lei 1.521/1951).',itens:['“Coloque R$ 100 e chame 3 amigos”','Só ganha quem entrou primeiro','Quando param de entrar pessoas, desaba','Além de golpe, é crime']},
+  b2:{h:'Cripto e robôs',cls:'bad',conceito:'Criptomoeda é um dinheiro digital sem banco central, com preço muito instável. Nenhum investimento de verdade tem rendimento alto garantido.',itens:['“Rende 5% ao dia, garantido”','Print de lucro é fácil de falsificar','Você deposita, e o saque nunca chega','Rendimento alto garantido é golpe']}},
 {b:'E2·7',t:'atv',id:'e2b7',h:'Golpe ou seguro?',p:'Oito mensagens adaptadas de golpes reais. Decida cada uma.',passos:['Leia a mensagem.','Decida: golpe ou seguro.','Veja o que fazer em cada caso.'],min:8},
 {b:'E2·7',t:'din',k:'Dinâmica em grupo',h:'Detetives do golpe',p:'Agora vocês são os golpistas (só de mentira). Depois, os outros grupos viram detetives.',passos:['Criem uma mensagem de golpe fictícia, com os 3 sinais.','Leiam a mensagem para a turma.','Os outros grupos têm 1 minuto para apontar os sinais.','Ganha o grupo que achar mais sinais.'],grupo:'Grupos de 4',min:20},
 {b:'E2·7',t:'lista',k:'Caiu num golpe?',h:'O que fazer na hora',itens:['<b>Ligue para o banco</b>, pelo número do cartão ou pelo app, e conte tudo.','<b>Peça o MED do Pix</b> (Mecanismo Especial de Devolução): o banco pode bloquear o dinheiro na conta do golpista.','<b>Registre um boletim de ocorrência</b>: dá para fazer pela internet.','<b>Avise os seus contatos</b>, se usaram o seu nome ou o seu número.']},
@@ -786,8 +797,8 @@ var DECK=[
 // ----- Bloco 11 -----
 {b:'E3·11',t:'bloco',n:'Bloco 11',hora:'20h00 – 21h00',h:'Primeiro salário: o contracheque',p:'Contrataram você por R$ 1.000. Por que caiu menos na conta?'},
 {b:'E3·11',t:'duas',k:'Bruto e líquido',h:'Duas palavras que você vai ver todo mês',
-  a:{h:'Salário bruto',cls:'',itens:['O valor do contrato','O que aparece na proposta de emprego','Antes de qualquer desconto']},
-  b2:{h:'Salário líquido',cls:'ok',itens:['O que cai na sua conta','O bruto menos os descontos','É com ele que você faz o orçamento']}},
+  a:{h:'Salário bruto',cls:'',conceito:'O valor total da remuneração combinada no contrato, antes de qualquer desconto.',itens:['O valor do contrato','O que aparece na proposta de emprego','A base para calcular INSS e FGTS']},
+  b2:{h:'Salário líquido',cls:'ok',conceito:'O valor que sobra depois dos descontos obrigatórios (INSS, Imposto de Renda) e dos autorizados (vale-transporte).',itens:['O que cai na sua conta','O bruto menos os descontos','É com ele que você faz o orçamento']}},
 {b:'E3·11',t:'cards',k:'Os descontos',h:'O que sai do salário, e o que não sai',cols:3,c:[
   ['INSS','Sua contribuição para a Previdência: aposentadoria, auxílio-doença, licença-maternidade. Para salários baixos, 7,5%.'],
   ['Vale-transporte','Se você usar, a empresa pode descontar até 6% do salário e paga o resto da passagem.','gold'],
@@ -842,20 +853,22 @@ function enviar(dados,el){
 
 // ---------- montar os slides a partir do roteiro ----------
 function cab(s){return (s.k?'<span class="k">'+s.k+'</span>':'')+(s.h?'<h2>'+s.h+'</h2>':'')}
-function nota(s){return s.nota?'<p class="nota">'+s.nota+'</p>':''}
-function timer(min,grande){return '<div class="timer" data-s="'+min*60+'"><span class="tm"'+(grande?' style="font-size:5em"':'')+'>'+mmss(min*60)+'</span><div class="row"><button class="btn on" type="button" data-tm="go">Iniciar</button><button class="btn" type="button" data-tm="reset">Zerar</button></div></div>'}
+function nota(s){return s.nota?'<p class="nota fecho">'+s.nota+'</p>':''}
+function botoesTimer(){return '<button class="btn on" type="button" data-tm="go">Iniciar</button><button class="btn" type="button" data-tm="reset">Zerar</button><button class="btn mus" type="button" data-tm="mus" title="Música de fundo enquanto o cronômetro roda">♪ Música</button>'}
+function timer(min,grande){return '<div class="timer" data-s="'+min*60+'"><span class="tm"'+(grande?' style="font-size:5em"':'')+'>'+mmss(min*60)+'</span><div class="row">'+botoesTimer()+'</div></div>'}
+function timerLinha(min){return '<div class="timer" data-s="'+min*60+'" style="flex-direction:row;gap:.6em;align-self:flex-start"><span class="tm" style="font-size:1.6em">'+mmss(min*60)+'</span>'+botoesTimer()+'</div>'}
 function ul(l){return '<ul>'+l.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>'}
 var MODELO={
   capa:function(){return '<span class="k">Educação Financeira para Jovens · Turma CF27-EDF4 · 07 a 09/12</span><h1>Ou você manda no seu dinheiro, ou ele manda em você.</h1><p class="lead">Em três noites você vai montar o seu orçamento, aprender a fugir de juros, golpes e apostas, e sair com um plano para o seu dinheiro.</p><div class="grid g3"><div class="c"><span class="k">Segunda · 07/12</span><b class="t">Dinheiro, consumo e orçamento</b></div><div class="c gold"><span class="k">Terça · 08/12</span><b class="t">Crédito, golpes e apostas</b></div><div class="c ok"><span class="k">Quarta · 09/12</span><b class="t">Poupar, ganhar e planejar</b></div></div><p class="hint">Instituto Lótus · Nova Olinda do Norte · 18h às 22h · Auditório</p>'},
   bloco:function(s){return '<div class="bl"><span class="bl-n">'+s.n.toUpperCase()+'</span><span class="bl-h">'+s.hora+'</span></div><h1>'+s.h+'</h1><p class="lead" style="font-size:1.4em">'+s.p+'</p>'},
   cards:function(s){return cab(s)+(s.p?'<p class="lead">'+s.p+'</p>':'')+'<div class="grid g'+s.cols+'">'+s.c.map(function(c){return '<div class="c '+(c[2]||'')+'"><b class="t">'+c[0]+'</b><p>'+c[1]+'</p></div>'}).join('')+'</div>'+nota(s)},
-  duas:function(s){return cab(s)+'<div class="grid g2">'+[s.a,s.b2].map(function(x){return '<div class="c '+x.cls+'"><b class="t">'+x.h+'</b>'+ul(x.itens)+'</div>'}).join('')+'</div>'+nota(s)},
+  duas:function(s){return cab(s)+'<div class="grid g2">'+[s.a,s.b2].map(function(x){return '<div class="c '+x.cls+'"><b class="t">'+x.h+'</b>'+(x.conceito?'<p class="conceito"><span class="k">Conceito</span>'+x.conceito+'</p><span class="k ex">Exemplos</span>':'')+ul(x.itens)+'</div>'}).join('')+'</div>'+nota(s)},
   lista:function(s){return cab(s)+'<ol class="passos" style="font-size:1.1em;gap:.7em">'+s.itens.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ol>'+nota(s)},
   frase:function(s){return '<p class="big-q">'+s.h+'</p>'+(s.p?'<p class="lead">'+s.p+'</p>':'')},
   agenda:function(s){return cab(s)+'<div class="agenda">'+s.itens.map(function(x){return '<div class="ag"><b>'+x[0]+'</b><span>'+x[1]+(x[2]?'<small>'+x[2]+'</small>':'')+'</span></div>'}).join('')+'</div>'+nota(s)},
   tab:function(s){return cab(s)+'<table><thead><tr>'+s.cab.map(function(x){return '<th>'+x+'</th>'}).join('')+'</tr></thead><tbody>'+s.linhas.map(function(l){return '<tr>'+l.map(function(x,i){return '<td'+(i?' class="num"':'')+'>'+x+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table>'+nota(s)},
   barras:function(s){return cab(s)+'<div class="bars">'+s.itens.map(function(x){var w=Math.min(100,x[1]/s.max*100);return '<div class="barline"><span>'+x[0]+'</span><div class="track"><i style="width:'+w+'%;background:var(--'+(x[2]||'navy')+')"></i></div><b class="num">'+brl0(x[1])+'</b></div>'}).join('')+'</div>'+nota(s)},
-  atv:function(s){return '<div class="split"><div class="col"><span class="chip-t">ATIVIDADE NO CELULAR · '+s.min+' MIN</span><h2>'+s.h+'</h2><p class="lead">'+s.p+'</p><ol class="passos">'+s.passos.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ol></div><div class="qrpanel" data-qr="'+s.id+'"></div></div>'},
+  atv:function(s){return '<div class="split"><div class="col"><span class="chip-t">ATIVIDADE NO CELULAR · '+s.min+' MIN</span><h2>'+s.h+'</h2><p class="lead">'+s.p+'</p><ol class="passos">'+s.passos.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ol>'+timerLinha(s.min)+'</div><div class="qrpanel" data-qr="'+s.id+'"></div></div>'},
   din:function(s){return '<div class="split"><div class="col"><span class="chip-t din">'+s.k.toUpperCase()+'</span><h2>'+s.h+'</h2><p class="lead">'+s.p+'</p><ol class="passos">'+s.passos.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ol></div><div class="c ok" style="align-items:center;text-align:center;gap:.8em;padding:1.2em"><span class="k">'+s.grupo+' · '+s.min+' min</span>'+timer(s.min)+'</div></div>'},
   pausa:function(s){return '<div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:.6em"><span class="k">Pausa</span><h1>Hora de respirar</h1><p class="lead">Água, banheiro, alongamento. Voltamos em '+s.min+' minutos.</p>'+timer(s.min,true)+'</div>'},
   html:function(s){return cab(s)+s.html}
@@ -893,9 +906,11 @@ function montarDeck(lista,idAtual){
   var k=lista.findIndex(function(s){return s.id===idAtual});ir(k>=0?k:0);
 }
 var aoEntrar={};
-function ir(i){
+// a tarjeta de fechamento começa escondida e aparece no clique em "Próximo"
+function ir(i,voltando){
   if(!slides.length)return;
   i=Math.max(0,Math.min(slides.length-1,i));atual=i;var s=slides[i];
+  s.querySelectorAll('.fecho').forEach(function(n){n.classList.toggle('vis',!!voltando)});
   escala();caber(s);
   todos.forEach(function(x){x.classList.toggle('on',x===s);x.setAttribute('aria-hidden',x!==s)});
   nav.querySelectorAll('button').forEach(function(b){var on=b.dataset.b===s.dataset.b;b.classList.toggle('on',on);if(on)nav.scrollLeft=b.offsetLeft-nav.clientWidth/2+b.offsetWidth/2});
@@ -908,35 +923,56 @@ function ir(i){
   try{history.replaceState(null,'',location.search+'#'+s.id)}catch(e){}
 }
 function irPara(id){if(modo==='atividade'){location.href=BASE+'?a='+id+(DEMO?'&demo=1':'');return}var k=slides.findIndex(function(s){return s.id===id||s.dataset.atv===id});if(k>=0)ir(k)}
-$('prev').addEventListener('click',function(){ir(atual-1)});
-$('next').addEventListener('click',function(){ir(atual+1)});
+function avancar(){var n=slides[atual]&&slides[atual].querySelector('.fecho:not(.vis)');if(n&&innerWidth>760){n.classList.add('vis');return}ir(atual+1)}
+function voltar(){ir(atual-1,true)}
+$('prev').addEventListener('click',voltar);
+$('next').addEventListener('click',avancar);
 addEventListener('keydown',function(e){
   if(e.key==='Escape'){$('qrBox').hidden=true;$('pMenu').hidden=true;return}
   if(modo==='atividade'||!$('gate').hidden||!$('lock').hidden||!$('qrBox').hidden||!$('qrPrint').hidden||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
-  if(e.key==='ArrowRight'||e.key==='PageDown'||(e.key===' '&&!/BUTTON/.test(document.activeElement.tagName))){e.preventDefault();ir(atual+1)}
-  if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();ir(atual-1)}
+  if(e.key==='ArrowRight'||e.key==='PageDown'||(e.key===' '&&!/BUTTON/.test(document.activeElement.tagName))){e.preventDefault();avancar()}
+  if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();voltar()}
 });
 var toque=null;
 deckEl.addEventListener('touchstart',function(e){toque={x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true});
 deckEl.addEventListener('touchend',function(e){if(!toque)return;var dx=e.changedTouches[0].clientX-toque.x,dy=e.changedTouches[0].clientY-toque.y;
-  if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.5&&!e.target.closest('input,textarea,select,.seg'))ir(atual+(dx<0?1:-1));toque=null});
+  if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.5&&!e.target.closest('input,textarea,select,.seg')){if(dx<0)avancar();else voltar()}toque=null});
 document.addEventListener('click',function(e){var b=e.target.closest('[data-ir]');if(b)irPara(b.dataset.ir)});
 
 // contador animado
 function contar(el){var alvo=+el.dataset.count,v=0,passo=Math.max(1,Math.round(alvo/60));clearInterval(el._t);
   el._t=setInterval(function(){v=Math.min(alvo,v+passo);el.textContent='R$ '+v.toLocaleString('pt-BR');if(v>=alvo)clearInterval(el._t)},16)}
 
-// cronômetros das dinâmicas e pausas
+// ---------- música de fundo (YouTube): toca enquanto um cronômetro roda ----------
+var MUS={on:ler('musOn',true),url:ler('musUrl','https://www.youtube.com/watch?v=jfKfPfyJRdk'),player:null,pronto:false,quer:false};
+function ytIds(u){u=String(u||'');var v=(u.match(/[?&]v=([\w-]{11})/)||u.match(/youtu\.be\/([\w-]{11})/)||u.match(/(?:embed|live|shorts)\/([\w-]{11})/)||[])[1],l=(u.match(/[?&]list=([\w-]+)/)||[])[1];return {v:v,l:l}}
+function carregarYT(){if(window.YT&&window.YT.Player){if(!MUS.player)criarPlayer();return}if($('ytApi'))return;var sc=document.createElement('script');sc.id='ytApi';sc.src='https://www.youtube.com/iframe_api';document.head.appendChild(sc)}
+window.onYouTubeIframeAPIReady=function(){criarPlayer()};
+function criarPlayer(){
+  var id=ytIds(MUS.url),vars={playsinline:1,rel:0};if(id.l){vars.listType='playlist';vars.list=id.l}
+  if(!id.v&&!id.l)return;
+  $('ytBox').innerHTML='<div id="ytPlayer"></div>';MUS.pronto=false;
+  MUS.player=new YT.Player('ytPlayer',{width:192,height:108,videoId:id.v||undefined,playerVars:vars,events:{onReady:function(){MUS.pronto=true;try{MUS.player.setVolume(40)}catch(e){}if(MUS.quer)tocar()}}});
+}
+function tocar(){MUS.quer=true;if(!MUS.on)return;$('ytBox').classList.remove('off');if(MUS.pronto){try{MUS.player.playVideo()}catch(e){}}else carregarYT()}
+function parar(){MUS.quer=false;$('ytBox').classList.add('off');if(MUS.pronto){try{MUS.player.pauseVideo()}catch(e){}}}
+function marcarMus(){document.querySelectorAll('[data-tm="mus"]').forEach(function(b){b.classList.toggle('good',MUS.on);b.textContent=MUS.on?'♪ Música ligada':'♪ Música desligada'})}
+function algumRodando(){return [].some.call(document.querySelectorAll('.timer'),function(t){return !!t._i})}
+
+// cronômetros das atividades, dinâmicas e pausas
 document.addEventListener('click',function(e){
-  var b=e.target.closest('[data-tm]');if(!b)return;var t=b.closest('.timer'),tm=t.querySelector('.tm'),go=t.querySelector('[data-tm="go"]');
+  var b=e.target.closest('[data-tm]');if(!b)return;
+  if(b.dataset.tm==='mus'){MUS.on=!MUS.on;gravar('musOn',MUS.on);marcarMus();if(!MUS.on)parar();else if(algumRodando())tocar();return}
+  var t=b.closest('.timer'),tm=t.querySelector('.tm'),go=t.querySelector('[data-tm="go"]');
   if(t._resta===undefined)t._resta=+t.dataset.s;
-  if(b.dataset.tm==='reset'){clearInterval(t._i);t._i=null;t._resta=+t.dataset.s;tm.textContent=mmss(t._resta);tm.classList.remove('fim');go.textContent='Iniciar';return}
-  if(t._i){clearInterval(t._i);t._i=null;go.textContent='Continuar';return}
+  if(b.dataset.tm==='reset'){clearInterval(t._i);t._i=null;t._resta=+t.dataset.s;tm.textContent=mmss(t._resta);tm.classList.remove('fim');go.textContent='Iniciar';if(!algumRodando())parar();return}
+  if(t._i){clearInterval(t._i);t._i=null;go.textContent='Continuar';if(!algumRodando())parar();return}
   if(t._resta<=0)return;
-  go.textContent='Pausar';
+  go.textContent='Pausar';tocar();
   t._i=setInterval(function(){t._resta--;tm.textContent=mmss(Math.max(0,t._resta));
-    if(t._resta<=0){clearInterval(t._i);t._i=null;tm.textContent='Tempo!';tm.classList.add('fim');go.textContent='Iniciar'}},1000);
+    if(t._resta<=0){clearInterval(t._i);t._i=null;tm.textContent='Tempo!';tm.classList.add('fim');go.textContent='Iniciar';if(!algumRodando())parar()}},1000);
 });
+marcarMus();
 
 // ---------- componentes reutilizados ----------
 function flips(el,itens){
@@ -1369,8 +1405,13 @@ function painelQr(s){
     p.innerHTML='<p style="font-size:.85em">Faça esta atividade no celular ou aqui mesmo.</p><a class="btn on" href="'+esc(urlAtv(id))+'" style="color:#fff;font-size:.8em">Fazer esta atividade</a>';
   }
 }
+$('pMusUrl').value=MUS.url;
+$('pMusSalvar').addEventListener('click',function(){var u=$('pMusUrl').value.trim(),id=ytIds(u);
+  if(!id.v&&!id.l){$('pSync').className='sync err';$('pSync').textContent='Link do YouTube não reconhecido.';return}
+  MUS.url=u;gravar('musUrl',u);parar();try{if(MUS.player)MUS.player.destroy()}catch(e){}MUS.player=null;MUS.pronto=false;carregarYT();
+  $('pSync').className='sync ok';$('pSync').textContent='Música trocada.'});
 function entrarProf(){
-  modo='prof';$('lock').hidden=true;$('profBar').hidden=false;$('pos').hidden=true;
+  modo='prof';carregarYT();$('lock').hidden=true;$('profBar').hidden=false;$('pos').hidden=true;
   $('pCompleto').checked=CFG.completo;$('pVerTudo').checked=verTudo;
   deckProf(hashId());mostrarAluno();
 }
