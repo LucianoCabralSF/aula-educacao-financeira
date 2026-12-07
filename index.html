@@ -17,6 +17,12 @@
   --display:"Oswald","Arial Narrow",sans-serif; --body:"Montserrat",system-ui,sans-serif; --mono:"JetBrains Mono",Consolas,monospace;
   color-scheme:light;
 }
+:root[data-theme="dark"]{
+  --bg:#11162A; --dot:#262E4A; --card:#1A2137; --fg:#E6E9F2; --muted:#A3ABC0; --line:#2D3654;
+  --navy:#A9BAEB; --navydark:#C7D3F5; --onnavy:#11162A; --gold:#D4C236; --goldtxt:#E3D45A; --goldsoft:#2C2A14;
+  --live:#5ED39A; --livesoft:#123024; --bad:#F38B7F; --badsoft:#3A1C19; --cell:#222A43;
+  --p1:#A9BAEB; --bubble:#232D4A; color-scheme:dark;
+}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--fg);font:18px/1.55 var(--body);overflow:hidden;display:flex;flex-direction:column;
@@ -34,7 +40,7 @@ body{background:var(--bg);color:var(--fg);font:18px/1.55 var(--body);overflow:hi
 .bar nav button{font:500 .78rem var(--mono);color:var(--muted);background:none;padding:3px 8px;border-radius:4px;white-space:nowrap;border:1px solid transparent;cursor:pointer}
 .bar nav button.on{color:var(--navy);border-color:var(--gold);background:var(--goldsoft);font-weight:700}
 .bar nav button.sep{margin-left:8px}
-.me{margin-left:auto;display:flex;align-items:center;gap:8px;flex:none;font-size:.85rem}
+.me{display:flex;align-items:center;gap:8px;flex:none;font-size:.85rem}
 .me b{color:var(--navy)}
 .me button{font:600 .78rem var(--body);background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;padding:0}
 .progress{height:4px;background:var(--gold);width:0;transition:width .35s}
@@ -74,9 +80,18 @@ h1,h2,h3{font-family:var(--display);color:var(--navy);margin:0;line-height:1.1;t
 .conceito{font-size:.8em!important;background:var(--cell);border-radius:8px;padding:.45em .65em;font-style:italic;line-height:1.35}
 .conceito .k{display:block;font-style:normal;font-size:.8em;margin-bottom:.15em}
 .k.ex{font-size:.55em;margin-top:.15em}
-.ytbox{position:fixed;right:14px;bottom:64px;z-index:12;width:192px;height:108px;border-radius:10px;overflow:hidden;box-shadow:0 6px 24px rgba(0,0,0,.35);transition:opacity .3s}
-.ytbox.off{opacity:0;pointer-events:none}
-body.modo-atv .ytbox{display:none}
+.musbox{position:fixed;right:14px;bottom:64px;z-index:16;width:320px;max-width:calc(100vw - 28px);display:flex;flex-direction:column;gap:8px}
+.musbox .painel{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 10px 30px rgba(0,0,0,.2);font-size:.85rem}
+.musbox .painel input{font-size:.85rem;padding:6px 8px;flex:1}
+.musbox .tocador{background:#000;border-radius:12px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.musbox iframe{display:block;width:100%;aspect-ratio:16/9;border:0}
+.musbox .ctl{display:flex;gap:6px;padding:6px;background:var(--card)}
+.musbox .recentes{display:flex;flex-direction:column;gap:4px;max-height:150px;overflow-y:auto}
+.musbox .recentes button{display:flex;gap:8px;align-items:center;text-align:left;background:none;border:1px solid var(--line);border-radius:8px;padding:4px;cursor:pointer;color:var(--fg);font:500 .78rem var(--body)}
+.musbox .recentes img{width:56px;height:32px;object-fit:cover;border-radius:4px;flex:none}
+body.modo-atv .musbox,body.modo-atv #btnMus{display:none}
+.icone{background:none;border:1px solid var(--line);border-radius:8px;color:var(--navy);font:700 .8rem var(--body);padding:4px 10px;cursor:pointer;flex:none}
+.icone:hover{border-color:var(--gold)}
 ol.passos{margin:0;padding:0;list-style:none;counter-reset:p;display:flex;flex-direction:column;gap:.45em}
 ol.passos li{counter-increment:p;position:relative;padding-left:2.2em;min-height:1.6em;font-size:.95em}
 ol.passos li::before{content:counter(p);position:absolute;left:0;top:.05em;font:700 .8em/1.9em var(--mono);background:var(--navy);color:var(--onnavy);border-radius:50%;width:1.9em;height:1.9em;text-align:center}
@@ -307,13 +322,29 @@ body.modo-atv .ctrl-in{justify-content:center}
   <div class="bar-in">
     <img class="brand logo-bar" src="logo-lotus.png" alt="Instituto Lótus" width="120" height="58">
     <nav id="nav" aria-label="Blocos do curso"></nav>
+    <span style="flex:1"></span>
+    <button class="icone" type="button" id="btnMus" title="Caixa de música">♪ Música</button>
+    <button class="icone" type="button" id="btnTema" title="Modo claro ou escuro">Modo escuro</button>
     <div class="me" id="me" hidden><span>Olá, <b id="meNome"></b></span><button type="button" id="meTrocar">trocar</button></div>
   </div>
   <div class="progress" id="progress"></div>
 </div>
 
 <main class="deck" id="deck"></main>
-<div class="ytbox off" id="ytBox" aria-label="Música de fundo"></div>
+<aside class="musbox" id="musBox" aria-label="Caixa de música">
+  <section class="painel" id="musPainel" hidden>
+    <div class="row" style="justify-content:space-between"><b>♪ Música de fundo</b><button class="icone" type="button" id="musFechar" aria-label="Fechar">✕</button></div>
+    <form class="row" id="musForm"><input id="musLink" type="text" placeholder="Cole o link do YouTube (vídeo ou playlist)" autocomplete="off"><button class="btn sm on" type="submit">Tocar</button></form>
+    <form class="row" id="musBusca"><input id="musTermo" type="text" placeholder="Procurar música ou artista" maxlength="60" autocomplete="off"><button class="btn sm" type="submit">Procurar</button></form>
+    <span class="hint" style="font-size:.75rem">"Procurar" abre o YouTube numa nova aba: copie o link do vídeo e cole acima.</span>
+    <p class="sync" id="musMsg"></p>
+    <div class="recentes" id="musRecentes"></div>
+  </section>
+  <section class="tocador" id="musTocador" hidden>
+    <div id="musPlayer"></div>
+    <div class="ctl"><button class="btn sm" type="button" id="musPausa">Pausar</button><button class="btn sm" type="button" id="musTrocar">Trocar música</button><button class="btn sm danger" type="button" id="musParar">Desligar</button></div>
+  </section>
+</aside>
 
 <!-- ===================== ATIVIDADES (abrem no celular do aluno pelo QR) ===================== -->
 <div class="atvwrap" id="atvWrap" hidden>
@@ -551,8 +582,6 @@ body.modo-atv .ctrl-in{justify-content:center}
           <label><input type="checkbox" id="pVerTudo"> Mostrar os slides depois da próxima atividade (só nesta tela)</label>
           <label><input type="checkbox" id="pCompleto"> Liberar o site completo para os alunos (fim do curso)</label>
           <button class="btn" type="button" id="pImprimir">Ver e imprimir todos os QR codes</button>
-          <label for="pMusUrl" style="display:block">Música das atividades (link do YouTube, vídeo ou playlist)</label>
-          <div class="row"><input id="pMusUrl" type="text" style="flex:1"><button class="btn sm" type="button" id="pMusSalvar">Salvar</button></div>
           <button class="btn" type="button" id="pSair">Sair do modo professor</button>
           <span class="sync" id="pSync"></span>
         </div>
@@ -947,19 +976,41 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-ir]'
 function contar(el){var alvo=+el.dataset.count,v=0,passo=Math.max(1,Math.round(alvo/60));clearInterval(el._t);
   el._t=setInterval(function(){v=Math.min(alvo,v+passo);el.textContent='R$ '+v.toLocaleString('pt-BR');if(v>=alvo)clearInterval(el._t)},16)}
 
-// ---------- música de fundo (YouTube): toca enquanto um cronômetro roda ----------
-var MUS={on:ler('musOn',true),url:ler('musUrl','https://www.youtube.com/watch?v=jfKfPfyJRdk'),player:null,pronto:false,quer:false};
-function ytIds(u){u=String(u||'');var v=(u.match(/[?&]v=([\w-]{11})/)||u.match(/youtu\.be\/([\w-]{11})/)||u.match(/(?:embed|live|shorts)\/([\w-]{11})/)||[])[1],l=(u.match(/[?&]list=([\w-]+)/)||[])[1];return {v:v,l:l}}
-function carregarYT(){if(window.YT&&window.YT.Player){if(!MUS.player)criarPlayer();return}if($('ytApi'))return;var sc=document.createElement('script');sc.id='ytApi';sc.src='https://www.youtube.com/iframe_api';document.head.appendChild(sc)}
-window.onYouTubeIframeAPIReady=function(){criarPlayer()};
-function criarPlayer(){
-  var id=ytIds(MUS.url),vars={playsinline:1,rel:0};if(id.l){vars.listType='playlist';vars.list=id.l}
-  if(!id.v&&!id.l)return;
-  $('ytBox').innerHTML='<div id="ytPlayer"></div>';MUS.pronto=false;
-  MUS.player=new YT.Player('ytPlayer',{width:192,height:108,videoId:id.v||undefined,playerVars:vars,events:{onReady:function(){MUS.pronto=true;try{MUS.player.setVolume(40)}catch(e){}if(MUS.quer)tocar()}}});
+// ---------- caixa de música (mesmo esquema do curso de digitação do Portal Lótus V2) ----------
+// Player embutido direto (youtube-nocookie, VISÍVEL, como pede o YouTube), criado no clique;
+// pausar e continuar por postMessage. O cronômetro liga e pausa a música sozinho.
+var ORIGEM_YT='https://www.youtube-nocookie.com';
+var MUS={on:ler('musOn',true),atual:null,tocando:false,recentes:ler('musRecentes',[])};
+function ytIds(u){u=String(u||'').trim();var v=(u.match(/[?&]v=([\w-]{11})/)||u.match(/youtu\.be\/([\w-]{11})/)||u.match(/(?:embed|live|shorts)\/([\w-]{11})/)||(/^[\w-]{11}$/.test(u)?[0,u]:[]))[1],l=(u.match(/[?&]list=([\w-]{10,})/)||[])[1];return {v:v,l:l}}
+function srcPlayer(m){var p=new URLSearchParams({autoplay:'1',loop:'1',rel:'0',playsinline:'1',enablejsapi:'1',origin:location.origin});
+  if(m.l){p.set('list',m.l);return ORIGEM_YT+'/embed/'+(m.v||'videoseries')+'?'+p}
+  p.set('playlist',m.v);return ORIGEM_YT+'/embed/'+m.v+'?'+p}
+function comandoYT(f){var fr=$('musPlayer').querySelector('iframe');if(fr&&fr.contentWindow)fr.contentWindow.postMessage(JSON.stringify({event:'command',func:f,args:[]}),ORIGEM_YT)}
+function desenharRecentes(){
+  $('musRecentes').innerHTML=MUS.recentes.length?'<span class="lbl" style="font-size:.7rem">Usadas recentemente</span>'+MUS.recentes.map(function(r,i){return '<button type="button" data-rec="'+i+'">'+(r.v?'<img src="https://i.ytimg.com/vi/'+esc(r.v)+'/mqdefault.jpg" alt="">':'<span class="chip-t">PLAYLIST</span>')+'<span>'+esc(r.t||'Música '+(i+1))+'</span></button>'}).join(''):''}
+function lembrar(m){
+  MUS.recentes=MUS.recentes.filter(function(r){return !(r.v===m.v&&r.l===m.l)});MUS.recentes.unshift(m);MUS.recentes=MUS.recentes.slice(0,6);gravar('musRecentes',MUS.recentes);desenharRecentes();
+  if(!m.t&&m.v)fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent('https://www.youtube.com/watch?v='+m.v)).then(function(r){return r.json()}).then(function(j){m.t=j.title;gravar('musRecentes',MUS.recentes);desenharRecentes()}).catch(function(){})}
+function escolherMusica(m){
+  m={v:m.v,l:m.l,t:m.t};MUS.atual=m;
+  $('musPlayer').innerHTML='<iframe src="'+esc(srcPlayer(m))+'" title="Música de fundo" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+  $('musTocador').hidden=false;$('musPainel').hidden=true;MUS.tocando=true;$('musPausa').textContent='Pausar';lembrar(m);$('musMsg').textContent='';
 }
-function tocar(){MUS.quer=true;if(!MUS.on)return;$('ytBox').classList.remove('off');if(MUS.pronto){try{MUS.player.playVideo()}catch(e){}}else carregarYT()}
-function parar(){MUS.quer=false;$('ytBox').classList.add('off');if(MUS.pronto){try{MUS.player.pauseVideo()}catch(e){}}}
+function tocar(){if(!MUS.on)return;
+  if(!MUS.atual){if(MUS.recentes.length){escolherMusica(MUS.recentes[0]);return}$('musPainel').hidden=false;$('musMsg').className='sync';$('musMsg').textContent='Escolha uma música para tocar durante o cronômetro.';return}
+  if(!$('musPlayer').querySelector('iframe'))escolherMusica(MUS.atual);else{comandoYT('playVideo');MUS.tocando=true;$('musPausa').textContent='Pausar'}$('musTocador').hidden=false}
+function parar(){if(MUS.atual&&MUS.tocando){comandoYT('pauseVideo');MUS.tocando=false;$('musPausa').textContent='Continuar'}}
+$('btnMus').addEventListener('click',function(){var p=$('musPainel');p.hidden=!p.hidden;if(!p.hidden)$('musLink').focus()});
+$('musFechar').addEventListener('click',function(){$('musPainel').hidden=true});
+$('musForm').addEventListener('submit',function(e){e.preventDefault();var m=ytIds($('musLink').value);
+  if(!m.v&&!m.l){$('musMsg').className='sync err';$('musMsg').textContent='Não reconheci esse link. Copie o endereço do vídeo ou da playlist no YouTube.';return}
+  $('musLink').value='';escolherMusica(m)});
+$('musBusca').addEventListener('submit',function(e){e.preventDefault();var t=$('musTermo').value.trim();if(t.length<2)return;window.open('https://www.youtube.com/results?search_query='+encodeURIComponent(t),'_blank','noopener')});
+$('musRecentes').addEventListener('click',function(e){var b=e.target.closest('[data-rec]');if(b)escolherMusica(MUS.recentes[+b.dataset.rec])});
+$('musPausa').addEventListener('click',function(){if(MUS.tocando){comandoYT('pauseVideo');MUS.tocando=false;this.textContent='Continuar'}else{comandoYT('playVideo');MUS.tocando=true;this.textContent='Pausar'}});
+$('musTrocar').addEventListener('click',function(){$('musPainel').hidden=false;$('musLink').focus()});
+$('musParar').addEventListener('click',function(){$('musPlayer').innerHTML='';$('musTocador').hidden=true;MUS.tocando=false});
+desenharRecentes();
 function marcarMus(){document.querySelectorAll('[data-tm="mus"]').forEach(function(b){b.classList.toggle('good',MUS.on);b.textContent=MUS.on?'♪ Música ligada':'♪ Música desligada'})}
 function algumRodando(){return [].some.call(document.querySelectorAll('.timer'),function(t){return !!t._i})}
 
@@ -1409,13 +1460,12 @@ function painelQr(s){
     p.innerHTML='<p style="font-size:.85em">Faça esta atividade no celular ou aqui mesmo.</p><a class="btn on" href="'+esc(urlAtv(id))+'" style="color:#fff;font-size:.8em">Fazer esta atividade</a>';
   }
 }
-$('pMusUrl').value=MUS.url;
-$('pMusSalvar').addEventListener('click',function(){var u=$('pMusUrl').value.trim(),id=ytIds(u);
-  if(!id.v&&!id.l){$('pSync').className='sync err';$('pSync').textContent='Link do YouTube não reconhecido.';return}
-  MUS.url=u;gravar('musUrl',u);parar();try{if(MUS.player)MUS.player.destroy()}catch(e){}MUS.player=null;MUS.pronto=false;carregarYT();
-  $('pSync').className='sync ok';$('pSync').textContent='Música trocada.'});
+var tema=ler('tema','claro');
+function aplicarTema(){document.documentElement.dataset.theme=tema==='escuro'?'dark':'light';$('btnTema').textContent=tema==='escuro'?'Modo claro':'Modo escuro'}
+$('btnTema').addEventListener('click',function(){tema=tema==='escuro'?'claro':'escuro';gravar('tema',tema);aplicarTema()});
+aplicarTema();
 function entrarProf(){
-  modo='prof';carregarYT();$('lock').hidden=true;$('profBar').hidden=false;$('pos').hidden=true;
+  modo='prof';$('lock').hidden=true;$('profBar').hidden=false;$('pos').hidden=true;
   $('pCompleto').checked=CFG.completo;$('pVerTudo').checked=verTudo;
   deckProf(hashId());mostrarAluno();
 }
