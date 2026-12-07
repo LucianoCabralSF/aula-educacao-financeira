@@ -4,31 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Educação Financeira</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Montserrat:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
 <style>
 /* Curso Educação Financeira para Jovens (turma CF27-EDF4). Apresentação em slides de 1280x720 que se ajustam à tela
    (nada rola no projetor). As atividades de cada bloco abrem no celular do aluno pelo QR code (?a=<id>) e gravam no boletim. */
 :root{
-  --bg:#F3F5F9; --grid:#E3E8F1; --card:#FFFFFF; --fg:#18202E; --muted:#5B6578; --line:#D7DDE8;
-  --navy:#14284B; --onnavy:#FFFFFF; --gold:#B5841F; --goldsoft:#FFF3D6;
-  --live:#147A4A; --livesoft:#E2F4EA; --bad:#B4372B; --badsoft:#FCE9E6; --cell:#EEF2F8;
-  --p1:#2D6CDF; --bubble:#E7F0FE;
-  --display:"Bricolage Grotesque",Georgia,serif; --body:"Source Sans 3",system-ui,sans-serif; --mono:"JetBrains Mono",Consolas,monospace;
+  /* Identidade do Instituto Lótus: Azul Lótus #4A609D, Amarelo Ouro #D4C236, Carvão #333333, Oswald + Montserrat */
+  --bg:#F5F6FA; --dot:#D3D9E8; --card:#FFFFFF; --fg:#333333; --muted:#5E6472; --line:#DCE0EA;
+  --navy:#4A609D; --navydark:#34467A; --onnavy:#FFFFFF; --gold:#D4C236; --goldtxt:#7A6E0B; --goldsoft:#FAF6D9;
+  --live:#2E7D4F; --livesoft:#E3F2E9; --bad:#B4372B; --badsoft:#FCE9E6; --cell:#EEF1F7;
+  --p1:#4A609D; --bubble:#E8ECF6;
+  --display:"Oswald","Arial Narrow",sans-serif; --body:"Montserrat",system-ui,sans-serif; --mono:"JetBrains Mono",Consolas,monospace;
+  color-scheme:light;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0F1522; --grid:#18202F; --card:#182133; --fg:#E8ECF4; --muted:#9BA6BB; --line:#2A3449;
-  --navy:#C7D5F2; --onnavy:#0F1522; --gold:#E3B455; --goldsoft:#2E2615;
-  --live:#5ED39A; --livesoft:#123024; --bad:#F38B7F; --badsoft:#3A1C19; --cell:#202A3E;
-  --p1:#7FA8F5; --bubble:#1E2C45; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#0F1522; --grid:#18202F; --card:#182133; --fg:#E8ECF4; --muted:#9BA6BB; --line:#2A3449;
-  --navy:#C7D5F2; --onnavy:#0F1522; --gold:#E3B455; --goldsoft:#2E2615;
-  --live:#5ED39A; --livesoft:#123024; --bad:#F38B7F; --badsoft:#3A1C19; --cell:#202A3E;
-  --p1:#7FA8F5; --bubble:#1E2C45; color-scheme:dark}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--fg);font:18px/1.55 var(--body);overflow:hidden;display:flex;flex-direction:column;
-  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:100% 32px,100px 100%}
+  background-image:radial-gradient(var(--dot) 1.2px,transparent 1.3px);background-size:22px 22px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
@@ -36,14 +28,16 @@ body{background:var(--bg);color:var(--fg);font:18px/1.55 var(--body);overflow:hi
 .bar{flex:none;background:var(--card);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
 .bar-in{max-width:1400px;margin:0 auto;padding-block:6px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;align-items:center;gap:12px}
 .brand{font:700 .8rem var(--mono);color:var(--muted);flex:none}
+.logo-bar{height:34px;width:auto}
+.logo-gate{height:56px;width:auto;align-self:flex-start}
 .bar nav{display:flex;gap:3px;overflow-x:auto;scrollbar-width:none;min-width:0}
 .bar nav button{font:500 .78rem var(--mono);color:var(--muted);background:none;padding:3px 8px;border-radius:4px;white-space:nowrap;border:1px solid transparent;cursor:pointer}
-.bar nav button.on{color:var(--navy);border-color:var(--gold);background:var(--goldsoft)}
+.bar nav button.on{color:var(--navy);border-color:var(--gold);background:var(--goldsoft);font-weight:700}
 .bar nav button.sep{margin-left:8px}
 .me{margin-left:auto;display:flex;align-items:center;gap:8px;flex:none;font-size:.85rem}
 .me b{color:var(--navy)}
 .me button{font:600 .78rem var(--body);background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;padding:0}
-.progress{height:3px;background:var(--gold);width:0;transition:width .35s}
+.progress{height:4px;background:var(--gold);width:0;transition:width .35s}
 .ctrl{flex:none;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
 .ctrl-in{max-width:1400px;margin:0 auto;padding-block:6px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;align-items:center;justify-content:space-between;gap:12px}
 .pos{font:700 .85rem var(--mono);color:var(--muted)}
@@ -54,24 +48,29 @@ body{background:var(--bg);color:var(--fg);font:18px/1.55 var(--body);overflow:hi
 .slide.on{opacity:1;visibility:visible;transition:opacity .4s ease,visibility 0s}
 .stage{width:1280px;height:720px;flex:none;transform:scale(var(--s));padding:38px 64px;display:flex;flex-direction:column;justify-content:center;font-size:24px;line-height:1.38;overflow:hidden}
 .fit{display:flex;flex-direction:column;gap:.7em;width:100%}
-.k{font:700 .7em var(--mono);color:var(--gold);letter-spacing:.06em;text-transform:uppercase}
-h1,h2,h3{font-family:var(--display);color:var(--navy);margin:0;line-height:1.08;text-wrap:balance}
-.stage h1{font-size:2.8em;font-weight:800;letter-spacing:-.02em}
-.stage h2{font-size:1.8em;font-weight:800}
-.stage h3{font-size:1.05em;font-weight:800}
+.k{font:700 .68em var(--body);color:var(--goldtxt);letter-spacing:.12em;text-transform:uppercase}
+.fit>.k:first-child::before,.col>.k:first-child::before{content:'';display:inline-block;width:1.8em;height:.3em;background:var(--gold);border-radius:2px;vertical-align:middle;margin-right:.6em}
+h1,h2,h3{font-family:var(--display);color:var(--navy);margin:0;line-height:1.1;text-wrap:balance;text-transform:uppercase;letter-spacing:.01em}
+.stage h1{font-size:2.7em;font-weight:700}
+.stage h2{font-size:1.75em;font-weight:600}
+.stage h3{font-size:1.05em;font-weight:600}
 .stage p{margin:0;max-width:none}
 .lead{font-size:1.1em;color:var(--muted)}
 .grid{display:grid;gap:.7em}
 .g2{grid-template-columns:repeat(2,1fr)} .g3{grid-template-columns:repeat(3,1fr)} .g4{grid-template-columns:repeat(4,1fr)}
 .c{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--navy);border-radius:14px;padding:.7em .9em;display:flex;flex-direction:column;gap:.3em;min-width:0}
 .c.ok{border-top-color:var(--live)} .c.bad{border-top-color:var(--bad)} .c.gold{border-top-color:var(--gold)}
-.c .t{font:800 1.05em var(--display);color:var(--navy);line-height:1.15}
+.c .t{font:600 1.05em var(--display);color:var(--navy);line-height:1.15;text-transform:uppercase;letter-spacing:.02em}
 .c p{font-size:.88em}
 .c ul{margin:0;padding-left:1.1em;font-size:.9em} .c li{margin:.15em 0}
 .nota{border-left:5px solid var(--gold);background:var(--goldsoft);padding:.5em .8em;border-radius:0 10px 10px 0;font-size:.9em}
 .nota.bad{border-left-color:var(--bad);background:var(--badsoft)} .nota.ok{border-left-color:var(--live);background:var(--livesoft)}
-.fecho{opacity:0;transform:translateY(16px) scale(.98);transition:opacity .55s ease,transform .55s cubic-bezier(.2,.8,.2,1)}
-.fecho.vis{opacity:1;transform:none}
+.rev{opacity:0;transform:translateY(16px) scale(.98);transition:opacity .55s ease,transform .55s cubic-bezier(.2,.8,.2,1)}
+.rev.vis{opacity:1;transform:none}
+.stage{position:relative}
+.marca{position:absolute;right:-70px;bottom:-90px;width:440px;opacity:.07;pointer-events:none}
+.logo-capa{height:96px;width:auto;align-self:flex-start}
+@media (max-width:760px){.rev{opacity:1;transform:none}.marca{display:none}}
 .conceito{font-size:.8em!important;background:var(--cell);border-radius:8px;padding:.45em .65em;font-style:italic;line-height:1.35}
 .conceito .k{display:block;font-style:normal;font-size:.8em;margin-bottom:.15em}
 .k.ex{font-size:.55em;margin-top:.15em}
@@ -83,22 +82,22 @@ ol.passos li{counter-increment:p;position:relative;padding-left:2.2em;min-height
 ol.passos li::before{content:counter(p);position:absolute;left:0;top:.05em;font:700 .8em/1.9em var(--mono);background:var(--navy);color:var(--onnavy);border-radius:50%;width:1.9em;height:1.9em;text-align:center}
 .split{display:grid;grid-template-columns:1.25fr 1fr;gap:1.4em;align-items:center}
 .col{display:flex;flex-direction:column;gap:.6em;min-width:0}
-.chip-t{display:inline-block;align-self:flex-start;font:700 .7em var(--mono);border-radius:6px;padding:.2em .6em;background:var(--goldsoft);color:var(--gold);letter-spacing:.04em}
+.chip-t{display:inline-block;align-self:flex-start;font:700 .66em var(--body);border-radius:6px;padding:.25em .7em;background:var(--gold);color:#333;letter-spacing:.08em}
 .chip-t.din{background:var(--livesoft);color:var(--live)}
-.qrpanel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:.8em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4em;color:#14284B;text-align:center;min-height:15em}
+.qrpanel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:.8em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4em;color:#4A609D;text-align:center;min-height:15em}
 .qrpanel .qrurl{font:500 .55em var(--mono);color:#5B6578;word-break:break-all}
 .qrpanel .blq{font:700 .9em var(--mono);color:#B4372B}
-.qrpanel a{color:#14284B;font-size:.7em}
+.qrpanel a{color:#4A609D;font-size:.7em}
 .timer{display:flex;flex-direction:column;align-items:center;gap:.4em}
 .tm{font:700 3.2em var(--mono);color:var(--navy);line-height:1}
 .tm.fim{color:var(--bad)}
 .agenda{display:flex;flex-direction:column;gap:.45em}
 .ag{display:grid;grid-template-columns:5.2em 1fr;gap:.8em;align-items:baseline;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:.5em .9em}
-.ag b{font:700 .9em var(--mono);color:var(--gold)} .ag span{font:800 1.05em var(--display);color:var(--navy)} .ag small{display:block;color:var(--muted);font-size:.8em;font-family:var(--body);font-weight:400}
+.ag b{font:700 .9em var(--mono);color:var(--goldtxt)} .ag span{font:600 1.05em var(--display);color:var(--navy);text-transform:uppercase} .ag small{display:block;color:var(--muted);font-size:.8em;font-family:var(--body);font-weight:400}
 .bl{display:flex;gap:.8em;align-items:center}
 .bl-n{font:700 .85em var(--mono);color:var(--onnavy);background:var(--navy);border-radius:8px;padding:.2em .7em}
-.bl-h{font:700 .85em var(--mono);color:var(--gold)}
-.big-q{font:800 2.2em/1.15 var(--display);color:var(--navy);text-wrap:balance}
+.bl-h{font:700 .85em var(--mono);color:var(--goldtxt)}
+.big-q{font:600 2.1em/1.2 var(--display);color:var(--navy);text-wrap:balance;text-transform:uppercase}
 .stage table{border-collapse:collapse;width:100%;background:var(--card);border-radius:12px;overflow:hidden;border:1px solid var(--line)}
 .stage th,.stage td{padding:.4em .7em;border-bottom:1px solid var(--line);text-align:left;font-size:.85em}
 .stage th{background:var(--cell);font-size:.62em;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
@@ -166,13 +165,13 @@ input[type=range]{width:100%;accent-color:var(--gold)}
 .seq-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .chan{font:700 .78rem var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
 .bubble{background:var(--bubble);border-radius:14px 14px 14px 4px;padding:12px 14px;font-size:1.05rem}
-.item-big{font:800 1.5rem var(--display);color:var(--navy)}
+.item-big{font:600 1.5rem var(--display);color:var(--navy);text-transform:uppercase}
 .rules{display:grid;grid-template-columns:repeat(3,1fr);gap:.6em}
 .flip{perspective:900px;min-height:7.5em;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
 .flip .in{position:relative;width:100%;height:100%;min-height:7.5em;transition:transform .5s;transform-style:preserve-3d}
 .flip.open .in{transform:rotateY(180deg)}
 .face{position:absolute;inset:0;backface-visibility:hidden;border-radius:12px;padding:.6em .8em;display:flex;flex-direction:column;justify-content:space-between;border:1px solid var(--line);font-size:.8em}
-.front{background:var(--card)} .front b{font:700 1.4em var(--mono);color:var(--gold);line-height:1}
+.front{background:var(--card)} .front b{font:700 1.4em var(--display);color:var(--navy);line-height:1}
 .back{background:var(--navy);color:var(--onnavy);transform:rotateY(180deg)}
 .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
 .atv-in table{border-collapse:collapse;width:100%}
@@ -206,10 +205,10 @@ tr.tot td{font-weight:700;background:var(--cell)}
 /* página da atividade (celular do aluno) */
 .atvwrap{flex:1;overflow-y:auto}
 .atv-in{max-width:860px;margin:0 auto;padding:24px max(16px,env(safe-area-inset-left,0px)) 48px;display:flex;flex-direction:column;gap:16px}
-.atv-in h2{font-size:clamp(1.5rem,5vw,2.1rem);font-weight:800}
+.atv-in h2{font-size:clamp(1.5rem,5vw,2.1rem);font-weight:600}
 .atv-in h3{font-size:1.15rem}
 .atv-in p{margin:0}
-.addr{font:700 .8rem var(--mono);color:var(--gold);letter-spacing:.04em}
+.addr{font:700 .78rem var(--body);color:var(--goldtxt);letter-spacing:.1em}
 .atv{display:none} .atv.on{display:block}
 
 /* trava, entrada, professor, QR */
@@ -219,7 +218,7 @@ tr.tot td{font-weight:700;background:var(--cell)}
 .gate input:focus{border-color:var(--gold);outline:none}
 .gate .btn.big{font-size:1.05rem;padding:12px;background:var(--navy);color:var(--onnavy);border-color:var(--navy);text-align:center}
 .gate .err{color:var(--bad);font-weight:600;min-height:1.4em;margin:0}
-.gate h2{font-size:1.7rem;font-weight:800}
+.gate h2{font-size:1.7rem;font-weight:600}
 .linkbtn{background:none;border:0;color:var(--muted);text-decoration:underline;font:600 .85rem var(--body);cursor:pointer;padding:0;align-self:flex-start}
 .profbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}
 .estado{font:700 .75rem var(--mono);letter-spacing:.05em;border-radius:4px;padding:3px 8px}
@@ -230,15 +229,15 @@ tr.tot td{font-weight:700;background:var(--cell)}
 body.modo-atv #nav,body.modo-atv #prev,body.modo-atv #next,body.modo-atv #deck{display:none}
 body.modo-atv .ctrl-in{justify-content:center}
 .qrbox{position:fixed;inset:0;z-index:30;background:rgba(10,16,30,.82);display:flex;align-items:center;justify-content:center;padding:16px}
-.qrin{background:#fff;color:#14284B;border-radius:16px;padding:24px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;max-width:94vw;max-height:96vh;overflow:auto}
-.qrin h2{color:#14284B;font-size:1.8rem;font-weight:800}
+.qrin{background:#fff;color:#4A609D;border-radius:16px;padding:24px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;max-width:94vw;max-height:96vh;overflow:auto}
+.qrin h2{color:#4A609D;font-size:1.8rem;font-weight:600}
 .qrin .num{font-size:.85rem;word-break:break-all;color:#5B6578}
-.qrin .btn{background:#14284B;color:#fff;border-color:#14284B}
-.qrprint{position:fixed;inset:0;z-index:30;background:#fff;color:#14284B;overflow:auto;padding:24px}
+.qrin .btn{background:#4A609D;color:#fff;border-color:#4A609D}
+.qrprint{position:fixed;inset:0;z-index:30;background:#fff;color:#4A609D;overflow:auto;padding:24px}
 .qrgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .qrcard{border:1px solid #D7DDE8;border-radius:10px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;break-inside:avoid}
-.qrcard b{font:700 .8rem var(--mono);color:#B5841F}
-.qrcard span{font:800 1rem var(--display)}
+.qrcard b{font:700 .8rem var(--mono);color:#7A6E0B}
+.qrcard span{font:600 1rem var(--display);text-transform:uppercase}
 .qrcard small{font:500 .65rem var(--mono);color:#5B6578;word-break:break-all}
 @media print{body{overflow:visible;display:block;background:#fff}body>*:not(#qrPrint){display:none!important}.qrprint{position:static;padding:0}.noprint{display:none!important}}
 
@@ -258,6 +257,7 @@ body.modo-atv .ctrl-in{justify-content:center}
 
 <div class="gate" id="gate" hidden>
   <form class="card" id="gateForm" novalidate>
+    <img class="logo-gate" src="logo-lotus.png" alt="Instituto Lótus" width="117" height="56">
     <span class="addr">EDUCAÇÃO FINANCEIRA · TURMA CF27-EDF4</span>
     <h2>Antes de começar, quem é você?</h2>
     <p>Seu nome e suas atividades vão para o boletim da turma. A idade serve para mostrar os exemplos certos para você.</p>
@@ -272,6 +272,7 @@ body.modo-atv .ctrl-in{justify-content:center}
 
 <div class="gate" id="lock">
   <div class="card" style="max-width:520px;width:100%">
+    <img class="logo-gate" src="logo-lotus.png" alt="Instituto Lótus" width="117" height="56">
     <span class="addr">EDUCAÇÃO FINANCEIRA · TURMA CF27-EDF4</span>
     <h2 id="lockTit">Carregando…</h2>
     <p id="lockTxt"></p>
@@ -298,13 +299,13 @@ body.modo-atv .ctrl-in{justify-content:center}
 </div>
 
 <div class="qrprint" id="qrPrint" hidden>
-  <div class="row noprint" style="justify-content:space-between;margin-bottom:16px"><h2 style="color:#14284B">QR codes das atividades</h2><div class="row"><button class="btn on" type="button" id="qrImprimir">Imprimir</button><button class="btn" type="button" id="qrPrintFechar">Fechar</button></div></div>
+  <div class="row noprint" style="justify-content:space-between;margin-bottom:16px"><h2 style="color:#4A609D">QR codes das atividades</h2><div class="row"><button class="btn on" type="button" id="qrImprimir">Imprimir</button><button class="btn" type="button" id="qrPrintFechar">Fechar</button></div></div>
   <div class="qrgrid" id="qrGrid"></div>
 </div>
 
 <div class="bar">
   <div class="bar-in">
-    <span class="brand">Educação Financeira</span>
+    <img class="brand logo-bar" src="logo-lotus.png" alt="Instituto Lótus" width="120" height="58">
     <nav id="nav" aria-label="Blocos do curso"></nav>
     <div class="me" id="me" hidden><span>Olá, <b id="meNome"></b></span><button type="button" id="meTrocar">trocar</button></div>
   </div>
@@ -820,7 +821,7 @@ var DECK=[
 {b:'E3·12',t:'atv',id:'e3b12',h:'Entrega final: o seu plano',p:'Confira o que montou nos outros blocos, complete o que falta e envie. Vale nota.',passos:['Confira orçamento, metas e hábitos.','Marque os 4 compromissos.','Escreva o seu primeiro passo e envie.'],min:15},
 {b:'E3·12',t:'din',k:'Apresentação',h:'Meu plano em 1 minuto',p:'Cada um apresenta o seu plano para a turma. Zere o cronômetro a cada pessoa.',passos:['A minha meta mais importante.','Quanto vou guardar por mês.','O hábito que vou mudar.','O meu primeiro passo, amanhã.'],grupo:'Individual',min:1},
 {b:'E3·12',t:'lista',k:'Leve para a vida',h:'Cinco regras para o seu dinheiro',itens:['<b>Guarde primeiro</b>, assim que receber.','<b>Desejo espera 24 horas.</b>','<b>Compare com o preço à vista</b> antes de parcelar.','<b>Desconfie da pressa</b> e de lucro garantido.','<b>Aposta não é renda.</b> A casa sempre ganha.']},
-{b:'E3·12',t:'frase',h:'Parabéns! Você terminou o curso.',p:'Certificado: nota mínima 6,0 e presença em 2 dos 3 encontros · Instituto Lótus · Nova Olinda do Norte'}
+{b:'E3·12',t:'fim',h:'Parabéns! Você terminou o curso.',p:'Certificado: nota mínima 6,0 e presença em 2 dos 3 encontros · Instituto Lótus · Nova Olinda do Norte'}
 ];
 
 (function(){
@@ -853,21 +854,22 @@ function enviar(dados,el){
 
 // ---------- montar os slides a partir do roteiro ----------
 function cab(s){return (s.k?'<span class="k">'+s.k+'</span>':'')+(s.h?'<h2>'+s.h+'</h2>':'')}
-function nota(s){return s.nota?'<p class="nota fecho">'+s.nota+'</p>':''}
+function nota(s){return s.nota?'<p class="nota fecho rev">'+s.nota+'</p>':''}
 function botoesTimer(){return '<button class="btn on" type="button" data-tm="go">Iniciar</button><button class="btn" type="button" data-tm="reset">Zerar</button><button class="btn mus" type="button" data-tm="mus" title="Música de fundo enquanto o cronômetro roda">♪ Música</button>'}
 function timer(min,grande){return '<div class="timer" data-s="'+min*60+'"><span class="tm"'+(grande?' style="font-size:5em"':'')+'>'+mmss(min*60)+'</span><div class="row">'+botoesTimer()+'</div></div>'}
 function timerLinha(min){return '<div class="timer" data-s="'+min*60+'" style="flex-direction:row;gap:.6em;align-self:flex-start"><span class="tm" style="font-size:1.6em">'+mmss(min*60)+'</span>'+botoesTimer()+'</div>'}
 function ul(l){return '<ul>'+l.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>'}
 var MODELO={
-  capa:function(){return '<span class="k">Educação Financeira para Jovens · Turma CF27-EDF4 · 07 a 09/12</span><h1>Ou você manda no seu dinheiro, ou ele manda em você.</h1><p class="lead">Em três noites você vai montar o seu orçamento, aprender a fugir de juros, golpes e apostas, e sair com um plano para o seu dinheiro.</p><div class="grid g3"><div class="c"><span class="k">Segunda · 07/12</span><b class="t">Dinheiro, consumo e orçamento</b></div><div class="c gold"><span class="k">Terça · 08/12</span><b class="t">Crédito, golpes e apostas</b></div><div class="c ok"><span class="k">Quarta · 09/12</span><b class="t">Poupar, ganhar e planejar</b></div></div><p class="hint">Instituto Lótus · Nova Olinda do Norte · 18h às 22h · Auditório</p>'},
-  bloco:function(s){return '<div class="bl"><span class="bl-n">'+s.n.toUpperCase()+'</span><span class="bl-h">'+s.hora+'</span></div><h1>'+s.h+'</h1><p class="lead" style="font-size:1.4em">'+s.p+'</p>'},
-  cards:function(s){return cab(s)+(s.p?'<p class="lead">'+s.p+'</p>':'')+'<div class="grid g'+s.cols+'">'+s.c.map(function(c){return '<div class="c '+(c[2]||'')+'"><b class="t">'+c[0]+'</b><p>'+c[1]+'</p></div>'}).join('')+'</div>'+nota(s)},
-  duas:function(s){return cab(s)+'<div class="grid g2">'+[s.a,s.b2].map(function(x){return '<div class="c '+x.cls+'"><b class="t">'+x.h+'</b>'+(x.conceito?'<p class="conceito"><span class="k">Conceito</span>'+x.conceito+'</p><span class="k ex">Exemplos</span>':'')+ul(x.itens)+'</div>'}).join('')+'</div>'+nota(s)},
-  lista:function(s){return cab(s)+'<ol class="passos" style="font-size:1.1em;gap:.7em">'+s.itens.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ol>'+nota(s)},
-  frase:function(s){return '<p class="big-q">'+s.h+'</p>'+(s.p?'<p class="lead">'+s.p+'</p>':'')},
-  agenda:function(s){return cab(s)+'<div class="agenda">'+s.itens.map(function(x){return '<div class="ag"><b>'+x[0]+'</b><span>'+x[1]+(x[2]?'<small>'+x[2]+'</small>':'')+'</span></div>'}).join('')+'</div>'+nota(s)},
-  tab:function(s){return cab(s)+'<table><thead><tr>'+s.cab.map(function(x){return '<th>'+x+'</th>'}).join('')+'</tr></thead><tbody>'+s.linhas.map(function(l){return '<tr>'+l.map(function(x,i){return '<td'+(i?' class="num"':'')+'>'+x+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table>'+nota(s)},
-  barras:function(s){return cab(s)+'<div class="bars">'+s.itens.map(function(x){var w=Math.min(100,x[1]/s.max*100);return '<div class="barline"><span>'+x[0]+'</span><div class="track"><i style="width:'+w+'%;background:var(--'+(x[2]||'navy')+')"></i></div><b class="num">'+brl0(x[1])+'</b></div>'}).join('')+'</div>'+nota(s)},
+  capa:function(){return '<img class="logo-capa" src="logo-lotus.png" alt="Instituto Lótus" width="200" height="96"><span class="k">Educação Financeira para Jovens · Turma CF27-EDF4 · 07 a 09/12</span><h1>Ou você manda no seu dinheiro, ou ele manda em você.</h1><p class="lead">Em três noites você vai montar o seu orçamento, aprender a fugir de juros, golpes e apostas, e sair com um plano para o seu dinheiro.</p><div class="grid g3"><div class="c"><span class="k">Segunda · 07/12</span><b class="t">Dinheiro, consumo e orçamento</b></div><div class="c gold"><span class="k">Terça · 08/12</span><b class="t">Crédito, golpes e apostas</b></div><div class="c ok"><span class="k">Quarta · 09/12</span><b class="t">Poupar, ganhar e planejar</b></div></div><p class="hint">Instituto Lótus · Nova Olinda do Norte · 18h às 22h · Auditório</p>'},
+  bloco:function(s){return '<img class="marca" src="simbolo-lotus.png" alt=""><div class="bl"><span class="bl-n">'+s.n.toUpperCase()+'</span><span class="bl-h">'+s.hora+'</span></div><h1>'+s.h+'</h1><p class="lead" style="font-size:1.4em">'+s.p+'</p>'},
+  cards:function(s){return cab(s)+(s.p?'<p class="lead">'+s.p+'</p>':'')+'<div class="grid g'+s.cols+'">'+s.c.map(function(c){return '<div class="c rev '+(c[2]||'')+'"><b class="t">'+c[0]+'</b><p>'+c[1]+'</p></div>'}).join('')+'</div>'+nota(s)},
+  duas:function(s){return cab(s)+'<div class="grid g2">'+[s.a,s.b2].map(function(x){return '<div class="c rev '+x.cls+'"><b class="t">'+x.h+'</b>'+(x.conceito?'<p class="conceito"><span class="k">Conceito</span>'+x.conceito+'</p><span class="k ex">Exemplos</span>':'')+ul(x.itens)+'</div>'}).join('')+'</div>'+nota(s)},
+  lista:function(s){return cab(s)+'<ol class="passos" style="font-size:1.1em;gap:.7em">'+s.itens.map(function(x){return '<li class="rev">'+x+'</li>'}).join('')+'</ol>'+nota(s)},
+  frase:function(s){return '<img class="marca" src="simbolo-lotus.png" alt=""><p class="big-q">'+s.h+'</p>'+(s.p?'<p class="lead rev">'+s.p+'</p>':'')},
+  fim:function(s){return '<img class="logo-capa" src="logo-lotus.png" alt="Instituto Lótus" width="200" height="96"><p class="big-q">'+s.h+'</p><p class="lead">'+s.p+'</p><p class="nota rev" style="font-size:1.1em">Juntos, construímos histórias e transformações reais.</p><p class="hint">Rua Santa Tereza, 65 · (92) 99245-6010 · @institutolotus_non</p>'},
+  agenda:function(s){return cab(s)+'<div class="agenda">'+s.itens.map(function(x){return '<div class="ag rev"><b>'+x[0]+'</b><span>'+x[1]+(x[2]?'<small>'+x[2]+'</small>':'')+'</span></div>'}).join('')+'</div>'+nota(s)},
+  tab:function(s){return cab(s)+'<table><thead><tr>'+s.cab.map(function(x){return '<th>'+x+'</th>'}).join('')+'</tr></thead><tbody>'+s.linhas.map(function(l){return '<tr class="rev">'+l.map(function(x,i){return '<td'+(i?' class="num"':'')+'>'+x+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table>'+nota(s)},
+  barras:function(s){return cab(s)+'<div class="bars">'+s.itens.map(function(x){var w=Math.min(100,x[1]/s.max*100);return '<div class="barline rev"><span>'+x[0]+'</span><div class="track"><i style="width:'+w+'%;background:var(--'+(x[2]||'navy')+')"></i></div><b class="num">'+brl0(x[1])+'</b></div>'}).join('')+'</div>'+nota(s)},
   atv:function(s){return '<div class="split"><div class="col"><span class="chip-t">ATIVIDADE NO CELULAR · '+s.min+' MIN</span><h2>'+s.h+'</h2><p class="lead">'+s.p+'</p><ol class="passos">'+s.passos.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ol>'+timerLinha(s.min)+'</div><div class="qrpanel" data-qr="'+s.id+'"></div></div>'},
   din:function(s){return '<div class="split"><div class="col"><span class="chip-t din">'+s.k.toUpperCase()+'</span><h2>'+s.h+'</h2><p class="lead">'+s.p+'</p><ol class="passos">'+s.passos.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ol></div><div class="c ok" style="align-items:center;text-align:center;gap:.8em;padding:1.2em"><span class="k">'+s.grupo+' · '+s.min+' min</span>'+timer(s.min)+'</div></div>'},
   pausa:function(s){return '<div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:.6em"><span class="k">Pausa</span><h1>Hora de respirar</h1><p class="lead">Água, banheiro, alongamento. Voltamos em '+s.min+' minutos.</p>'+timer(s.min,true)+'</div>'},
@@ -879,6 +881,8 @@ deckEl.innerHTML=DECK.map(function(s,i){
   return '<section class="slide" id="'+id+'" data-b="'+s.b+'"'+(s.t==='atv'?' data-atv="'+s.id+'"':'')+'><div class="stage"><div class="fit">'+MODELO[s.t](s)+'</div></div></section>';
 }).join('');
 var todos=[].slice.call(deckEl.querySelectorAll('.slide')),slides=[],atual=0,nav=$('nav');
+todos.forEach(function(sl,i){if(DECK[i].t!=='html')return;
+  sl.querySelectorAll('.tl>.c,.grid>.c').forEach(function(c){if(!c.querySelector('input,button,select,svg,.timer,[id]'))c.classList.add('rev')})});
 
 // escala do palco e ajuste de letra para nada transbordar
 function escala(){var s=Math.min(deckEl.clientWidth/1280,deckEl.clientHeight/720);deckEl.style.setProperty('--s',s>0?s:1)}
@@ -906,11 +910,11 @@ function montarDeck(lista,idAtual){
   var k=lista.findIndex(function(s){return s.id===idAtual});ir(k>=0?k:0);
 }
 var aoEntrar={};
-// a tarjeta de fechamento começa escondida e aparece no clique em "Próximo"
+// cartões, itens e a tarjeta de fechamento começam escondidos e aparecem um a um no clique em "Próximo"
 function ir(i,voltando){
   if(!slides.length)return;
   i=Math.max(0,Math.min(slides.length-1,i));atual=i;var s=slides[i];
-  s.querySelectorAll('.fecho').forEach(function(n){n.classList.toggle('vis',!!voltando)});
+  s.querySelectorAll('.rev').forEach(function(n){n.classList.toggle('vis',!!voltando)});
   escala();caber(s);
   todos.forEach(function(x){x.classList.toggle('on',x===s);x.setAttribute('aria-hidden',x!==s)});
   nav.querySelectorAll('button').forEach(function(b){var on=b.dataset.b===s.dataset.b;b.classList.toggle('on',on);if(on)nav.scrollLeft=b.offsetLeft-nav.clientWidth/2+b.offsetWidth/2});
@@ -923,7 +927,7 @@ function ir(i,voltando){
   try{history.replaceState(null,'',location.search+'#'+s.id)}catch(e){}
 }
 function irPara(id){if(modo==='atividade'){location.href=BASE+'?a='+id+(DEMO?'&demo=1':'');return}var k=slides.findIndex(function(s){return s.id===id||s.dataset.atv===id});if(k>=0)ir(k)}
-function avancar(){var n=slides[atual]&&slides[atual].querySelector('.fecho:not(.vis)');if(n&&innerWidth>760){n.classList.add('vis');return}ir(atual+1)}
+function avancar(){var n=slides[atual]&&slides[atual].querySelector('.rev:not(.vis)');if(n&&innerWidth>760){n.classList.add('vis');return}ir(atual+1)}
 function voltar(){ir(atual-1,true)}
 $('prev').addEventListener('click',voltar);
 $('next').addEventListener('click',avancar);
@@ -1453,7 +1457,7 @@ $('pCompleto').addEventListener('change',function(){var c=this.checked;
 $('pSair').addEventListener('click',function(){senhaProf='';try{localStorage.removeItem(AULA.chave+'-senhaProf')}catch(e){}location.href=BASE});
 
 function desenharQr(el,texto,tam){el.innerHTML='';if(typeof QRCode==='undefined'){el.textContent='(Não consegui gerar o QR code: confira a internet.)';return}
-  new QRCode(el,{text:texto,width:tam,height:tam,colorDark:'#14284B',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M})}
+  new QRCode(el,{text:texto,width:tam,height:tam,colorDark:'#2F3F70',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M})}
 function mostrarQr(id){var c=capaAtv(id);$('qrRot').textContent=(c?c.dataset.b:'').toUpperCase();$('qrTit').textContent=tituloAtv(id);$('qrUrl').textContent=urlAtv(id);
   $('qrBox').hidden=false;desenharQr($('qrImg'),urlAtv(id),Math.max(200,Math.min(innerHeight-260,innerWidth-80,560)));$('qrFechar').focus()}
 $('qrFechar').addEventListener('click',function(){$('qrBox').hidden=true});
