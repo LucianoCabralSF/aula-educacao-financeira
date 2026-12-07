@@ -202,6 +202,25 @@ input[type=range]{width:100%;accent-color:var(--gold)}
 td.r,th.r{text-align:right;font-family:var(--mono)}
 td input[type=text]{width:100%}
 tr.tot td{font-weight:700;background:var(--cell)}
+input.n{width:90px}
+.so-cel{display:none}
+@media (max-width:640px){
+  .cartoes{border:0;background:none;overflow:visible}
+  .cartoes table,.cartoes tbody{display:block;width:100%}
+  .cartoes thead{display:none}
+  .cartoes tr{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--navy);border-radius:12px;padding:12px;margin-bottom:10px}
+  .cartoes td{display:flex;flex-direction:column;gap:4px;border:0;padding:0;text-align:left!important;min-width:0}
+  .cartoes td[data-l]::before{content:attr(data-l);font:700 .68rem var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .cartoes td.cheia{grid-column:1/-1}
+  .cartoes td.acao{grid-column:1/-1;align-items:flex-end}
+  .cartoes td.acao .btn.sm{width:auto;min-height:36px;padding:4px 14px}
+  .cartoes td.gasto{font-weight:600;font-size:1.05rem;order:-1}
+  .cartoes select{padding-left:8px;padding-right:4px}
+  .cartoes td.res:empty{display:none}
+  .cartoes input,.cartoes select,.cartoes input.money,.cartoes input.n{width:100%;font-size:16px;padding:10px 12px;min-height:44px;text-align:left}
+  .cartoes .btn.sm{width:100%;min-height:44px;text-align:center}
+  .so-cel{display:inline}
+}
 .bars{display:flex;flex-direction:column;gap:10px}
 .stage .bars{gap:.45em}
 .barline{display:grid;grid-template-columns:minmax(0,2fr) 3fr auto;gap:10px;align-items:center;font-size:.92rem}
@@ -416,7 +435,7 @@ body.modo-atv .ctrl-in{justify-content:center}
     <b>Comece por um modelo e troque pelos seus valores:</b>
     <div class="row" id="orcPerfis"><button class="btn" type="button" data-p="mesada">Tenho mesada</button><button class="btn" type="button" data-p="bico">Faço bico</button><button class="btn" type="button" data-p="salario">Primeiro salário</button></div>
     <div class="row"><label for="orcRenda"><b>Quanto eu recebo por mês</b></label><input class="money" id="orcRenda" type="text" inputmode="decimal" placeholder="0,00"></div>
-    <div class="tablewrap"><table><thead><tr><th>Gasto</th><th class="r">Valor (R$)</th><th>Fixa ou variável</th><th>Tipo</th><th></th></tr></thead><tbody id="orcLinhas"></tbody></table></div>
+    <div class="tablewrap cartoes"><table><thead><tr><th>Gasto</th><th class="r">Valor (R$)</th><th>Fixa ou variável</th><th>Tipo</th><th></th></tr></thead><tbody id="orcLinhas"></tbody></table></div>
     <div class="row"><button class="btn" type="button" id="orcAdd">+ Adicionar gasto</button><span class="hint">Preços de exemplo aproximados. Troque pelos seus.</span></div>
     <div class="bars" id="orcBarras"></div>
     <div id="orcMsg"></div>
@@ -429,7 +448,7 @@ body.modo-atv .ctrl-in{justify-content:center}
   <span class="addr">ENCONTRO 1 · BLOCO 4 · CONTROLE DE GASTOS</span>
   <h2>Uma semana de gastos: para onde foi o dinheiro?</h2>
   <p>Esta é a semana da Júlia, 16 anos. Separe cada gasto na categoria certa e toque em <b>Conferir</b>.</p>
-  <div class="tablewrap"><table><thead><tr><th>Dia</th><th>Gasto</th><th class="r">Valor</th><th>Categoria</th><th></th></tr></thead><tbody id="ctlLinhas"></tbody></table></div>
+  <div class="tablewrap cartoes"><table><thead><tr><th>Dia</th><th>Gasto</th><th class="r">Valor</th><th>Categoria</th><th></th></tr></thead><tbody id="ctlLinhas"></tbody></table></div>
   <div class="row"><button class="btn on" type="button" id="ctlConferir">Conferir</button><span class="score" id="ctlScore"></span></div>
   <p class="sync" id="syncCtl"></p>
   <div class="bars" id="ctlBarras" hidden></div>
@@ -517,7 +536,7 @@ body.modo-atv .ctrl-in{justify-content:center}
   <h2>Defina as suas 3 metas</h2>
   <p>Meta boa tem nome, valor e prazo. Comece pela reserva de emergência.</p>
   <div class="card">
-    <div class="tablewrap"><table><thead><tr><th>Meta</th><th class="r">Valor (R$)</th><th class="r">Prazo (meses)</th><th>Tipo</th><th class="r">Guardar por mês</th></tr></thead><tbody id="metaLinhas"></tbody></table></div>
+    <div class="tablewrap cartoes"><table><thead><tr><th>Meta</th><th class="r">Valor (R$)</th><th class="r">Prazo (meses)</th><th>Tipo</th><th class="r">Guardar por mês</th></tr></thead><tbody id="metaLinhas"></tbody></table></div>
     <p class="hint">Curto prazo: até 1 ano · Médio: de 1 a 5 anos · Longo: mais de 5 anos.</p>
     <div class="row"><button class="btn on" type="button" id="metaSalvar">Salvar minhas metas</button><span class="score" id="metaScore"></span><span class="entrega">VAI PARA A ENTREGA FINAL</span></div>
     <p class="sync" id="syncMeta"></p>
@@ -1248,11 +1267,11 @@ var MODELOS={
   salario:{renda:865,linhas:[['Ajuda em casa',250,'Fixa','Necessidade'],['Internet e celular',60,'Fixa','Necessidade'],['Transporte',60,'Fixa','Necessidade'],['Material do curso',40,'Variável','Necessidade'],['Roupas',80,'Variável','Desejo'],['Lazer',100,'Variável','Desejo'],['Streaming e jogos',40,'Fixa','Desejo']]}};
 var orc=ler('orc',{perfil:'',renda:0,linhas:[]});
 function linhasOrc(){
-  $('orcLinhas').innerHTML=orc.linhas.map(function(l,i){return '<tr data-i="'+i+'"><td><input type="text" data-f="0" value="'+esc(l[0])+'" aria-label="Nome do gasto"></td>'+
-    '<td class="r"><input class="money" type="text" inputmode="decimal" data-f="1" value="'+(l[1]?String(l[1]).replace('.',','):'')+'" aria-label="Valor"></td>'+
-    '<td><select data-f="2" aria-label="Fixa ou variável">'+['Fixa','Variável'].map(function(o){return '<option'+(l[2]===o?' selected':'')+'>'+o+'</option>'}).join('')+'</select></td>'+
-    '<td><select data-f="3" aria-label="Necessidade ou desejo">'+['Necessidade','Desejo'].map(function(o){return '<option'+(l[3]===o?' selected':'')+'>'+o+'</option>'}).join('')+'</select></td>'+
-    '<td><button class="btn sm" type="button" data-del="'+i+'" aria-label="Remover">✕</button></td></tr>'}).join('')||'<tr><td colspan="5" class="hint">Escolha um modelo acima ou adicione seus gastos.</td></tr>';
+  $('orcLinhas').innerHTML=orc.linhas.map(function(l,i){return '<tr data-i="'+i+'"><td class="cheia" data-l="Gasto"><input type="text" data-f="0" value="'+esc(l[0])+'" aria-label="Nome do gasto" placeholder="Ex.: lanche da escola"></td>'+
+    '<td class="r" data-l="Valor (R$)"><input class="money" type="text" inputmode="decimal" data-f="1" value="'+(l[1]?String(l[1]).replace('.',','):'')+'" aria-label="Valor"></td>'+
+    '<td data-l="Fixa ou variável"><select data-f="2" aria-label="Fixa ou variável">'+['Fixa','Variável'].map(function(o){return '<option'+(l[2]===o?' selected':'')+'>'+o+'</option>'}).join('')+'</select></td>'+
+    '<td class="cheia" data-l="Tipo"><select data-f="3" aria-label="Necessidade ou desejo">'+['Necessidade','Desejo'].map(function(o){return '<option'+(l[3]===o?' selected':'')+'>'+o+'</option>'}).join('')+'</select></td>'+
+    '<td class="acao"><button class="btn sm" type="button" data-del="'+i+'" aria-label="Remover este gasto">✕<span class="so-cel"> Remover</span></button></td></tr>'}).join('')||'<tr><td colspan="5" class="hint cheia">Escolha um modelo acima ou adicione seus gastos.</td></tr>';
 }
 function somaOrc(){var r=num(orc.renda),nec=0,des=0,fix=0,vari=0;orc.linhas.forEach(function(l){var v=num(l[1]);if(l[3]==='Desejo')des+=v;else nec+=v;if(l[2]==='Fixa')fix+=v;else vari+=v});
   return {renda:r,guardar:r*0.2,nec:nec,des:des,fix:fix,vari:vari,sobra:r-r*0.2-nec-des}}
@@ -1298,8 +1317,8 @@ var SEMANA=[
   ['Ter','Xerox do trabalho de Geografia',3,'Escola'],['Qua','Diamantes no jogo',10,'Jogos e apps'],['Qua','Açaí na praça',8,'Alimentação'],
   ['Qui','Caderno novo',15,'Escola'],['Sex','Mototáxi para o treino',5,'Transporte'],['Sáb','Entrada da festa no clube',10,'Lazer'],['Dom','Passe de batalha do jogo',25,'Jogos e apps']];
 var ctl=ler('ctl',{});
-$('ctlLinhas').innerHTML=SEMANA.map(function(g,i){return '<tr><td class="num">'+g[0]+'</td><td>'+esc(g[1])+'</td><td class="r">'+brl(g[2])+'</td><td><select data-c="'+i+'" aria-label="Categoria"><option value="">Escolha…</option>'+
-  CATS.map(function(c){return '<option'+(ctl[i]===c?' selected':'')+'>'+c+'</option>'}).join('')+'</select></td><td id="ctlR'+i+'"></td></tr>'}).join('');
+$('ctlLinhas').innerHTML=SEMANA.map(function(g,i){return '<tr><td class="num" data-l="Dia">'+g[0]+'</td><td class="cheia gasto" data-l="Gasto">'+esc(g[1])+'</td><td class="r" data-l="Valor">'+brl(g[2])+'</td><td class="cheia" data-l="Categoria"><select data-c="'+i+'" aria-label="Categoria"><option value="">Escolha…</option>'+
+  CATS.map(function(c){return '<option'+(ctl[i]===c?' selected':'')+'>'+c+'</option>'}).join('')+'</select></td><td class="res" id="ctlR'+i+'"></td></tr>'}).join('');
 $('ctlLinhas').addEventListener('change',function(e){if(e.target.dataset.c===undefined)return;ctl[e.target.dataset.c]=e.target.value;gravar('ctl',ctl);$('ctlR'+e.target.dataset.c).textContent=''});
 var ctlMelhor=-1;
 $('ctlConferir').addEventListener('click',function(){
@@ -1385,10 +1404,10 @@ var metas=ler('metas',[{n:'Reserva de emergência',v:300,p:12},{n:'',v:0,p:0},{n
 function tipoMeta(p){return !p?'—':p<=12?'Curto':p<=60?'Médio':'Longo'}
 function metaValida(m){return m.n&&m.v>0&&m.p>0}
 function linhasMeta(){
-  $('metaLinhas').innerHTML=metas.map(function(m,i){return '<tr data-i="'+i+'"><td><input type="text" data-f="n" maxlength="60" value="'+esc(m.n)+'" placeholder="Ex.: bicicleta" aria-label="Nome da meta '+(i+1)+'"></td>'+
-    '<td class="r"><input class="money" type="text" inputmode="decimal" data-f="v" value="'+(m.v?String(m.v).replace('.',','):'')+'" aria-label="Valor"></td>'+
-    '<td class="r"><input class="n" type="number" min="1" max="240" data-f="p" value="'+(m.p||'')+'" style="width:90px" aria-label="Prazo em meses"></td>'+
-    '<td id="mt'+i+'">'+tipoMeta(m.p)+'</td><td class="r" id="mm'+i+'">'+(metaValida(m)?brl(m.v/m.p):'—')+'</td></tr>'}).join('');
+  $('metaLinhas').innerHTML=metas.map(function(m,i){return '<tr data-i="'+i+'"><td class="cheia" data-l="Meta '+(i+1)+'"><input type="text" data-f="n" maxlength="60" value="'+esc(m.n)+'" placeholder="Ex.: bicicleta" aria-label="Nome da meta '+(i+1)+'"></td>'+
+    '<td class="r" data-l="Valor (R$)"><input class="money" type="text" inputmode="decimal" data-f="v" value="'+(m.v?String(m.v).replace('.',','):'')+'" aria-label="Valor"></td>'+
+    '<td class="r" data-l="Prazo (meses)"><input class="n" type="number" inputmode="numeric" min="1" max="240" data-f="p" value="'+(m.p||'')+'" aria-label="Prazo em meses"></td>'+
+    '<td data-l="Tipo" id="mt'+i+'">'+tipoMeta(m.p)+'</td><td class="r" data-l="Guardar por mês" id="mm'+i+'">'+(metaValida(m)?brl(m.v/m.p):'—')+'</td></tr>'}).join('');
 }
 $('metaLinhas').addEventListener('input',function(e){var tr=e.target.closest('tr[data-i]');if(!tr)return;var i=+tr.dataset.i,f=e.target.dataset.f;
   metas[i][f]=f==='n'?e.target.value.trim():f==='v'?num(e.target.value):parseInt(e.target.value,10)||0;gravar('metas',metas);
