@@ -478,7 +478,7 @@ body.modo-atv .ctrl-in{justify-content:center}
   <p><b>20%</b> guardar primeiro · <b>50%</b> necessidades · <b>30%</b> desejos. Despesa <b>fixa</b> se repete todo mês; <b>variável</b> muda.</p>
   <div class="card">
     <b>Comece por um modelo e troque pelos seus valores:</b>
-    <div class="row" id="orcPerfis"><button class="btn" type="button" data-p="mesada">Tenho mesada</button><button class="btn" type="button" data-p="bico">Faço bico</button><button class="btn" type="button" data-p="salario">Primeiro salário</button></div>
+    <div class="row" id="orcPerfis"><button class="btn" type="button" data-p="semmesada">Não tenho mesada</button><button class="btn" type="button" data-p="mesada">Tenho mesada</button><button class="btn" type="button" data-p="bico">Faço bico</button><button class="btn" type="button" data-p="salario">Primeiro salário</button><button class="btn" type="button" data-p="faculdade">Vou estudar fora</button></div>
     <div class="row"><label for="orcRenda"><b>Quanto eu recebo por mês</b></label><input class="money" id="orcRenda" type="text" inputmode="decimal" placeholder="0,00"></div>
     <div class="tablewrap cartoes"><table><thead><tr><th>Gasto</th><th class="r">Valor (R$)</th><th>Fixa ou variável</th><th>Tipo</th><th></th></tr></thead><tbody id="orcLinhas"></tbody></table></div>
     <div class="row"><button class="btn" type="button" id="orcAdd">+ Adicionar gasto</button><span class="hint">Preços de exemplo aproximados. Troque pelos seus.</span></div>
@@ -517,6 +517,7 @@ body.modo-atv .ctrl-in{justify-content:center}
     <p><b class="num">R$ 1.200,00</b> à vista<br>ou <b class="num">12x de R$ 135,00</b> no crediário</p>
     <div class="row"><label for="jTotal">Total pago no parcelado</label><input class="money" id="jTotal" type="text" inputmode="decimal" placeholder="R$"></div>
     <div class="row"><label for="jMais">Quanto você paga a mais</label><input class="money" id="jMais" type="text" inputmode="decimal" placeholder="R$"></div>
+    <div class="row"><label for="jMeses">Guardando R$ 135 por mês, em quantos meses você compraria à vista?</label><input class="money" id="jMeses" type="text" inputmode="numeric" placeholder="meses"></div>
     <div class="row"><button class="btn on" type="button" id="jConferir">Conferir</button><button class="btn" type="button" id="jDica">Preciso de uma dica</button></div>
     <p class="toast" id="jFb"></p>
     <div id="jDicas" class="note" hidden></div>
@@ -758,7 +759,7 @@ var DECK=[
 {b:'E1·2',t:'html',k:'Influenciador',h:'Desmonte o post: clique nos cartões',html:'<div class="split" style="grid-template-columns:.8fr 1.2fr"><div class="post"><div class="post-head"><span class="avatar"></span><span>@vidadeluxo.am</span><span class="fake" style="margin-left:auto">FICTÍCIO</span></div><div class="post-img">[ foto do tênis ]</div><div class="post-txt"><b>@vidadeluxo.am</b> Gente, esse tênis MUDOU a minha vida! Todo mundo já tem, só falta você. <b>Só hoje</b> com 30% off no cupom LUXO30. Corre que acaba! <span style="color:var(--p1)">#publi #parceria</span></div></div><div class="rules" id="zTruques" style="grid-template-columns:1fr 1fr"></div></div>'},
 {b:'E1·2',t:'html',k:'Compras dentro dos jogos',h:'Diamantes, skins e passes: o dinheiro que você não vê',html:'<div class="split" style="grid-template-columns:1fr 1fr"><div class="col"><div class="c bad"><b class="t">Moeda virtual esconde o preço</b><p>“500 diamantes” não parece dinheiro. Mas é: e o pacote nunca tem o valor exato que você precisa.</p></div><div class="c bad"><b class="t">Caixa surpresa é sorteio</b><p>Você paga sem saber o que vem. É a mesma lógica da aposta.</p></div><div class="c gold"><b class="t">O passe acaba</b><p>Ele dura 30 dias de propósito: para você comprar de novo.</p></div></div><div class="c"><b class="t">Simulação: quanto vai embora em um ano?</b><div class="row"><span>Por semana</span><input id="zJogo" type="range" min="0" max="50" step="5" value="10" style="flex:1"><b class="num" id="zJogoTxt"></b></div><p class="counter" id="zJogoAno" style="font-size:2.4em"></p><p id="zJogoRes"></p></div></div>'},
 {b:'E1·2',t:'html',k:'A regra das 24 horas',h:'Bateu a vontade de comprar? Espere um dia.',html:'<div class="split" style="grid-template-columns:1fr 1fr"><div class="col"><p class="lead">Depois de 24 horas, responda:</p><ol class="passos"><li>Eu preciso disso, ou só quero?</li><li>Vou usar daqui a um mês?</li><li>Consigo pagar à vista, sem pedir emprestado?</li><li>Quantos dias do meu dinheiro isso custa?</li></ol><div class="nota ok">Na maioria das vezes, no dia seguinte a vontade já passou.</div></div><div class="c"><b class="t">Simulação: quanto isso custa da sua vida?</b><div class="row"><label for="zPrecoD">Preço da coisa</label><input class="money" id="zPrecoD" type="text" inputmode="decimal" value="250"></div><div class="row"><label for="zRendaD">Quanto recebo por mês</label><input class="money" id="zRendaD" type="text" inputmode="decimal" value="150"></div><p class="counter" id="zDiasRes" style="font-size:2.4em;color:var(--navy)"></p><p class="hint">Um tênis de R$ 250 com mesada de R$ 150 custa quase 2 meses sem gastar nada.</p></div></div>'},
-{b:'E1·2',t:'din',k:'Dinâmica em grupo',h:'Desmonte o anúncio',p:'Cada grupo escolhe um anúncio ou post de verdade, no celular de alguém, e caça os gatilhos.',passos:['Encontre quais dos 6 gatilhos aparecem.','Se for parcelado, calcule o preço total.','Reescreva o anúncio de um jeito honesto.','Apresente em 1 minuto para a turma.'],grupo:'Grupos de 4',min:20},
+{b:'E1·2',t:'din',k:'Dinâmica em grupo',h:'Desmonte o anúncio',p:'Cada trio escolhe um anúncio ou post de verdade, no celular de alguém, e caça os gatilhos. Dois trios, um anúncio cada.',passos:['Encontre quais dos 6 gatilhos aparecem.','Se for parcelado, calcule o preço total.','Reescreva o anúncio de um jeito honesto.','Apresente em 1 minuto para a turma.'],grupo:'Trios',min:20},
 {b:'E1·2',t:'pausa',min:10},
 
 // ----- Bloco 3 -----
@@ -797,6 +798,7 @@ var DECK=[
   ['Desejo espera 24 horas','Se no dia seguinte ainda fizer sentido, aí sim.','gold'],
   ['Anote tudo','Até o açaí e a recarga. Sem anotar, não dá para controlar.']],
   nota:'<b>Tarefa:</b> anotar todos os seus gastos até amanhã. O Encontro 2 começa com isso.'},
+{b:'E1·4',t:'atv',id:'e1r',h:'Como foi a noite de hoje?',p:'Antes dos flashcards, conte o que aprendeu e o que espera do próximo encontro. Leva 5 minutos.',passos:['O que aprendeu, o que já sabia e o que foi novidade.','O que vai usar da aula de hoje.','Um comentário, se quiser, e a sua expectativa.'],min:5},
 {b:'E1·4',t:'flash',k:'Flashcards · Encontro 1',h:'O que ficou da noite de hoje?',c:[['O que é <b>necessidade</b>?','Aquilo que é indispensável para viver, ter saúde, segurança e estudar. Sem ela, há prejuízo real.'],
   ['O que é <b>desejo</b>?','A vontade de ter algo que dá prazer, conforto ou status, mas cuja falta não causa prejuízo real.'],
   ['Celular novo, com o antigo funcionando: necessidade ou desejo?','<b>Desejo.</b> O antigo ainda resolve a necessidade.'],
@@ -815,7 +817,6 @@ var DECK=[
   ['Qual o melhor jeito de anotar os gastos?','O que você usa <b>todo dia</b>: caderno, app do banco ou planilha.'],
   ['O que é um <b>hábito</b>?','O que você faz sem pensar. Para mudar, primeiro é preciso enxergá-lo.'],
   ['Como começar uma conversa sobre dinheiro em casa?','Num momento calmo, levando o seu orçamento, perguntando e escutando.']]},
-{b:'E1·4',t:'atv',id:'e1r',h:'Como foi a noite de hoje?',p:'Antes de ir embora, conte o que aprendeu e o que espera do próximo encontro. Leva 5 minutos.',passos:['O que aprendeu, o que já sabia e o que foi novidade.','O que vai usar da aula de hoje.','Um comentário, se quiser, e a sua expectativa.'],min:5},
 
 // ======================= ENCONTRO 2 =======================
 {b:'Enc. 2',t:'agenda',k:'Encontro 2 · terça, 08/12 · 18h às 22h',h:'Crédito, golpes e apostas',itens:[
@@ -824,7 +825,12 @@ var DECK=[
   ['20h00','Golpes financeiros','Pix, boleto, falso emprego, pirâmide e cripto'],
   ['21h00','Apostas online','Bets, “tigrinho” e por que a casa sempre ganha']],
   nota:'Pausa de 10 minutos entre os blocos 6 e 7.'},
-{b:'Enc. 2',t:'din',k:'Retomada',h:'O que os seus gastos contaram?',p:'Quem anotou os gastos desde ontem? Vamos ouvir alguns.',passos:['Qual foi o seu maior gasto?','Teve algum gasto que você nem lembrava?','Em qual categoria está o seu “ralo”?'],grupo:'Turma toda',min:10},
+{b:'Enc. 2',t:'din',k:'Retomada',h:'O que os seus gastos contaram?',p:'Quem anotou os gastos desde ontem? Vamos ouvir alguns.',passos:['Qual foi o seu maior gasto?','Separe cada gasto: fixo ou variável? Necessidade ou desejo?','Em qual categoria está o seu “ralo”? O que muda no orçamento de ontem?'],grupo:'Turma toda',min:10},
+{b:'Enc. 2',t:'cards',k:'Três realidades',h:'Três jovens, três jeitos de receber dinheiro',cols:3,c:[
+  ['Davi, 14 anos · sem mesada','Ganha de vez em quando: R$ 20 do tio, R$ 50 de um bico na festa. Nunca sabe quanto vai ter no mês. <b>Desafio:</b> decidir o destino do dinheiro na hora que ele chega.'],
+  ['Lara, 15 anos · R$ 100 de mesada','Recebe todo dia 5. No dia 20 já acabou. <b>Desafio:</b> fazer o dinheiro durar o mês inteiro e ainda guardar um pouco.','gold'],
+  ['Lia, 17 anos · vai estudar fora','Passou na faculdade em Manaus. Os pais vão mandar R$ 1.200 por mês. <b>Desafio:</b> pagar aluguel, comida e passagem sem pedir mais.','ok']],
+  nota:'Eles vão aparecer nas próximas noites. Qual deles se parece mais com você?'},
 
 // ----- Bloco 5 -----
 {b:'E2·5',t:'bloco',n:'Bloco 5',hora:'18h00 – 19h00',h:'Juros: o preço do dinheiro',p:'Quem compra parcelado paga aluguel pelo dinheiro.'},
@@ -836,9 +842,9 @@ var DECK=[
 {b:'E2·5',t:'html',k:'Simulação',h:'Juros simples x juros compostos',html:'<div class="split" style="grid-template-columns:1fr 1.2fr"><div class="col"><p>Uma dívida de <b>R$ 100</b> a <b>10% ao mês</b>.</p><div class="c gold"><b class="t">Simples</b><p>O juro é sempre sobre os R$ 100 iniciais: R$ 10 por mês.</p></div><div class="c bad"><b class="t">Compostos</b><p>Juro sobre juro: cada mês cobra 10% do que você <b>já deve</b>. É assim no cartão e no empréstimo.</p></div></div><div class="c"><div class="row"><span>Meses sem pagar</span><input id="zJM" type="range" min="1" max="24" value="12" style="flex:1"><b class="num" id="zJMTxt"></b></div><div class="bars" id="zJBars"></div><p class="hint">Com o tempo, a diferença explode. É a “bola de neve” da dívida.</p></div></div>'},
 {b:'E2·5',t:'tab',k:'A bola de neve',h:'R$ 100 de dívida a 10% ao mês, sem pagar nada',cab:['Mês','Juro cobrado no mês','Você deve'],linhas:[['1','R$ 10,00','R$ 110,00'],['2','R$ 11,00','R$ 121,00'],['3','R$ 12,10','R$ 133,10'],['6','R$ 16,11','R$ 177,16'],['9','R$ 21,44','R$ 235,79'],['12','R$ 28,53','R$ 313,84']],
   nota:'Em um ano, a dívida <b>triplicou</b>. O juro de cada mês é maior que o do mês anterior.'},
-{b:'E2·5',t:'atv',id:'e2b5',h:'Quanto custa o celular parcelado?',p:'R$ 1.200 à vista ou 12x de R$ 135 no crediário. Faça as contas no celular.',passos:['Calcule o total do parcelado.','Calcule quanto você paga a mais.','Use as dicas se travar.'],min:8},
+{b:'E2·5',t:'atv',id:'e2b5',h:'Quanto custa o celular parcelado?',p:'R$ 1.200 à vista ou 12x de R$ 135 no crediário. Faça as contas no celular.',passos:['Calcule o total do parcelado.','Calcule quanto você paga a mais.','Descubra em quantos meses compraria à vista, guardando a parcela.'],min:8},
 {b:'E2·5',t:'html',k:'Cuidado',h:'O “sem juros” que tem juros',html:'<div class="row" style="gap:1.2em;justify-content:center"><div class="tag"><span class="hint">Anúncio</span><b>12x R$ 100</b><span>“sem juros”</span></div><span class="counter" style="color:var(--muted);font-size:1.6em">ou</span><div class="tag"><span class="hint">Se perguntar no caixa</span><b>R$ 1.020</b><span>à vista</span></div></div><p class="lead" style="text-align:center">Tem juros ou não tem?</p><div class="row" style="justify-content:center"><button class="btn on" type="button" id="zSJBtn">Ver a resposta</button></div><div id="zSJRes" class="nota bad" style="visibility:hidden"><b>Tem.</b> No parcelado você paga R$ 1.200; à vista, R$ 1.020. São <b>R$ 180 de juros embutidos</b> (17,6% a mais), escondidos no preço. Sempre pergunte: “e à vista, quanto fica?”</div>'},
-{b:'E2·5',t:'html',k:'Dinâmica · simulação',h:'A loja da sala: qual é a melhor oferta?',html:'<p class="lead">Um fone de ouvido Bluetooth, três ofertas. Cada grupo escolhe uma e <b>prova com contas</b>. <span class="chip-t din">GRUPOS DE 4 · 15 MIN</span></p><div class="grid g3"><div class="c"><b class="t">Oferta A</b><p class="num">R$ 180 à vista no Pix</p><p class="num zLoja" style="visibility:hidden;color:var(--live)">Total: R$ 180,00</p></div><div class="c"><b class="t">Oferta B</b><p class="num">10x R$ 20 “sem juros”</p><p class="num zLoja" style="visibility:hidden;color:var(--gold)">Total: R$ 200,00 (+ R$ 20)</p></div><div class="c"><b class="t">Oferta C</b><p class="num">18x R$ 14,90</p><p class="num zLoja" style="visibility:hidden;color:var(--bad)">Total: R$ 268,20 (+ R$ 88,20)</p></div></div><div class="row" style="justify-content:space-between"><button class="btn on" type="button" id="zLojaBtn">Revelar o total de cada oferta</button><div class="timer" data-s="900" style="flex-direction:row;gap:.6em"><span class="tm" style="font-size:1.6em">15:00</span><button class="btn on" type="button" data-tm="go">Iniciar</button><button class="btn" type="button" data-tm="reset">Zerar</button><button class="btn mus" type="button" data-tm="mus" title="Música de fundo enquanto o cronômetro roda">♪ Música</button></div></div>'},
+{b:'E2·5',t:'html',k:'Dinâmica · simulação',h:'A loja da sala: qual é a melhor oferta?',html:'<p class="lead">Um fone de ouvido Bluetooth, três ofertas. Cada dupla defende uma oferta e <b>prova com contas</b>. <span class="chip-t din">EM DUPLAS · 15 MIN</span></p><div class="grid g3"><div class="c"><b class="t">Oferta A</b><p class="num">R$ 180 à vista no Pix</p><p class="num zLoja" style="visibility:hidden;color:var(--live)">Total: R$ 180,00</p></div><div class="c"><b class="t">Oferta B</b><p class="num">10x R$ 20 “sem juros”</p><p class="num zLoja" style="visibility:hidden;color:var(--gold)">Total: R$ 200,00 (+ R$ 20)</p></div><div class="c"><b class="t">Oferta C</b><p class="num">18x R$ 14,90</p><p class="num zLoja" style="visibility:hidden;color:var(--bad)">Total: R$ 268,20 (+ R$ 88,20)</p></div></div><div class="row" style="justify-content:space-between"><button class="btn on" type="button" id="zLojaBtn">Revelar o total de cada oferta</button><div class="timer" data-s="900" style="flex-direction:row;gap:.6em"><span class="tm" style="font-size:1.6em">15:00</span><button class="btn on" type="button" data-tm="go">Iniciar</button><button class="btn" type="button" data-tm="reset">Zerar</button><button class="btn mus" type="button" data-tm="mus" title="Música de fundo enquanto o cronômetro roda">♪ Música</button></div></div>'},
 
 // ----- Bloco 6 -----
 {b:'E2·6',t:'bloco',n:'Bloco 6',hora:'19h00 – 20h00',h:'Cartão, crediário, Pix parcelado e nome sujo',p:'Cartão de crédito não é dinheiro extra. É dinheiro emprestado.'},
@@ -854,7 +860,7 @@ var DECK=[
   a:{h:'Menor de 18: cartão adicional',cls:'gold',conceito:'Cartão adicional é um cartão extra ligado à conta do titular. Todos os gastos entram na fatura dele, e a dívida é dele.',itens:['O cartão “seu” é ligado ao dos seus pais','Tudo entra na fatura deles','A dívida é <b>da família</b>','Quem fica com o nome sujo é o responsável']},
   b2:{h:'18 ou mais: o seu CPF',cls:'bad',conceito:'Inadimplência é o atraso no pagamento de uma dívida. O credor pode registrar o CPF num cadastro de devedores, como o Serasa.',itens:['Conta atrasada pode ir para o Serasa: <b>nome sujo</b>','O <b>score</b> cai: fica difícil ter crédito ou alugar','Depois de pagar, o nome deve ser limpo em até 5 dias úteis']}},
 {b:'E2·6',t:'lista',k:'Nome sujo?',h:'Como negociar uma dívida',itens:['<b>Descubra o total:</b> quanto deve, para quem, e desde quando.','<b>Faça as contas:</b> qual parcela cabe no orçamento sem faltar o básico.','<b>Use canais oficiais:</b> o app do banco, o Serasa Limpa Nome, os mutirões de negociação.','<b>Nunca pague</b> “taxa para limpar o nome” a desconhecidos: é golpe.']},
-{b:'E2·6',t:'html',k:'Dinâmica em grupo',h:'Conselheiro financeiro',html:'<p class="lead">Cada grupo recebe um caso e dá um conselho em <b>3 passos</b>. Depois, apresenta para a turma. <span class="chip-t din">GRUPOS DE 4 · 15 MIN</span></p><div class="grid g3"><div class="c bad"><b class="t">Pedro, 19 anos</b><p>Fatura de R$ 800. Pagou só o mínimo três meses seguidos, e agora deve R$ 1.050.</p></div><div class="c gold"><b class="t">Bia, 15 anos</b><p>Usou o cartão adicional da mãe para comprar R$ 300 em diamantes. A mãe descobriu na fatura.</p></div><div class="c"><b class="t">Rafa, 22 anos</b><p>Nome sujo por uma conta de R$ 400 de dois anos atrás. Agora quer financiar uma moto.</p></div></div><div class="timer" data-s="900" style="flex-direction:row;gap:.6em;justify-content:center"><span class="tm" style="font-size:1.8em">15:00</span><button class="btn on" type="button" data-tm="go">Iniciar</button><button class="btn" type="button" data-tm="reset">Zerar</button><button class="btn mus" type="button" data-tm="mus" title="Música de fundo enquanto o cronômetro roda">♪ Música</button></div>'},
+{b:'E2·6',t:'html',k:'Dinâmica em grupo',h:'Conselheiro financeiro',html:'<p class="lead">Cada dupla recebe um caso e dá um conselho em <b>3 passos</b>. Depois, apresenta para a turma. <span class="chip-t din">EM DUPLAS · 15 MIN</span></p><div class="grid g3"><div class="c bad"><b class="t">Pedro, 19 anos</b><p>Fatura de R$ 800. Pagou só o mínimo três meses seguidos, e agora deve R$ 1.050.</p></div><div class="c gold"><b class="t">Bia, 15 anos</b><p>Usou o cartão adicional da mãe para comprar R$ 300 em diamantes. A mãe descobriu na fatura.</p></div><div class="c"><b class="t">Rafa, 22 anos</b><p>Nome sujo por uma conta de R$ 400 de dois anos atrás. Agora quer financiar uma moto.</p></div></div><div class="timer" data-s="900" style="flex-direction:row;gap:.6em;justify-content:center"><span class="tm" style="font-size:1.8em">15:00</span><button class="btn on" type="button" data-tm="go">Iniciar</button><button class="btn" type="button" data-tm="reset">Zerar</button><button class="btn mus" type="button" data-tm="mus" title="Música de fundo enquanto o cronômetro roda">♪ Música</button></div>'},
 {b:'E2·6',t:'pausa',min:10},
 
 // ----- Bloco 7 -----
@@ -876,7 +882,7 @@ var DECK=[
   a:{h:'Pirâmide',cls:'bad',conceito:'Esquema em que o “lucro” de quem entrou vem do dinheiro de quem entra depois, e não de um negócio real. É crime contra a economia popular (Lei 1.521/1951).',itens:['“Coloque R$ 100 e chame 3 amigos”','Só ganha quem entrou primeiro','Quando param de entrar pessoas, desaba','Além de golpe, é crime']},
   b2:{h:'Cripto e robôs',cls:'bad',conceito:'Criptomoeda é um dinheiro digital sem banco central, com preço muito instável. Nenhum investimento de verdade tem rendimento alto garantido.',itens:['“Rende 5% ao dia, garantido”','Print de lucro é fácil de falsificar','Você deposita, e o saque nunca chega','Rendimento alto garantido é golpe']}},
 {b:'E2·7',t:'atv',id:'e2b7',h:'Golpe ou seguro?',p:'Oito mensagens adaptadas de golpes reais. Decida cada uma.',passos:['Leia a mensagem.','Decida: golpe ou seguro.','Veja o que fazer em cada caso.'],min:8},
-{b:'E2·7',t:'din',k:'Dinâmica em grupo',h:'Detetives do golpe',p:'Agora vocês são os golpistas (só de mentira). Depois, os outros grupos viram detetives.',passos:['Criem uma mensagem de golpe fictícia, com os 3 sinais.','Leiam a mensagem para a turma.','Os outros grupos têm 1 minuto para apontar os sinais.','Ganha o grupo que achar mais sinais.'],grupo:'Grupos de 4',min:20},
+{b:'E2·7',t:'din',k:'Dinâmica em grupo',h:'Detetives do golpe',p:'Agora vocês são os golpistas (só de mentira). Depois, o outro trio vira detetive.',passos:['Cada trio cria uma mensagem de golpe fictícia, com os 3 sinais bem escondidos.','Um trio lê a mensagem para o outro.','O trio detetive tem 1 minuto para apontar os sinais e dizer o que faria.','Troquem de papel. Ganha o trio que achar mais sinais.'],grupo:'Trios',min:20},
 {b:'E2·7',t:'lista',k:'Caiu num golpe?',h:'O que fazer na hora',itens:['<b>Ligue para o banco</b>, pelo número do cartão ou pelo app, e conte tudo.','<b>Peça o MED do Pix</b> (Mecanismo Especial de Devolução): o banco pode bloquear o dinheiro na conta do golpista.','<b>Registre um boletim de ocorrência</b>: dá para fazer pela internet.','<b>Avise os seus contatos</b>, se usaram o seu nome ou o seu número.']},
 
 // ----- Bloco 8 -----
@@ -897,12 +903,18 @@ var DECK=[
   ['Sinais','Apostar para recuperar o que perdeu, esconder da família, pegar emprestado para jogar.','bad'],
   ['Mais sinais','Pensar no jogo o tempo todo, ficar irritado sem jogar, deixar de pagar contas.','bad'],
   ['Onde pedir ajuda','Fale com alguém de confiança, com o professor ou com o CAPS. <b>CVV: ligue 188</b>, de graça, 24 horas.','ok']]},
+{b:'E2·8',t:'cards',k:'E se fosse com eles?',h:'Três decisões. O que vocês fariam?',cols:3,c:[
+  ['Davi e o tigrinho','Um amigo mostra um vídeo: ganhou R$ 300 no tigrinho com R$ 20. Davi acabou de receber R$ 50 de um bico. <b>Em duplas:</b> o que você diria ao Davi, com números?','bad'],
+  ['Lara e o celular','A loja oferece um celular de R$ 900 em 12x de R$ 99 no crediário, no nome da mãe. A parcela “cabe” na mesada dela. <b>Quanto ela paga a mais? Qual é a alternativa?</b>','gold'],
+  ['Lia e o primeiro cartão','O banco oferece a Lia um cartão universitário com limite de R$ 500 e anuidade grátis no primeiro ano. <b>Ela deve aceitar? Com quais regras?</b>']],
+  nota:'Lara: 12 × 99 = R$ 1.188, ou seja, R$ 288 a mais. Guardando R$ 100 por mês, compra à vista em 9 meses.'},
 {b:'E2·8',t:'atv',id:'e2q',h:'Quiz do Encontro 2',p:'Cinco perguntas sobre crédito, golpes e apostas.',passos:['Responda as 5 perguntas.','Leia a explicação de cada resposta.'],min:5},
 {b:'E2·8',t:'cards',k:'Fim do Encontro 2',h:'Leve para casa',cols:3,c:[
   ['Compare com o à vista','Parcela pequena pode esconder juro grande.','gold'],
   ['Pague a fatura inteira','O mínimo é a porta de entrada do rotativo.','bad'],
   ['Desconfie da pressa','Golpe e aposta vivem da sua pressa.']],
   nota:'<b>Tarefa:</b> pense em 3 coisas que você quer conquistar com o seu dinheiro. Amanhã elas viram metas.'},
+{b:'E2·8',t:'atv',id:'e2r',h:'Como foi a noite de hoje?',p:'Antes dos flashcards, conte o que aprendeu e o que espera do último encontro. Leva 5 minutos.',passos:['O que aprendeu, o que já sabia e o que foi novidade.','O que vai usar da aula de hoje.','Um comentário, se quiser, e a sua expectativa.'],min:5},
 {b:'E2·8',t:'flash',k:'Flashcards · Encontro 2',h:'O que ficou da noite de hoje?',c:[['O que é <b>juro</b>?','O aluguel do dinheiro: quem pega emprestado paga; quem guarda recebe.'],
   ['R$ 1.200 à vista ou 12x de R$ 135: quanto paga a mais?','<b>R$ 420</b> (35%). O total parcelado é R$ 1.620.'],
   ['Juros <b>simples</b> x juros <b>compostos</b>?','Simples: juro só sobre o valor inicial. Compostos: juro sobre juro, como no cartão.'],
@@ -922,7 +934,6 @@ var DECK=[
   ['Por que a casa de apostas <b>sempre ganha</b>?','O prêmio paga menos do que a chance real de ganhar. Em média, quem joga perde.'],
   ['Menor de 18 anos pode apostar?','<b>Não.</b> No Brasil, aposta é proibida para menores.'],
   ['Onde pedir ajuda se o jogo virar problema?','Alguém de confiança, o professor, o CAPS. <b>CVV: 188</b>, de graça, 24 horas.']]},
-{b:'E2·8',t:'atv',id:'e2r',h:'Como foi a noite de hoje?',p:'Antes de ir embora, conte o que aprendeu e o que espera do último encontro. Leva 5 minutos.',passos:['O que aprendeu, o que já sabia e o que foi novidade.','O que vai usar da aula de hoje.','Um comentário, se quiser, e a sua expectativa.'],min:5},
 
 // ======================= ENCONTRO 3 =======================
 {b:'Enc. 3',t:'agenda',k:'Encontro 3 · quarta, 09/12 · 18h às 22h',h:'Poupar, ganhar e planejar',itens:[
@@ -939,6 +950,10 @@ var DECK=[
   ['Para quê','Celular quebrado, remédio, conta inesperada: resolver sem pedir emprestado.'],
   ['Quanto','O ideal é guardar 3 meses dos seus gastos. Para começar: uma meta de R$ 300.','gold'],
   ['Onde','Num lugar seguro, que rende, e de onde você saca na hora.','ok']]},
+{b:'E3·9',t:'cards',k:'E se fosse com eles?',h:'A reserva de cada um',cols:3,c:[
+  ['Davi · sem renda fixa','Regra simples: de todo dinheiro que chega, metade vai para o cofre antes de qualquer gasto. R$ 50 do bico = R$ 25 guardados.'],
+  ['Lara · R$ 100 de mesada','Guarda R$ 15 no dia 5, antes de tudo. Em 1 ano são R$ 180: a tela do celular quebrada sem crediário.','gold'],
+  ['Lia · R$ 1.200 dos pais','Meta: um mês de gastos guardado (R$ 1.200). Guardando R$ 140 por mês, chega lá em 9 meses. Antes disso, cada imprevisto vira pedido aos pais.','ok']]},
 {b:'E3·9',t:'tab',k:'Metas',h:'Meta boa tem nome, valor e prazo',cab:['Prazo','Exemplo','Valor','Guardar por mês'],linhas:[['Curto (até 1 ano)','Fone bom','R$ 240','R$ 20 por 12 meses'],['Médio (1 a 5 anos)','Moto usada','R$ 6.000','R$ 167 por 3 anos'],['Longo (mais de 5 anos)','Faculdade ou casa','R$ 20.000','R$ 167 por 10 anos']],
   nota:'“Quero juntar dinheiro” não é meta. “Quero R$ 240 para um fone em dezembro de 2027” é.'},
 {b:'E3·9',t:'html',k:'Simulação',h:'Quanto rende guardar todo mês?',html:'<div class="split" style="grid-template-columns:1fr 1.4fr"><div class="col"><div class="row"><label for="zRV">Guardar por mês</label><input class="money" id="zRV" type="text" inputmode="decimal" value="50"></div><div class="row"><span>Por quanto tempo</span><input id="zRM" type="range" min="6" max="60" step="6" value="24" style="flex:1"><b class="num" id="zRMTxt"></b></div><p class="hint">Taxas aproximadas, já descontado o imposto. Elas mudam com o tempo.</p></div><div class="c"><div class="bars" id="zRBars"></div><p id="zRMsg"></p></div></div>'},
@@ -961,7 +976,7 @@ var DECK=[
 {b:'E3·10',t:'lista',k:'Bico com segurança',h:'Antes de aceitar um bico',itens:['<b>Combine o preço antes</b>, de preferência por escrito (vale uma mensagem).','<b>Receba no dia</b>, ou metade antes e metade no fim.','<b>Não pague nada</b> para “começar a trabalhar”.','<b>Avise a família</b> onde você vai estar, e com quem.']},
 {b:'E3·10',t:'html',k:'Simulação',h:'Quanto cobrar? O exemplo do brigadeiro',html:'<div class="split" style="grid-template-columns:1fr 1fr;align-items:start"><div class="c"><div class="row"><label for="zPcCusto">Ingredientes</label><input class="money" id="zPcCusto" type="text" inputmode="decimal" value="40"></div><div class="row"><label for="zPcQtd">Quantos brigadeiros</label><input class="money" id="zPcQtd" type="text" inputmode="numeric" value="50"></div><div class="row"><label for="zPcHoras">Horas de trabalho</label><input class="money" id="zPcHoras" type="text" inputmode="decimal" value="3"></div><div class="row"><label for="zPcHora">Quanto vale sua hora</label><input class="money" id="zPcHora" type="text" inputmode="decimal" value="10"></div><div class="row"><label for="zPcPreco"><b>Preço que vou cobrar</b></label><input class="money" id="zPcPreco" type="text" inputmode="decimal" value="2,50"></div></div><div class="c" id="zPcRes"></div></div>'},
 {b:'E3·10',t:'atv',id:'e3b10',h:'Como você pode ganhar dinheiro?',p:'Escolha as possibilidades reais para a sua idade e para a nossa cidade.',passos:['Confira o que a lei permite na sua idade.','Marque as possibilidades reais para você.','Escreva uma ideia sua e salve.'],min:7},
-{b:'E3·10',t:'din',k:'Dinâmica em grupo',h:'Feira de ideias',p:'Cada grupo cria um mini-negócio possível em Nova Olinda do Norte.',passos:['Produto ou serviço, e para quem.','Custo, preço e onde vender.','Lucro em um mês, se vender bem.','Pitch de 1 minuto para a turma.'],grupo:'Grupos de 4',min:20},
+{b:'E3·10',t:'din',k:'Dinâmica em grupo',h:'Feira de ideias',p:'Cada dupla cria um mini-negócio possível em Nova Olinda do Norte: três ideias na turma.',passos:['Produto ou serviço, e para quem.','Custo, preço e onde vender.','Lucro em um mês, se vender bem, e se vender só a metade.','Apresentação relâmpago de 1 minuto para a turma.'],grupo:'Duplas',min:20},
 {b:'E3·10',t:'pausa',min:10},
 
 // ----- Bloco 11 -----
@@ -979,10 +994,12 @@ var DECK=[
   ['Jornada reduzida','Até 6 horas por dia, sem hora extra, num horário que não atrapalhe a escola.'],
   ['Formação','Parte do tempo é curso teórico, pago como hora de trabalho.','gold']]},
 {b:'E3·11',t:'atv',id:'e3b11',h:'Leia o seu primeiro contracheque',p:'Um contracheque fictício de jovem aprendiz. Calcule o INSS e o salário líquido.',passos:['Calcule 7,5% de R$ 1.000.','Tire os descontos do bruto.','Veja como dividir o líquido no 50-30-20.'],min:8},
-{b:'E3·11',t:'din',k:'Dinâmica em grupo',h:'O primeiro salário de vocês',p:'Cada grupo recebe um salário líquido de R$ 865 e decide o que fazer com ele.',passos:['Dividam no 50-30-20 adaptado.','Escolham uma meta para os 20% guardados.','Decidam se dão um presente para a família, e quanto.','Comparem as escolhas entre os grupos.'],grupo:'Grupos de 4',min:15},
+{b:'E3·11',t:'din',k:'Dinâmica em grupo',h:'O primeiro salário de vocês',p:'Cada dupla recebe um salário líquido de R$ 865 e decide o que fazer com ele.',passos:['Dividam no 50-30-20 adaptado.','Escolham uma meta para os 20% guardados.','Decidam se dão um presente para a família, e quanto.','Comparem as escolhas entre as três duplas.'],grupo:'Duplas',min:15},
 
 // ----- Bloco 12 -----
 {b:'E3·12',t:'bloco',n:'Bloco 12',hora:'21h00 – 22h00',h:'Plano financeiro pessoal e encerramento',p:'Tudo o que você aprendeu, num plano só.'},
+{b:'E3·12',t:'tab',k:'O plano da Lia',h:'Faculdade em Manaus com R$ 1.200 por mês',cab:['Gasto','Por mês','Tipo'],linhas:[['Guardar: R$ 140 de reserva e R$ 100 para a passagem de barco das férias','R$ 240','Guardar primeiro (20%)'],['Vaga em república','R$ 400','Fixa · necessidade'],['Alimentação (mercado e bandejão)','R$ 330','Variável · necessidade'],['Ônibus','R$ 100','Fixa · necessidade'],['Celular e internet','R$ 40','Fixa · necessidade'],['Xerox e material','R$ 50','Variável · necessidade'],['Lazer','R$ 40','Variável · desejo']],
+  nota:'Total: R$ 1.200. Sobra zero: cada real tem destino. Valores aproximados. Se o aluguel subir R$ 50, de onde sai? Primeiro do lazer, nunca do guardar.'},
 {b:'E3·12',t:'cards',k:'O seu plano',h:'O que entra no plano',cols:3,c:[
   ['Orçamento','O que entra e para onde vai, guardando primeiro.'],['Metas','3 metas com nome, valor e prazo.','gold'],['Hábitos','Os 2 hábitos que você vai mudar.'],
   ['Renda','Como você pode ganhar dinheiro agora.'],['Compromissos','Guardar primeiro, 24 horas, não às apostas, comparar com o à vista.','ok'],['Primeiro passo','O que você vai fazer já amanhã.','ok']]},
@@ -990,6 +1007,7 @@ var DECK=[
 {b:'E3·12',t:'atv',id:'e3b12',h:'Entrega final: o seu plano',p:'Confira o que montou nos outros blocos, complete o que falta e envie. Vale nota.',passos:['Confira orçamento, metas e hábitos.','Marque os 4 compromissos.','Escreva o seu primeiro passo e envie.'],min:15},
 {b:'E3·12',t:'din',k:'Apresentação',h:'Meu plano em 1 minuto',p:'Cada um apresenta o seu plano para a turma. Zere o cronômetro a cada pessoa.',passos:['A minha meta mais importante.','Quanto vou guardar por mês.','O hábito que vou mudar.','O meu primeiro passo, amanhã.'],grupo:'Individual',min:1},
 {b:'E3·12',t:'lista',k:'Leve para a vida',h:'Cinco regras para o seu dinheiro',itens:['<b>Guarde primeiro</b>, assim que receber.','<b>Desejo espera 24 horas.</b>','<b>Compare com o preço à vista</b> antes de parcelar.','<b>Desconfie da pressa</b> e de lucro garantido.','<b>Aposta não é renda.</b> A casa sempre ganha.']},
+{b:'E3·12',t:'atv',id:'e3r',h:'Como foi a noite de hoje?',p:'Antes dos flashcards, conte o que aprendeu e o que espera daqui para frente. Leva 5 minutos.',passos:['O que aprendeu, o que já sabia e o que foi novidade.','O que vai usar da aula de hoje.','Um comentário, se quiser, e a sua expectativa.'],min:5},
 {b:'E3·12',t:'flash',k:'Flashcards · Encontro 3',h:'O que ficou da noite de hoje?',c:[['O que é <b>reserva de emergência</b>?','Dinheiro guardado para o imprevisto, para não precisar pedir emprestado.'],
   ['Quanto deve ter na reserva?','O ideal são 3 meses dos seus gastos. Para começar: uma meta de R$ 300.'],
   ['Meta boa tem quais 3 coisas?','<b>Nome, valor e prazo.</b>'],
@@ -1008,7 +1026,6 @@ var DECK=[
   ['O <b>FGTS</b> sai do seu salário?','Não. A empresa deposita numa conta em seu nome: 2% para aprendiz, 8% para os demais.'],
   ['Quanto a empresa pode descontar de <b>vale-transporte</b>?','Até 6% do salário. Ela paga o resto da passagem.'],
   ['Qual o seu <b>primeiro passo</b>, já amanhã?','Cada um responde o seu: o que você escreveu na entrega final?']]},
-{b:'E3·12',t:'atv',id:'e3r',h:'Como foi a noite de hoje?',p:'Antes de ir embora, conte o que aprendeu e o que espera daqui para frente. Leva 5 minutos.',passos:['O que aprendeu, o que já sabia e o que foi novidade.','O que vai usar da aula de hoje.','Um comentário, se quiser, e a sua expectativa.'],min:5},
 {b:'E3·12',t:'fim',h:'Parabéns! Você terminou o curso.',p:'Certificado: nota mínima 6,0 e presença em 2 dos 3 encontros · Instituto Lótus · Nova Olinda do Norte'}
 ];
 
@@ -1257,7 +1274,7 @@ function quiz(box,scoreId,syncId,etapa,Q,atv){
       b.addEventListener('click',function(){
         o.querySelectorAll('button').forEach(function(x){x.classList.remove('right','wrong')});
         var ok=k===q.c;b.classList.add(ok?'right':'wrong');fb.style.color=ok?'var(--live)':'var(--bad)';
-        fb.textContent=ok?q.e:'Ainda não. Pense de novo.';
+        fb.textContent=ok?q.e:(q.w||'Ainda não. Pense de novo.');
         if(notaQ[qi]===undefined){notaQ[qi]=ok;escolha['q'+qi]=String(k)}
         var feitas=Object.keys(notaQ).length,certas=Object.keys(notaQ).filter(function(x){return notaQ[x]}).length;
         if(feitas===Q.length){$(scoreId).textContent='Acertou de primeira: '+certas+' de '+Q.length;
@@ -1384,6 +1401,8 @@ sequencia({card:'ndCard',sync:'syncNd',etapa:'impulso',atv:'e1b2',rotulo:'Necess
 
 // =============== ATIVIDADE E1·3 ORÇAMENTO ===============
 var MODELOS={
+  semmesada:{renda:70,linhas:[['Lanche da escola',25,'Variável','Necessidade'],['Recarga de celular',15,'Fixa','Necessidade'],['Presente ou lazer com os amigos',16,'Variável','Desejo']]},
+  faculdade:{renda:1200,linhas:[['Vaga em república',400,'Fixa','Necessidade'],['Alimentação',330,'Variável','Necessidade'],['Ônibus',100,'Fixa','Necessidade'],['Celular e internet',40,'Fixa','Necessidade'],['Xerox e material',50,'Variável','Necessidade'],['Lazer',40,'Variável','Desejo']]},
   mesada:{renda:150,linhas:[['Lanche da escola',45,'Fixa','Necessidade'],['Recarga de celular',20,'Fixa','Necessidade'],['Material escolar',10,'Variável','Necessidade'],['Açaí com os amigos',20,'Variável','Desejo'],['Jogos (diamantes, passe)',15,'Variável','Desejo']]},
   bico:{renda:400,linhas:[['Ajuda em casa',100,'Fixa','Necessidade'],['Recarga de celular',30,'Fixa','Necessidade'],['Mototáxi',40,'Variável','Necessidade'],['Lanches',30,'Variável','Necessidade'],['Roupa ou tênis',60,'Variável','Desejo'],['Lazer no fim de semana',50,'Variável','Desejo']]},
   salario:{renda:865,linhas:[['Ajuda em casa',250,'Fixa','Necessidade'],['Internet e celular',60,'Fixa','Necessidade'],['Transporte',60,'Fixa','Necessidade'],['Material do curso',40,'Variável','Necessidade'],['Roupas',80,'Variável','Desejo'],['Lazer',100,'Variável','Desejo'],['Streaming e jogos',40,'Fixa','Desejo']]}};
@@ -1462,36 +1481,37 @@ quiz('quiz1','quiz1Score','syncQ1','quiz1',[
   {t:'A recarga de R$ 20 que você faz todo mês é uma despesa…',o:['Fixa','Variável','Desnecessária'],c:0,e:'Isso. Mesmo valor, todo mês: fixa.'},
   {t:'O influenciador escreveu "#publi" no post. Isso quer dizer que…',o:['Ele comprou com o dinheiro dele','Ele foi pago para divulgar','O produto está em promoção'],c:1,e:'Isso. É propaganda.'}],'e1q');
 quiz('quiz2','quiz2Score','syncQ2','quiz2',[
-  {t:'Celular: R$ 1.200 à vista ou 12x de R$ 135. Quanto se paga a mais no parcelado?',o:['R$ 135','R$ 420','R$ 1.620'],c:1,e:'Isso. 12 × 135 = 1.620; 1.620 − 1.200 = 420.'},
-  {t:'Você pagou só o mínimo da fatura. O que acontece com o resto?',o:['Some no mês seguinte','Vai para o rotativo, com juros altíssimos','Fica parado, sem juros'],c:1,e:'Isso. O rotativo é um dos juros mais caros que existem.'},
-  {t:'Você usa o cartão adicional da sua mãe. De quem é a dívida?',o:['Só sua','Da loja','Da família: entra na fatura dela'],c:2,e:'Isso. O nome que fica sujo é o do titular.'},
-  {t:'"Vaga de Jovem Aprendiz: pague R$ 80 de inscrição." Isso é…',o:['Golpe','Normal','Seguro, se for barato'],c:0,e:'Isso. Vaga de verdade não cobra para você entrar.'},
-  {t:'Por que, no longo prazo, quem aposta perde?',o:['Porque teve azar','Porque as regras dão vantagem à casa','Porque não sabe jogar'],c:1,e:'Isso. A vantagem está nas regras, em toda rodada.'}],'e2q');
+  {t:'Fone: R$ 180 à vista ou 10x de R$ 22 no cartão. Quanto você paga a mais parcelando?',o:['R$ 40','R$ 22','R$ 220'],c:0,e:'Isso. 10 × 22 = 220; 220 − 180 = 40. São 22% a mais.',w:'Primeiro calcule o total parcelado (10 × 22). Depois compare com o preço à vista.'},
+  {t:'Fatura de R$ 400. Você paga só o mínimo, R$ 60. O rotativo cobra 14% ao mês. Sem comprar mais nada, quanto você deve no mês seguinte?',o:['R$ 340,00','R$ 387,60','R$ 400,00'],c:1,e:'Isso. Ficaram R$ 340 sem pagar; 14% de 340 = 47,60; 340 + 47,60 = 387,60. Você pagou R$ 60 e a dívida caiu só R$ 12,40.',w:'Quanto ficou sem pagar? Agora some 14% em cima desse valor.'},
+  {t:'Lara, 15 anos, quer um celular de R$ 900 e recebe R$ 100 de mesada. Qual é a escolha mais inteligente?',o:['Crediário em 12x de R$ 99 no nome da mãe, porque a parcela cabe na mesada','Pix parcelado em 6x, porque Pix não tem juros','Guardar R$ 100 por mês e comprar à vista em 9 meses'],c:2,e:'Isso. O crediário custa 12 × 99 = R$ 1.188 (R$ 288 a mais) e suja o nome da mãe se atrasar. O Pix parcelado também cobra juros.',w:'Calcule o total do crediário. E lembre: no Pix parcelado, quem paga a loja é o banco, que cobra juros de você.'},
+  {t:'Chega no WhatsApp: “Mandei R$ 150 por engano para a sua chave Pix, devolve para este outro número, por favor”. O que fazer?',o:['Abrir o app do banco: se o dinheiro estiver lá, devolver pelo botão “devolver” do próprio Pix','Devolver para o número informado, porque é o certo a fazer','Ignorar: se caiu na minha conta, é meu'],c:0,e:'Isso. Muitas vezes o dinheiro nem chegou. E, se chegou, devolver pelo próprio Pix garante que ele volte para quem mandou, e não para um golpista.',w:'Desconfie do pedido para mandar a “outro número”. Onde você confere se o dinheiro chegou de verdade?'},
+  {t:'Numa roleta, você aposta R$ 10 e tem 45% de chance de receber R$ 20. Em média, quanto você perde a cada aposta?',o:['Nada: às vezes ganha, às vezes perde','R$ 1','R$ 5,50'],c:1,e:'Isso. Em média você recebe 45% × R$ 20 = R$ 9 por aposta de R$ 10. Perde R$ 1 toda vez. Em 100 apostas, R$ 100.',w:'Multiplique a chance de ganhar (45%) pelo prêmio (R$ 20). Compare com os R$ 10 que você apostou.'}],'e2q');
 quiz('quiz3','quiz3Score','syncQ3','quiz3',[
-  {t:'Reserva de emergência é…',o:['Dinheiro para comprar o que eu quiser','Dinheiro guardado para imprevistos','Um tipo de cartão de crédito'],c:1,e:'Isso. É para o celular que quebrou, o remédio, a conta inesperada.'},
-  {t:'"Investimento com 10% ao mês garantido." Isso é…',o:['Uma ótima oportunidade','Golpe','Poupança'],c:1,e:'Isso. Rendimento alto e garantido é sinal de golpe.'},
-  {t:'Com que idade dá para ser jovem aprendiz?',o:['A partir de 14 anos','A partir de 16 anos','Só depois dos 18'],c:0,e:'Isso. De 14 a 24 anos.'},
-  {t:'Salário bruto de R$ 1.000 e descontos de R$ 75. Qual é o líquido?',o:['R$ 1.075','R$ 925','R$ 1.000'],c:1,e:'Isso. Líquido = bruto − descontos.'},
-  {t:'O FGTS…',o:['é descontado do meu salário','é depositado pela empresa numa conta em meu nome','é um imposto que eu pago no fim do ano'],c:1,e:'Isso. Não sai do seu bolso.'}],'e3q');
+  {t:'Davi ganhou R$ 300 de aniversário. Não tem nada guardado e o celular dele funciona. Qual é o melhor uso?',o:['Comprar um fone de R$ 300 que está em promoção só hoje','Emprestar para um amigo que prometeu devolver R$ 360 no mês que vem','Guardar a maior parte como reserva e usar uma parte pequena num desejo planejado'],c:2,e:'Isso. Sem reserva, qualquer imprevisto vira dívida. Guardar primeiro não proíbe o desejo: só põe ordem.',w:'Pense no que acontece se o celular quebrar amanhã. E “devolver com 20% a mais” lembra o quê?'},
+  {t:'Meta: uma bicicleta de R$ 600 em 10 meses. Lara já tem R$ 100 guardados. Quanto ela precisa guardar por mês?',o:['R$ 50','R$ 60','R$ 70'],c:0,e:'Isso. Faltam 600 − 100 = R$ 500; 500 ÷ 10 = R$ 50 por mês.',w:'Primeiro descubra quanto falta. Depois divida pelos meses.'},
+  {t:'Davi tem 14 anos e quer trabalhar. Qual opção a lei permite?',o:['Emprego com carteira no comércio, no turno da noite','Jovem aprendiz, com curso e horário que não atrapalha a escola','Entregas de moto para um restaurante'],c:1,e:'Isso. Aos 14 e 15 anos, só como aprendiz. Trabalho noturno é proibido até os 18, e moto exige habilitação.',w:'Volte à linha do tempo: o que é permitido aos 14 e 15 anos?'},
+  {t:'Salário bruto de R$ 1.000. Desconto do INSS de 7,5% e do vale-transporte de 6%. Qual é o líquido?',o:['R$ 925','R$ 1.135','R$ 865'],c:2,e:'Isso. INSS: R$ 75. Vale-transporte: R$ 60. 1.000 − 75 − 60 = R$ 865.',w:'Calcule os dois descontos (7,5% e 6% de 1.000) e tire os dois do bruto.'},
+  {t:'Lia vai estudar em Manaus e os pais mandam R$ 1.200 por mês. O que ela deve fazer no dia em que o dinheiro chega?',o:['Separar o aluguel, as contas fixas e a parte de guardar, e só depois gastar o resto','Aproveitar o primeiro mês para conhecer a cidade e se organizar no segundo','Pedir um cartão de crédito para cobrir o que faltar no fim do mês'],c:0,e:'Isso. Primeiro o que não pode faltar e o guardar; o resto é o limite do mês. Cartão para cobrir falta vira rotativo.',w:'O que acontece se o aluguel vencer e o dinheiro já tiver acabado?'}],'e3q');
 
 // =============== ATIVIDADE E2·5 JUROS ===============
 var jurosOk=false,jPrim=true;
 function nr(x){return String(Math.round(x*100)/100)}
 $('jConferir').addEventListener('click',function(){
-  var t=num($('jTotal').value),m=num($('jMais').value),okT=perto(t,1620),okM=perto(m,420);
-  if(jPrim){jPrim=false;if(okT&&okM)jurosOk=true;enviar({etapa:'juros',valor:okT&&okM?1:0,atv:'e2b5',respostas:{total:nr(t),mais:nr(m)}},$('syncJ'))}
-  $('jTotal').className='money '+(okT?'ok':'bad');$('jMais').className='money '+(okM?'ok':'bad');
+  var t=num($('jTotal').value),m=num($('jMais').value),ms=num($('jMeses').value),okT=perto(t,1620),okM=perto(m,420),okS=ms===9;
+  if(jPrim){jPrim=false;if(okT&&okM&&okS)jurosOk=true;enviar({etapa:'juros',valor:okT&&okM&&okS?1:0,atv:'e2b5',respostas:{total:nr(t),mais:nr(m),meses:String(ms)}},$('syncJ'))}
+  $('jTotal').className='money '+(okT?'ok':'bad');$('jMais').className='money '+(okM?'ok':'bad');$('jMeses').className='money '+(okS?'ok':'bad');
   var fb=$('jFb');
-  if(okT&&okM){fb.style.color='var(--live)';fb.innerHTML='Certo! Você paga <b>R$ 420 a mais</b>: 35% do preço do celular só de juros.';
+  if(okT&&okM&&okS){fb.style.color='var(--live)';fb.innerHTML='Certo! Você paga <b>R$ 420 a mais</b>: 35% do preço só de juros. Guardando a mesma parcela, em <b>9 meses</b> você compra à vista, 3 meses antes de terminar de pagar o crediário.';
     if(!jurosOk){jurosOk=true;enviar({etapa:'juros',valor:1},$('syncJ'))}}
+  else if(okT&&okM){fb.style.color='var(--bad)';fb.textContent='Total e diferença certos. Agora: quantas parcelas de R$ 135 juntam R$ 1.200? (Arredonde para cima.)'}
   else if(okT){fb.style.color='var(--bad)';fb.textContent='O total está certo. Agora compare o total com o preço à vista.'}
   else{fb.style.color='var(--bad)';fb.textContent='Ainda não. Peça uma dica.'}
 });
-dicas('jDica','jDicas',['Quantas parcelas são, e de quanto é cada uma?','O total é <code>12 × 135</code>.','Quanto paga a mais = <code>total do parcelado − 1.200</code>.']);
+dicas('jDica','jDicas',['Quantas parcelas são, e de quanto é cada uma?','O total é <code>12 × 135</code>.','Quanto paga a mais = <code>total do parcelado − 1.200</code>.','Meses: <code>1.200 ÷ 135</code> dá 8,9. Em 8 meses ainda falta; arredonde para cima.']);
 
 // =============== ATIVIDADE E2·6 FATURA ===============
 montarFatura('fatModo','fatTabela','fatResumo');
-var fatOk=false,fatPrim=true,FATOPC=[['Porque o banco errou a conta',0],['Porque os juros do rotativo são cobrados em cima de tudo que ficou sem pagar',1],['Porque o mínimo é só a primeira parcela',0]];
+var fatOk=false,fatPrim=true,FATOPC=[['Porque o pagamento mínimo vai primeiro para a anuidade e as taxas do cartão',0],['Porque os juros do rotativo são cobrados em cima de tudo que ficou sem pagar',1],['Porque o banco cobra uma multa fixa de 15% todo mês',0]];
 $('fatOpts').innerHTML=FATOPC.map(function(o,i){return '<button class="btn" type="button" data-f="'+i+'">'+esc(o[0])+'</button>'}).join('');
 $('fatOpts').addEventListener('click',function(e){var b=e.target.closest('[data-f]');if(!b)return;var ok=FATOPC[+b.dataset.f][1]===1,fb=$('fatFb');
   fb.style.color=ok?'var(--live)':'var(--bad)';fb.textContent=ok?'Isso. Você paga 15%, mas os 85% que ficaram ganham 14% de juros. Quase todo o seu pagamento vai embora em juros.':'Não é isso. Olhe a tabela: o que acontece com o que fica sem pagar?';
@@ -1502,22 +1522,22 @@ $('fatOpts').addEventListener('click',function(e){var b=e.target.closest('[data-
 sequencia({card:'golpeCard',sync:'syncGo',etapa:'golpes',atv:'e2b7',balao:true,ficticio:true,
   opcoes:[{v:'g',t:'É golpe',cls:'danger'},{v:'s',t:'É seguro',cls:'good'}],
   itens:[
-    {c:'WhatsApp · número novo',m:'Oi, filho! Troquei de número, salva esse. Preciso pagar uma conta urgente, faz um Pix de R$ 300 pra mim? Amanhã te devolvo.',v:'g',r:'Golpe do falso parente. Ligue para o número antigo da pessoa antes de mandar qualquer dinheiro.'},
-    {c:'Venda do seu tênis usado',m:'Já fiz o Pix, olha o comprovante aqui! Pode mandar o tênis pelo mototáxi agora?',v:'g',r:'Comprovante se falsifica em minutos. Só entregue depois de ver o dinheiro dentro do app do seu banco.'},
-    {c:'E-mail',m:'Seu boleto da loja Magazine Rio venceu. Pague hoje com 40% de desconto neste novo boleto em anexo.',v:'g',r:'Boleto falso. Confira o nome de quem recebe antes de pagar e pegue boletos só no site ou app oficial da loja.'},
-    {c:'Instagram',m:'Vaga de Jovem Aprendiz no Banco Nacional! Salário de R$ 1.500. Para garantir a vaga, pague R$ 79,90 do curso obrigatório.',v:'g',r:'Golpe da falsa vaga. Programa de aprendiz de verdade nunca cobra para você entrar.'},
-    {c:'Grupo de WhatsApp',m:'Coloque R$ 100 e chame 3 amigos. Quando eles entrarem, você recebe R$ 800! Já tem gente ganhando!',v:'g',r:'Pirâmide. Só ganha quem está no topo; quem entra por último perde tudo. Além de golpe, é crime.'},
-    {c:'Mensagem direta',m:'Robô de criptomoeda que rende 5% ao dia, garantido. Comece com R$ 50 e saque quando quiser!',v:'g',r:'"Renda fácil" com cripto. Rendimento garantido e altíssimo é sempre golpe.'},
-    {c:'App oficial do seu banco',m:'Dentro do app do banco, que você mesmo abriu: Pix de R$ 20,00 recebido de sua mãe.',v:'s',r:'Seguro. Você abriu o app oficial por conta própria, e é lá que o dinheiro aparece de verdade.'},
-    {c:'Site oficial da prefeitura',m:'Inscrições abertas e gratuitas para o programa Jovem Aprendiz. Leve RG, CPF e comprovante de matrícula à Secretaria.',v:'s',r:'Seguro. Canal oficial, inscrição gratuita e atendimento presencial.'}],
-  fim:'Os golpes tinham <b>pressa</b>, pediam <b>dinheiro antes</b> ou prometiam <b>ganho fácil</b>. Na dúvida, pare e confirme por outro caminho.'});
+    {c:'WhatsApp · número que você já conhece',m:'Mensagem do número de sempre do seu tio: “Tô sem limite no app, faz um Pix de R$ 200 para a chave da minha esposa? Te devolvo à noite.”',v:'g',r:'Golpe. O número é o de sempre, mas a conta pode ter sido invadida. Ligue para o seu tio, com voz, antes de qualquer Pix.'},
+    {c:'SMS do banco, sem link',m:'BANCO: compra de R$ 49,90 aprovada no seu cartão final 4321. Não reconhece? Ligue para o número que está no verso do seu cartão.',v:'s',r:'Seguro. Não tem link e manda você usar um canal que você já conhece: o número do verso do cartão. Nunca responda a mensagem.'},
+    {c:'Ligação · “central do banco”',m:'“Detectamos uma compra suspeita no seu cartão. Para cancelar, me diga o código de 6 números que acabou de chegar por SMS.”',v:'g',r:'Golpe. O banco nunca pede código, senha ou token. Esse código é a chave da sua conta. Desligue e ligue você para o banco.'},
+    {c:'Loja no Instagram · 48 mil seguidores',m:'iPhone novo por R$ 1.499, só no Pix. Últimas 3 unidades! Olha quantos clientes satisfeitos nos comentários.',v:'g',r:'Golpe. Seguidores e comentários se compram. Preço impossível + pressa + só Pix = os 3 sinais juntos.'},
+    {c:'Site gov.br · Valores a Receber',m:'Você entrou pelo gov.br e consultou: há R$ 38,00 esquecidos num banco. Pedir a devolução para a sua chave Pix, sem pagar nada.',v:'s',r:'Seguro. O serviço do Banco Central é gratuito e só funciona pelo site oficial, com a sua conta gov.br.'},
+    {c:'E-mail · “Valores a Receber”',m:'Você tem R$ 1.280,00 esquecidos no Banco Central. Pague a taxa de liberação de R$ 29,90 para receber hoje.',v:'g',r:'Golpe. O serviço verdadeiro é gratuito e não manda e-mail. Taxa para liberar dinheiro é o sinal “dinheiro antes”.'},
+    {c:'Vaga pelo WhatsApp',m:'Trabalho em casa avaliando produtos: R$ 50 por tarefa. Já pagamos as 3 primeiras! Para liberar as tarefas premium, deposite R$ 100.',v:'g',r:'Golpe da tarefa. Eles pagam pouco no começo para ganhar a sua confiança. Trabalho de verdade não cobra para você trabalhar.'},
+    {c:'Na loja, ao vivo',m:'Vendedor: “No Pix é R$ 180; no cartão em 10x fica R$ 200”. A chave Pix aparece no nome da loja, o mesmo da nota fiscal.',v:'s',r:'Seguro. É uma oferta comum: o à vista é mais barato. Conferir o nome de quem recebe antes de confirmar o Pix é o hábito certo.'}],
+  fim:'Os golpes mais perigosos parecem normais: número conhecido, muitos seguidores, “central do banco”. Na dúvida, <b>saia da conversa</b> e confirme por um caminho que <b>você</b> escolheu.'});
 
 // =============== ATIVIDADE E2·8 APOSTAS ===============
 montarApostas({jogar:'apJogar',saldo:'apSaldo',chart:'apChart',res:'apRes',mil:'apMil',milRes:'apMilRes'});
-var apOk=false,apPrim=true,APOPC=[['Porque eu tive azar',0],['Porque as regras dão vantagem à casa em toda rodada',1],['Porque eu não apostei o suficiente',0]];
+var apOk=false,apPrim=true,APOPC=[['Porque quem ganha no começo tende a perder depois, quando a sorte acaba',0],['Porque as regras dão vantagem à casa em toda rodada',1],['Porque a casa escolhe quem vai ganhar',0]];
 $('apOpts').innerHTML=APOPC.map(function(o,i){return '<button class="btn" type="button" data-a="'+i+'">'+esc(o[0])+'</button>'}).join('');
 $('apOpts').addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b)return;var ok=APOPC[+b.dataset.a][1]===1,fb=$('apFb');
-  fb.style.color=ok?'var(--live)':'var(--bad)';fb.textContent=ok?'Isso. A chance é de 45%, e não de 50%. Esses 5% de diferença, multiplicados por milhões de apostas, são o lucro da casa.':'Não. Apostar mais só faz perder mais rápido. Olhe a simulação de 1.000 jogadores.';
+  fb.style.color=ok?'var(--live)':'var(--bad)';fb.textContent=ok?'Isso. A chance é de 45%, e não de 50%. Esses 5% de diferença, multiplicados por milhões de apostas, são o lucro da casa.':'Não. A sorte não “acaba” e a casa nem precisa escolher ninguém: olhe a simulação de 1.000 jogadores e veja quantos terminam no lucro.';
   if(apPrim){apPrim=false;if(ok)apOk=true;enviar({etapa:'apostas',valor:ok?1:0,atv:'e2b8',respostas:{r:b.dataset.a}},$('syncAp'))}
   else if(ok&&!apOk){apOk=true;enviar({etapa:'apostas',valor:1},$('syncAp'))}});
 
@@ -1762,7 +1782,7 @@ var PAINEL={
   e1b4:function(){return [{t:'Semana da Júlia: acertos por gasto',tipo:'acerto',itens:SEMANA.map(function(g,i){return ['g'+i,g[1],g[3]]})}]},
   e2b7:function(){var o=SEQ.e2b7;return [{t:'Golpe ou seguro? Quanto a turma acertou',tipo:'acerto',nomes:{g:'Golpe',s:'Seguro'},itens:o.itens.map(function(it,i){return ['i'+i,it.c+': '+it.m.slice(0,60)+(it.m.length>60?'…':''),it.v]})}]}
 };
-PAINEL.e2b5=function(){return [{t:'Celular parcelado: primeira tentativa',tipo:'acerto',moeda:true,itens:[['total','Total pago no parcelado (certo: R$ 1.620)','1620'],['mais','Quanto paga a mais (certo: R$ 420)','420']]}]};
+PAINEL.e2b5=function(){return [{t:'Celular parcelado: primeira tentativa',tipo:'acerto',moeda:true,itens:[['total','Total pago no parcelado (certo: R$ 1.620)','1620'],['mais','Quanto paga a mais (certo: R$ 420)','420'],['meses','Meses guardando para comprar à vista (certo: 9)','9']]}]};
 PAINEL.e2b6=function(){var nm={};FATOPC.forEach(function(o,i){nm[String(i)]=o[0]});return [{t:'Por que a dívida não diminui?',tipo:'barras',k:'r',nomes:nm,certo:'1'}]};
 PAINEL.e2b8=function(){var nm={};APOPC.forEach(function(o,i){nm[String(i)]=o[0]});return [{t:'Por que a casa sempre ganha?',tipo:'barras',k:'r',nomes:nm,certo:'1'}]};
 PAINEL.e3b9=function(){return [{t:'Prazo das metas da turma',tipo:'barras',k:'tipos',nomes:{Curto:'Curto prazo (até 1 ano)','Médio':'Médio prazo (1 a 5 anos)',Longo:'Longo prazo (mais de 5 anos)'}},
