@@ -76,7 +76,7 @@ h1,h2,h3{font-family:var(--display);color:var(--navy);margin:0;line-height:1.1;t
 .stage{position:relative}
 .marca{position:absolute;right:-70px;bottom:-90px;width:440px;opacity:.07;pointer-events:none}
 .logo-capa{height:96px;width:auto;align-self:flex-start}
-@media (max-width:760px){.rev{opacity:1;transform:none}.marca{display:none}}
+@media (max-width:760px){.rev:not(.vis){display:none}.marca{display:none}}
 .conceito{font-size:.8em!important;background:var(--cell);border-radius:8px;padding:.45em .65em;font-style:italic;line-height:1.35}
 .conceito .k{display:block;font-style:normal;font-size:.8em;margin-bottom:.15em}
 .k.ex{font-size:.55em;margin-top:.15em}
@@ -349,6 +349,42 @@ body.modo-atv .ctrl-in{justify-content:center}
   .qrow{grid-template-columns:1fr}
   .barline{grid-template-columns:1fr;gap:2px}
 }
+/* conceitos clicáveis, documentos e visuais de decisão */
+.conc{font:inherit;color:var(--navy);background:none;border:0;border-bottom:2px dotted var(--gold);padding:0 .1em;cursor:help;font-weight:700}
+.conc:hover,.conc:focus-visible{background:rgba(201,162,39,.18)}
+.concs{display:flex;flex-wrap:wrap;gap:.5em;align-items:center;margin-top:.7em;font-size:.78em}
+.concs .lbl{color:var(--muted);font-weight:600}
+.concs .conc{border:1px solid var(--line);border-bottom:2px dotted var(--gold);border-radius:999px;padding:.25em .9em;background:var(--card)}
+.cbox{position:fixed;inset:0;z-index:40;background:rgba(10,16,30,.62);display:flex;align-items:center;justify-content:center;padding:16px}
+.cin{background:var(--card);color:var(--fg);border-radius:16px;padding:22px 26px;width:min(700px,94vw);max-height:92vh;overflow:auto;display:flex;flex-direction:column;gap:.7em;font-size:1.12rem;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.cin h2{margin:0}
+.cin .cq{border-left:5px solid var(--gold);padding:.5em .8em;background:rgba(201,162,39,.1);border-radius:6px;margin:0}
+.cin.zin{width:min(1200px,96vw)}
+.zoomfig{position:relative}
+.zoomfig img,.docin img,.dvfig img{width:100%;height:auto;display:block}
+.docfig,.dvfig{margin:0;display:flex;flex-direction:column;gap:.3em}
+.docamp{display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:10px;background:none;cursor:zoom-in;overflow:hidden}
+.docin{position:relative;transition:transform .6s ease}
+.realce{position:absolute;border:4px solid var(--gold);border-radius:8px;background:rgba(201,162,39,.14);pointer-events:none}
+.tampa{position:absolute;background:#173647;color:#fff;display:flex;align-items:center;justify-content:center;font:700 1.4em var(--body);border-radius:6px;transition:opacity .4s}
+.tampa.vis{opacity:0}
+.oc .v,.oc.vis .q{display:none}.oc.vis .v{display:inline}
+.txtdoc{font-size:.75em}.txtdoc summary{cursor:pointer;color:var(--navy);font-weight:600}
+.txtdoc table{margin-top:.4em}
+.dvw{grid-template-columns:1.3fr 1fr;align-items:start}
+.dvw .dvfig{order:-1;position:relative}
+.dvfig .dv1{position:absolute;inset:0}
+.dvfig.ini .dv1{opacity:0!important}
+.revela{animation:surge .6s ease}
+@keyframes surge{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+.trecho{font:inherit;color:inherit;background:none;border:0;border-radius:4px;padding:0 .1em;text-align:left;display:inline;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
+.trecho.ind{background:#ffe08a;color:#3b2a00;outline:2px solid var(--gold);text-decoration:none}
+.trecho.tocado:not(.ind){background:rgba(200,60,60,.16)}
+.cmpbox{display:grid;grid-template-columns:1fr 1fr;gap:.4em .8em;border:3px solid var(--gold);border-radius:12px;padding:.6em .8em;margin:.5em 0;background:rgba(201,162,39,.08)}
+.cmpbox b{font-size:1.15em;display:block}.cmpbox p{grid-column:1/-1;margin:0}
+.card.extra{border-style:dashed}
+#jBars .track{height:22px;overflow:visible}#jBars .mark{top:-6px;bottom:-6px;width:5px;border-radius:3px;background:var(--bad)}
+@media (max-width:760px){.dvw{grid-template-columns:1fr}.cmpbox{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -385,6 +421,16 @@ body.modo-atv .ctrl-in{justify-content:center}
   </div>
 </div>
 
+<div class="cbox" id="concBox" hidden role="dialog" aria-modal="true" aria-labelledby="concTit"><div class="cin">
+  <span class="k">Conceito</span><h2 id="concTit"></h2><p id="concDef" style="margin:0"></p>
+  <div class="c gold"><span class="k">Exemplo da atividade</span><p id="concEx" style="margin:0"></p></div>
+  <p class="cq"><b>Pergunta para a turma:</b> <span id="concQ"></span></p>
+  <div class="row"><button class="btn on" type="button" id="concFechar">Voltar para a aula</button></div>
+</div></div>
+<div class="cbox" id="zoomBox" hidden role="dialog" aria-modal="true" aria-label="Documento ampliado"><div class="cin zin">
+  <div class="zoomfig" id="zoomFig"></div>
+  <div class="row"><button class="btn on" type="button" id="zoomFechar">Voltar</button></div>
+</div></div>
 <div class="qrbox" id="qrBox" hidden>
   <div class="qrin">
     <span class="addr" id="qrRot"></span>
@@ -480,6 +526,7 @@ body.modo-atv .ctrl-in{justify-content:center}
     <b>Comece por um modelo e troque pelos seus valores:</b>
     <div class="row" id="orcPerfis"><button class="btn" type="button" data-p="semmesada">Não tenho mesada</button><button class="btn" type="button" data-p="mesada">Tenho mesada</button><button class="btn" type="button" data-p="bico">Faço bico</button><button class="btn" type="button" data-p="salario">Primeiro salário</button><button class="btn" type="button" data-p="faculdade">Vou estudar fora</button></div>
     <div class="row"><label for="orcRenda"><b>Quanto eu recebo por mês</b></label><input class="money" id="orcRenda" type="text" inputmode="decimal" placeholder="0,00"></div>
+    <div class="row"><label for="orcGuardar"><b>Quanto vou guardar por mês</b></label><input class="money" id="orcGuardar" type="text" inputmode="decimal" placeholder="20% da renda"><span class="hint">Deixe vazio para guardar 20%.</span></div>
     <div class="tablewrap cartoes"><table><thead><tr><th>Gasto</th><th class="r">Valor (R$)</th><th>Fixa ou variável</th><th>Tipo</th><th></th></tr></thead><tbody id="orcLinhas"></tbody></table></div>
     <div class="row"><button class="btn" type="button" id="orcAdd">+ Adicionar gasto</button><span class="hint">Preços de exemplo aproximados. Troque pelos seus.</span></div>
     <div class="bars" id="orcBarras"></div>
@@ -520,6 +567,7 @@ body.modo-atv .ctrl-in{justify-content:center}
     <div class="row"><label for="jMeses">Guardando R$ 135 por mês, em quantos meses você compraria à vista?</label><input class="money" id="jMeses" type="text" inputmode="numeric" placeholder="meses"></div>
     <div class="row"><button class="btn on" type="button" id="jConferir">Conferir</button><button class="btn" type="button" id="jDica">Preciso de uma dica</button></div>
     <p class="toast" id="jFb"></p>
+    <div id="jBarra" hidden></div>
     <div id="jDicas" class="note" hidden></div>
     <p class="sync" id="syncJ"></p>
   </div>
@@ -531,7 +579,7 @@ body.modo-atv .ctrl-in{justify-content:center}
   <p>Fatura de <b class="num">R$ 500,00</b>. O mínimo é 15%; o resto vira <b>rotativo</b>, com juros de 14% ao mês. Teste os três jeitos de pagar, sem nenhuma compra nova.</p>
   <div class="seg" id="fatModo"><button type="button" data-m="total">Pago tudo</button><button type="button" data-m="minimo" class="on">Pago só o mínimo</button><button type="button" data-m="nada">Não pago nada</button></div>
   <div class="tablewrap"><table><thead><tr><th>Mês</th><th class="r">Você pagou</th><th class="r">Ainda deve</th></tr></thead><tbody id="fatTabela"></tbody></table></div>
-  <div id="fatResumo"></div>
+  <div id="fatResumo" hidden></div>
   <div class="card">
     <b>Por que a dívida quase não diminui pagando o mínimo?</b>
     <div class="row" id="fatOpts"></div>
@@ -584,6 +632,8 @@ body.modo-atv .ctrl-in{justify-content:center}
   <div class="card">
     <div class="tablewrap cartoes"><table><thead><tr><th>Meta</th><th class="r">Valor (R$)</th><th class="r">Prazo (meses)</th><th>Tipo</th><th class="r">Guardar por mês</th></tr></thead><tbody id="metaLinhas"></tbody></table></div>
     <p class="hint">Curto prazo: até 1 ano · Médio: de 1 a 5 anos · Longo: mais de 5 anos.</p>
+    <div class="row"><label for="metaGuardar"><b>Quanto consigo guardar por mês</b></label><input class="money" id="metaGuardar" type="text" inputmode="decimal" placeholder="0,00"><span class="hint" id="metaGuardarHint"></span></div>
+    <div id="metaCabe"></div>
     <div class="row"><button class="btn on" type="button" id="metaSalvar">Salvar minhas metas</button><span class="score" id="metaScore"></span><span class="entrega">VAI PARA A ENTREGA FINAL</span></div>
     <p class="sync" id="syncMeta"></p>
   </div>
@@ -636,6 +686,9 @@ body.modo-atv .ctrl-in{justify-content:center}
   <p class="sync" id="syncQ3"></p>
 </div></section>
 
+<section class="atv" id="e1d"><div class="atv-in" data-des="e1d"></div></section>
+<section class="atv" id="e2d"><div class="atv-in" data-des="e2d"></div></section>
+<section class="atv" id="e3d"><div class="atv-in" data-des="e3d"></div></section>
 <section class="atv" id="e1r"><div class="atv-in" data-ref="1"></div></section>
 <section class="atv" id="e2r"><div class="atv-in" data-ref="2"></div></section>
 <section class="atv" id="e3r"><div class="atv-in" data-ref="3"></div></section>
@@ -744,11 +797,14 @@ var DECK=[
 
 // ----- Bloco 2 -----
 {b:'E1·2',t:'bloco',n:'Bloco 2',hora:'19h00 – 20h00',h:'Necessidade x desejo',p:'Publicidade, influenciadores e compras dentro dos jogos'},
-{b:'E1·2',t:'duas',k:'A diferença',h:'Preciso disso, ou só quero?',
-  a:{h:'Necessidade',cls:'ok',conceito:'Aquilo que é indispensável para manter a vida, a saúde, a segurança e os estudos. Na pirâmide de Maslow, fica na base: sem ela, há prejuízo real.',itens:['Comida, água e remédio','Material e transporte para estudar','Ajudar nas contas de casa','Um calçado para ir à escola']},
-  b2:{h:'Desejo',cls:'gold',conceito:'A vontade de ter algo que dá prazer, conforto ou status, mas cuja falta não causa prejuízo real. Para a economia, os desejos são ilimitados; o dinheiro, não.',itens:['Lanche diferente todo dia','Roupa ou tênis de marca','Skin, passe e diamantes do jogo','Celular novo, com o antigo funcionando']},
+{b:'E1·2',conc:['nec-des'],t:'duas',k:'A diferença',h:'Preciso disso, ou só quero?',
+  a:{h:'Necessidade',cls:'ok',conceito:'Aquilo que é indispensável para manter a vida, a saúde, a segurança e os estudos. Na pirâmide de Maslow, fica na base: sem ela, há prejuízo real.',itens:['Conta de luz e água de casa','Consulta e vacina','Uniforme exigido pela escola','Botijão de gás']},
+  b2:{h:'Desejo',cls:'gold',conceito:'A vontade de ter algo que dá prazer, conforto ou status, mas cuja falta não causa prejuízo real. Para a economia, os desejos são ilimitados; o dinheiro, não.',itens:['Fone sem fio novo','Ingresso de show','Perfume importado','Celular novo, com o antigo funcionando']},
   nota:'Desejo não é proibido. Só não pode vir <b>antes</b> da necessidade, nem ser pago com dinheiro emprestado.'},
 {b:'E1·2',t:'atv',id:'e1b2',h:'Necessidade ou desejo?',p:'Oito situações do dia a dia. Classifique cada uma e leia a explicação.',passos:['Leia a situação.','Toque em Necessidade ou Desejo.','Leia por que e passe para a próxima.'],min:5},
+{b:'E1·2',t:'atv',id:'e1d',h:'Desafio de decisão',p:'Uma escolha do dia a dia. Escolha, explique o motivo e espere a nova informação no telão.',passos:['Escolha uma opção e marque o motivo.','Espere o professor mostrar a nova condição.','Mantenha ou mude, e diga por quê.'],min:6},
+{b:'E1·2',t:'desafio',id:'e1d'},
+{b:'E1·2',t:'html',k:'Influenciador',h:'Desmonte o post: clique nos cartões',html:'<div class="split" style="grid-template-columns:.8fr 1.2fr"><div class="post"><div class="post-head"><span class="avatar"></span><span>@vidadeluxo.am</span><span class="fake" style="margin-left:auto">FICTÍCIO</span></div><div class="post-img">[ foto do tênis ]</div><div class="post-txt"><b>@vidadeluxo.am</b> Gente, esse tênis MUDOU a minha vida! Todo mundo já tem, só falta você. <b>Só hoje</b> com 30% off no cupom LUXO30. Corre que acaba! <span style="color:var(--p1)">#publi #parceria</span></div></div><div class="rules" id="zTruques" style="grid-template-columns:1fr 1fr"></div></div>'},
 {b:'E1·2',t:'cards',k:'Como a publicidade te pega',h:'Seis gatilhos para você comprar sem pensar',cols:3,c:[
   ['“Só hoje!”','Escassez: pressa para você não comparar preço.','bad'],
   ['“Todo mundo tem”','Prova social: o medo de ficar de fora.','bad'],
@@ -756,9 +812,9 @@ var DECK=[
   ['Frete grátis acima de R$ 80','Você compra mais para “não pagar” o frete.','gold'],
   ['“Cabe no seu bolso”','A parcela pequena esconde o preço total.','gold'],
   ['O influenciador','Alguém que você admira, pago para indicar.','gold']]},
-{b:'E1·2',t:'html',k:'Influenciador',h:'Desmonte o post: clique nos cartões',html:'<div class="split" style="grid-template-columns:.8fr 1.2fr"><div class="post"><div class="post-head"><span class="avatar"></span><span>@vidadeluxo.am</span><span class="fake" style="margin-left:auto">FICTÍCIO</span></div><div class="post-img">[ foto do tênis ]</div><div class="post-txt"><b>@vidadeluxo.am</b> Gente, esse tênis MUDOU a minha vida! Todo mundo já tem, só falta você. <b>Só hoje</b> com 30% off no cupom LUXO30. Corre que acaba! <span style="color:var(--p1)">#publi #parceria</span></div></div><div class="rules" id="zTruques" style="grid-template-columns:1fr 1fr"></div></div>'},
-{b:'E1·2',t:'html',k:'Compras dentro dos jogos',h:'Diamantes, skins e passes: o dinheiro que você não vê',html:'<div class="split" style="grid-template-columns:1fr 1fr"><div class="col"><div class="c bad"><b class="t">Moeda virtual esconde o preço</b><p>“500 diamantes” não parece dinheiro. Mas é: e o pacote nunca tem o valor exato que você precisa.</p></div><div class="c bad"><b class="t">Caixa surpresa é sorteio</b><p>Você paga sem saber o que vem. É a mesma lógica da aposta.</p></div><div class="c gold"><b class="t">O passe acaba</b><p>Ele dura 30 dias de propósito: para você comprar de novo.</p></div></div><div class="c"><b class="t">Simulação: quanto vai embora em um ano?</b><div class="row"><span>Por semana</span><input id="zJogo" type="range" min="0" max="50" step="5" value="10" style="flex:1"><b class="num" id="zJogoTxt"></b></div><p class="counter" id="zJogoAno" style="font-size:2.4em"></p><p id="zJogoRes"></p></div></div>'},
-{b:'E1·2',t:'html',k:'A regra das 24 horas',h:'Bateu a vontade de comprar? Espere um dia.',html:'<div class="split" style="grid-template-columns:1fr 1fr"><div class="col"><p class="lead">Depois de 24 horas, responda:</p><ol class="passos"><li>Eu preciso disso, ou só quero?</li><li>Vou usar daqui a um mês?</li><li>Consigo pagar à vista, sem pedir emprestado?</li><li>Quantos dias do meu dinheiro isso custa?</li></ol><div class="nota ok">Na maioria das vezes, no dia seguinte a vontade já passou.</div></div><div class="c"><b class="t">Simulação: quanto isso custa da sua vida?</b><div class="row"><label for="zPrecoD">Preço da coisa</label><input class="money" id="zPrecoD" type="text" inputmode="decimal" value="250"></div><div class="row"><label for="zRendaD">Quanto recebo por mês</label><input class="money" id="zRendaD" type="text" inputmode="decimal" value="150"></div><p class="counter" id="zDiasRes" style="font-size:2.4em;color:var(--navy)"></p><p class="hint">Um tênis de R$ 250 com mesada de R$ 150 custa quase 2 meses sem gastar nada.</p></div></div>'},
+{b:'E1·2',t:'dv',conc:['preco-unit'],k:'Visual de decisão',h:'Qual pacote você levaria?',img0:'assets/documentos-aula/etiqueta.svg',alt0:'Etiquetas fictícias: promoção com 4 sabonetes por R$ 12,00; pacote com 5 sabonetes iguais por R$ 13,50.',img1:'assets/documentos-aula/etiqueta-revelacao.svg',alt1:'Revelação: R$ 3,00 ou R$ 2,70 por unidade. O pacote de cinco custa menos por sabonete.',q0:'Na prateleira, um selo de <b>PROMOÇÃO</b>. Qual pacote você levaria? Escolha e diga por quê.',q1:'Por sabonete: R$ 12 ÷ 4 = <b>R$ 3,00</b>; R$ 13,50 ÷ 5 = <b>R$ 2,70</b>. <b>Quando o pacote menor ainda faria sentido, considerando o dinheiro que você tem?</b>',fecho:'Se você só tem R$ 12, o pacote menor resolve sem faltar para outra coisa. O mais barato por unidade só compensa se cabe no bolso e se você vai usar tudo.'},
+{b:'E1·2',t:'html',k:'Compras dentro dos jogos',h:'Diamantes, skins e passes: o dinheiro que você não vê',html:'<div class="split" style="grid-template-columns:1fr 1fr"><div class="col"><div class="c bad rev"><b class="t">Moeda virtual esconde o preço</b><p>“500 diamantes” não parece dinheiro. Mas é: e o pacote nunca tem o valor exato que você precisa.</p></div><div class="c bad rev"><b class="t">Caixa surpresa é sorteio</b><p>Você paga sem saber o que vem. É a mesma lógica da aposta.</p></div><div class="c gold rev"><b class="t">O passe acaba</b><p>Ele dura 30 dias de propósito: para você comprar de novo.</p></div></div><div class="c"><b class="t">Simulação: quanto vai embora em um ano?</b><div class="row"><span>Por semana</span><input id="zJogo" type="range" min="0" max="50" step="5" value="10" style="flex:1"><b class="num" id="zJogoTxt"></b></div><p class="hint">Palpite antes de ver: quanto R$ 10 por semana viram em um ano?</p><div class="rev palpite"><p class="counter" id="zJogoAno" style="font-size:2.4em"></p><p id="zJogoRes"></p></div></div></div>'},
+{b:'E1·2',t:'html',k:'A regra das 24 horas',h:'Bateu a vontade de comprar? Espere um dia.',html:'<div class="split" style="grid-template-columns:1fr 1fr"><div class="col"><p class="lead">Depois de 24 horas, responda:</p><ol class="passos"><li>Eu preciso disso, ou só quero?</li><li>Vou usar daqui a um mês?</li><li>Consigo pagar à vista, sem pedir emprestado?</li><li>Quantos dias do meu dinheiro isso custa?</li></ol><div class="nota ok rev">Na maioria das vezes, no dia seguinte a vontade já passou.</div></div><div class="c"><b class="t">Simulação: quanto isso custa da sua vida?</b><div class="row"><label for="zPrecoD">Preço da coisa</label><input class="money" id="zPrecoD" type="text" inputmode="decimal" value="250"></div><div class="row"><label for="zRendaD">Quanto recebo por mês</label><input class="money" id="zRendaD" type="text" inputmode="decimal" value="150"></div><p class="hint">Palpite: quantos dias de mesada custa esse tênis?</p><div class="rev palpite"><p class="counter" id="zDiasRes" style="font-size:2.4em;color:var(--navy)"></p><p class="hint">Um tênis de R$ 250 com mesada de R$ 150 custa quase 2 meses sem gastar nada.</p></div></div></div>'},
 {b:'E1·2',t:'din',k:'Dinâmica em grupo',h:'Desmonte o anúncio',p:'Cada trio escolhe um anúncio ou post de verdade, no celular de alguém, e caça os gatilhos. Dois trios, um anúncio cada.',passos:['Encontre quais dos 6 gatilhos aparecem.','Se for parcelado, calcule o preço total.','Reescreva o anúncio de um jeito honesto.','Apresente em 1 minuto para a turma.'],grupo:'Trios',min:20},
 {b:'E1·2',t:'pausa',min:10},
 
@@ -780,12 +836,13 @@ var DECK=[
 {b:'E1·4',t:'bloco',n:'Bloco 4',hora:'21h00 – 22h00',h:'Controle de gastos e conversa com a família',p:'O que não é anotado, desaparece.'},
 {b:'E1·4',t:'cards',k:'Onde anotar',h:'Três jeitos de controlar: escolha o seu',cols:3,c:[
   ['Caderno','Simples e sem internet. Anote na hora: data, o quê e quanto.'],
-  ['App do banco','Já mostra os gastos do cartão e do Pix, separados por categoria.','ok'],
-  ['Planilha','Soma tudo sozinha e faz gráfico. Ótima para quem gosta de números.','gold']],
+  ['App do banco','Já mostra os gastos do cartão e do Pix, separados por categoria.'],
+  ['Planilha','Soma tudo sozinha e faz gráfico. Ótima para quem gosta de números.']],
   nota:'O melhor método é o que você usa <b>todo dia</b>, nem que seja por 1 minuto antes de dormir.'},
+{b:'E1·4',t:'doc',conc:['saldo'],k:'Leitura guiada',h:'O extrato da semana',img:'assets/documentos-aula/extrato.svg',alt:'Extrato fictício de 1 a 7 de junho: saldo inicial de R$ 100,00 em 01/06; recebimento de R$ 50,00 em 02/06; transporte, R$ 18,00, em 04/06; alimentação, R$ 12,00, em 06/06.',q:'<b>Quanto entrou nesta semana? Quanto ficou disponível?</b> Procure no documento antes de responder.',passos:[{g:'x1',r:[4.6,53,90.7,7.9],z:[85,57,1.3],p:'<b>Entrou:</b> + R$ 50,00, o recebimento do dia 02. O saldo inicial não é entrada: é o que já estava lá.'},{g:'x2',r:[4.6,83.6,90.7,9.9],z:[85,86,1.3],tampa:[73.1,84.2,21.5,8.6],cls:'ok',p:'<b>Disponível:</b> 100 + 50 − 18 − 12 = <b>R$ 120,00</b>.'}],tab:[['Data','Descrição','Valor'],['01 jun','Saldo inicial','R$ 100,00'],['02 jun','Recebimento','+ R$ 50,00'],['04 jun','Transporte','− R$ 18,00'],['06 jun','Alimentação','− R$ 12,00'],['07 jun','Saldo em 7 de junho',{g:'x2',v:'R$ 120,00'}]]},
 {b:'E1·4',t:'cards',k:'Categorias',h:'Separar por categoria mostra onde está o “ralo”',cols:3,c:[
   ['Alimentação','Lanche, açaí, refrigerante.'],['Transporte','Mototáxi, passagem, gasolina.'],['Escola','Xerox, caderno, material.'],
-  ['Celular e internet','Recarga, pacote de dados.'],['Lazer','Festa, passeio, cinema.'],['Jogos e apps','Diamantes, passes, assinaturas.','bad']]},
+  ['Celular e internet','Recarga, pacote de dados.'],['Lazer','Festa, passeio, cinema.'],['Jogos e apps','Diamantes, passes, assinaturas.']]},
 {b:'E1·4',t:'atv',id:'e1b4',h:'Para onde foi o dinheiro da Júlia?',p:'Uma semana de gastos simulada. Separe cada gasto na categoria certa.',passos:['Escolha a categoria de cada gasto.','Toque em Conferir.','Descubra em qual categoria está o maior “ralo”.'],min:10},
 {b:'E1·4',t:'duas',k:'Conta bancária',h:'Uma conta para você',
   a:{h:'Menor de 18 anos',cls:'gold',conceito:'Conta de pagamento: conta digital, regulada pelo Banco Central, usada para receber, guardar e pagar. Antes dos 18, quem responde por ela é o responsável legal.',itens:['Conta digital de menor, aberta com o responsável','Gratuita, com cartão de débito e Pix','O responsável acompanha tudo','Ótima para aprender a controlar']},
@@ -834,22 +891,26 @@ var DECK=[
 
 // ----- Bloco 5 -----
 {b:'E2·5',t:'bloco',n:'Bloco 5',hora:'18h00 – 19h00',h:'Juros: o preço do dinheiro',p:'Quem compra parcelado paga aluguel pelo dinheiro.'},
-{b:'E2·5',t:'html',k:'O celular de R$ 1.200',h:'Quanto ele custa, de verdade, em 12 parcelas de R$ 135?',html:'<div class="row" style="align-items:baseline;gap:1em"><span class="counter" data-count="1620" style="font-size:5em">R$ 0</span></div><div class="grid g3"><div class="c"><b class="t">À vista</b><p class="num">R$ 1.200</p></div><div class="c bad"><b class="t">Parcelado</b><p class="num">12 × 135 = R$ 1.620</p></div><div class="c gold"><b class="t">Juros</b><p class="num">R$ 420 a mais (35%)</p></div></div>'},
-{b:'E2·5',t:'duas',k:'O que é juro',h:'Juro é o aluguel do dinheiro',
+{b:'E2·5',t:'dv',k:'Na vitrine',h:'Qual número chamou sua atenção primeiro?',img0:'assets/documentos-aula/vitrine.svg',alt0:'Oferta fictícia do Celular Galáctico A15: 12 × R$ 135 no crediário ou R$ 1.200 à vista.',q0:'<b>Sem fazer a conta:</b> quanto você acha que este celular custa no crediário, somando tudo?',pausa:'Ouça <b>duas estimativas</b> e anote no quadro. A conta fica para o celular de vocês, daqui a pouco.'},
+{b:'E2·5',conc:['juros'],t:'duas',k:'O que é juro',h:'Juro é o aluguel do dinheiro',
   a:{h:'Quando você pega emprestado',cls:'bad',conceito:'Juro é a remuneração paga pelo uso do dinheiro de outra pessoa durante um tempo. Quem pega emprestado paga esse “aluguel”.',itens:['Compra parcelada com juros','Cartão de crédito atrasado','Empréstimo e cheque especial','<b>Você paga</b> o juro']},
   b2:{h:'Quando você guarda',cls:'ok',conceito:'Quem empresta, ou guarda no banco, recebe o juro como recompensa por abrir mão do dinheiro durante um tempo.',itens:['Poupança','Conta que rende','Tesouro Direto','<b>Você recebe</b> o juro']},
   nota:'O mesmo juro que afunda quem deve faz crescer quem guarda.'},
-{b:'E2·5',t:'html',k:'Simulação',h:'Juros simples x juros compostos',html:'<div class="split" style="grid-template-columns:1fr 1.2fr"><div class="col"><p>Uma dívida de <b>R$ 100</b> a <b>10% ao mês</b>.</p><div class="c gold"><b class="t">Simples</b><p>O juro é sempre sobre os R$ 100 iniciais: R$ 10 por mês.</p></div><div class="c bad"><b class="t">Compostos</b><p>Juro sobre juro: cada mês cobra 10% do que você <b>já deve</b>. É assim no cartão e no empréstimo.</p></div></div><div class="c"><div class="row"><span>Meses sem pagar</span><input id="zJM" type="range" min="1" max="24" value="12" style="flex:1"><b class="num" id="zJMTxt"></b></div><div class="bars" id="zJBars"></div><p class="hint">Com o tempo, a diferença explode. É a “bola de neve” da dívida.</p></div></div>'},
-{b:'E2·5',t:'tab',k:'A bola de neve',h:'R$ 100 de dívida a 10% ao mês, sem pagar nada',cab:['Mês','Juro cobrado no mês','Você deve'],linhas:[['1','R$ 10,00','R$ 110,00'],['2','R$ 11,00','R$ 121,00'],['3','R$ 12,10','R$ 133,10'],['6','R$ 16,11','R$ 177,16'],['9','R$ 21,44','R$ 235,79'],['12','R$ 28,53','R$ 313,84']],
+{b:'E2·5',conc:['juros-comp'],t:'html',k:'Simulação',h:'Juros simples x juros compostos',html:'<div class="split" style="grid-template-columns:1fr 1.2fr"><div class="col"><p>Uma dívida de <b>R$ 100</b> a <b>10% ao mês</b>.</p><div class="c gold"><b class="t">Simples</b><p>O juro é sempre sobre os R$ 100 iniciais: R$ 10 por mês.</p></div><div class="c bad"><b class="t">Compostos</b><p>Juro sobre juro: cada mês cobra 10% do que você <b>já deve</b>. É assim no cartão e no empréstimo.</p></div></div><div class="c"><div class="row"><span>Meses sem pagar</span><input id="zJM" type="range" min="1" max="24" value="12" style="flex:1"><b class="num" id="zJMTxt"></b></div><div class="bars" id="zJBars"></div><p class="hint">Com o tempo, a diferença explode. É a “bola de neve” da dívida.</p></div></div>'},
+{b:'E2·5',conc:['juros-comp'],t:'tab',k:'A bola de neve',h:'R$ 100 de dívida a 10% ao mês, sem pagar nada',cab:['Mês','Juro cobrado no mês','Você deve'],linhas:[['1','R$ 10,00','R$ 110,00'],['2','R$ 11,00','R$ 121,00'],['3','R$ 12,10','R$ 133,10'],['6','R$ 16,11','R$ 177,16'],['9','R$ 21,44','R$ 235,79'],['12','R$ 28,53','R$ 313,84']],
   nota:'Em um ano, a dívida <b>triplicou</b>. O juro de cada mês é maior que o do mês anterior.'},
 {b:'E2·5',t:'atv',id:'e2b5',h:'Quanto custa o celular parcelado?',p:'R$ 1.200 à vista ou 12x de R$ 135 no crediário. Faça as contas no celular.',passos:['Calcule o total do parcelado.','Calcule quanto você paga a mais.','Descubra em quantos meses compraria à vista, guardando a parcela.'],min:8},
-{b:'E2·5',t:'html',k:'Cuidado',h:'O “sem juros” que tem juros',html:'<div class="row" style="gap:1.2em;justify-content:center"><div class="tag"><span class="hint">Anúncio</span><b>12x R$ 100</b><span>“sem juros”</span></div><span class="counter" style="color:var(--muted);font-size:1.6em">ou</span><div class="tag"><span class="hint">Se perguntar no caixa</span><b>R$ 1.020</b><span>à vista</span></div></div><p class="lead" style="text-align:center">Tem juros ou não tem?</p><div class="row" style="justify-content:center"><button class="btn on" type="button" id="zSJBtn">Ver a resposta</button></div><div id="zSJRes" class="nota bad" style="visibility:hidden"><b>Tem.</b> No parcelado você paga R$ 1.200; à vista, R$ 1.020. São <b>R$ 180 de juros embutidos</b> (17,6% a mais), escondidos no preço. Sempre pergunte: “e à vista, quanto fica?”</div>'},
+{b:'E2·5',t:'dv',conc:['juros','custo-op'],k:'Na vitrine · revelação',h:'Quanto ele custa, de verdade, em 12 parcelas de R$ 135?',img0:'assets/documentos-aula/vitrine.svg',alt0:'Oferta fictícia do Celular Galáctico A15: 12 × R$ 135 no crediário ou R$ 1.200 à vista.',img1:'assets/documentos-aula/vitrine-revelacao.svg',alt1:'Revelação: R$ 1.620 no total, R$ 420 a mais que o preço à vista.',q0:'Compare com as estimativas do quadro e com a conta que você fez no celular.',pausa:'Ouça <b>duas pessoas</b>: como fizeram a conta?',q1:'12 × R$ 135 = <b>R$ 1.620</b>. São <b>R$ 420 a mais</b> que à vista: 35% do preço só de juros.',fecho:'Guardando a mesma parcela, em <b>9 meses</b> você compra à vista, 3 meses antes de terminar o crediário.'},
+{b:'E2·5',t:'atv',id:'e2d',h:'Desafio de decisão',p:'Esperar ou parcelar? Escolha, explique o motivo e espere a nova informação no telão.',passos:['Escolha uma opção e marque o motivo.','Espere o professor mostrar a nova condição.','Mantenha ou mude, e diga por quê.'],min:7},
+{b:'E2·5',t:'desafio',id:'e2d'},
+{b:'E2·5',t:'html',k:'Cuidado',h:'“Sem juros”: será mesmo?',html:'<div class="row" style="gap:1.2em;justify-content:center"><div class="tag"><span class="hint">Anúncio</span><b>12x R$ 100</b><span>“sem juros”</span></div><span class="counter" style="color:var(--muted);font-size:1.6em">ou</span><div class="tag"><span class="hint">Se perguntar no caixa</span><b>R$ 1.020</b><span>à vista</span></div></div><p class="lead" style="text-align:center">Tem juros ou não tem?</p><div class="row" style="justify-content:center"><button class="btn on" type="button" id="zSJBtn">Ver a resposta</button></div><div id="zSJRes" class="nota bad" style="visibility:hidden"><b>Tem.</b> No parcelado você paga R$ 1.200; à vista, R$ 1.020. São <b>R$ 180 de juros embutidos</b> (17,6% a mais), escondidos no preço. Sempre pergunte: “e à vista, quanto fica?”</div>'},
 {b:'E2·5',t:'html',k:'Dinâmica · simulação',h:'A loja da sala: qual é a melhor oferta?',html:'<p class="lead">Um fone de ouvido Bluetooth, três ofertas. Cada dupla defende uma oferta e <b>prova com contas</b>. <span class="chip-t din">EM DUPLAS · 15 MIN</span></p><div class="grid g3"><div class="c"><b class="t">Oferta A</b><p class="num">R$ 180 à vista no Pix</p><p class="num zLoja" style="visibility:hidden;color:var(--live)">Total: R$ 180,00</p></div><div class="c"><b class="t">Oferta B</b><p class="num">10x R$ 20 “sem juros”</p><p class="num zLoja" style="visibility:hidden;color:var(--gold)">Total: R$ 200,00 (+ R$ 20)</p></div><div class="c"><b class="t">Oferta C</b><p class="num">18x R$ 14,90</p><p class="num zLoja" style="visibility:hidden;color:var(--bad)">Total: R$ 268,20 (+ R$ 88,20)</p></div></div><div class="row" style="justify-content:space-between"><button class="btn on" type="button" id="zLojaBtn">Revelar o total de cada oferta</button><div class="timer" data-s="900" style="flex-direction:row;gap:.6em"><span class="tm" style="font-size:1.6em">15:00</span><button class="btn on" type="button" data-tm="go">Iniciar</button><button class="btn" type="button" data-tm="reset">Zerar</button><button class="btn mus" type="button" data-tm="mus" title="Música de fundo enquanto o cronômetro roda">♪ Música</button></div></div>'},
 
 // ----- Bloco 6 -----
 {b:'E2·6',t:'bloco',n:'Bloco 6',hora:'19h00 – 20h00',h:'Cartão, crediário, Pix parcelado e nome sujo',p:'Cartão de crédito não é dinheiro extra. É dinheiro emprestado.'},
 {b:'E2·6',t:'html',k:'Como funciona',h:'A vida de uma fatura',html:'<div class="tl"><div class="c"><span class="k">Dia 5</span><b class="t">Compra</b><p>Você passa o cartão. O dinheiro ainda não saiu da sua conta.</p></div><div class="c"><span class="k">Dia 25</span><b class="t">Fechamento</b><p>O banco soma tudo o que você comprou no mês.</p></div><div class="c gold"><span class="k">Dia 5 do mês seguinte</span><b class="t">Vencimento</b><p>Dia de pagar a fatura inteira.</p></div><div class="c bad"><span class="k">E se não pagar tudo?</span><b class="t">Rotativo</b><p>O que faltou vira dívida com um dos juros mais caros do Brasil.</p></div></div><div class="nota bad"><b>Limite não é salário.</b> Um limite de R$ 1.000 não quer dizer que você tem R$ 1.000: quer dizer que o banco empresta até R$ 1.000.</div>'},
-{b:'E2·6',t:'html',k:'Simulação',h:'A armadilha do pagamento mínimo',html:'<p>Fatura de <b class="num">R$ 500</b>. O mínimo é 15%; o resto vai para o rotativo, a 14% ao mês. Seis meses, sem nenhuma compra nova:</p><div class="row"><div class="seg" id="zFatModo"><button type="button" data-m="total">Pago tudo</button><button type="button" data-m="minimo" class="on">Pago só o mínimo</button><button type="button" data-m="nada">Não pago nada</button></div></div><div class="split" style="grid-template-columns:1fr 1fr;align-items:start"><table><thead><tr><th>Mês</th><th>Você pagou</th><th>Ainda deve</th></tr></thead><tbody id="zFatTab"></tbody></table><div id="zFatRes"></div></div>'},
+{b:'E2·6',t:'doc',conc:['minimo','rotativo'],k:'Leitura guiada',h:'A fatura do cartão',img:'assets/documentos-aula/fatura.svg',alt:'Fatura fictícia, compras de 1 a 31 de maio: mercado R$ 240,00; material de estudo R$ 160,00; transporte R$ 100,00. Vencimento em 10 de junho, pagamento mínimo de R$ 75,00. Total da fatura: R$ 500,00.',q:'<b>Qual campo você consultaria para saber quanto pagar? E até quando?</b>',passos:[{g:'f1',r:[4.6,83.6,90.7,9.9],z:[85,84,1.3],p:'<b>Total da fatura: R$ 500,00.</b> É quanto você deve. Pagando o total até o vencimento, não há juros.'},{g:'f2',r:[4.6,70.6,90.7,7.9],z:[50,80,1.12],cls:'gold',p:'<b>Mínimo: R$ 75,00, até 10 de junho.</b> Pagar só o mínimo não quita: os R$ 425 que sobram vão para o rotativo. É o que a próxima simulação mostra.'}],tab:[['Data','Lançamento','Valor'],['03 mai','Mercado','R$ 240,00'],['12 mai','Material de estudo','R$ 160,00'],['23 mai','Transporte','R$ 100,00'],['10 jun','Vencimento · pagamento mínimo','R$ 75,00'],['','Total da fatura','R$ 500,00']]},
+{b:'E2·6',conc:['rotativo','minimo'],t:'html',k:'Simulação',h:'A armadilha do pagamento mínimo',html:'<p>Fatura de <b class="num">R$ 500</b>. O mínimo é 15%; o resto vai para o rotativo, a 14% ao mês. Seis meses, sem nenhuma compra nova:</p><div class="row"><div class="seg" id="zFatModo"><button type="button" data-m="total">Pago tudo</button><button type="button" data-m="minimo" class="on">Pago só o mínimo</button><button type="button" data-m="nada">Não pago nada</button></div></div><div class="split" style="grid-template-columns:1fr 1fr;align-items:start"><table><thead><tr><th>Mês</th><th>Você pagou</th><th>Ainda deve</th></tr></thead><tbody id="zFatTab"></tbody></table><div id="zFatRes" class="rev palpite"></div></div>'},
 {b:'E2·6',t:'atv',id:'e2b6',h:'Por que a dívida não diminui?',p:'Teste os três jeitos de pagar a fatura e explique o que acontece.',passos:['Compare: pagar tudo, só o mínimo e nada.','Veja quanto pagou em 6 meses e quanto ainda deve.','Responda a pergunta.'],min:7},
 {b:'E2·6',t:'cards',k:'Outros créditos',h:'Crediário, Pix parcelado e cheque especial',cols:3,c:[
   ['Crediário da loja','Parcelas no carnê. Pergunte sempre o preço à vista e o total.'],
@@ -865,7 +926,7 @@ var DECK=[
 
 // ----- Bloco 7 -----
 {b:'E2·7',t:'bloco',n:'Bloco 7',hora:'20h00 – 21h00',h:'Golpes financeiros',p:'O golpista não invade. Ele convence.'},
-{b:'E2·7',t:'cards',k:'Os 3 sinais',h:'Quase todo golpe tem estes três sinais',cols:3,c:[
+{b:'E2·7',conc:['sinais'],t:'cards',k:'Os 3 sinais',h:'Quase todo golpe tem estes três sinais',cols:3,c:[
   ['Pressa','“Agora”, “só hoje”, “urgente”. A pressa desliga o pensamento.','bad'],
   ['Dinheiro antes','Pede Pix, taxa, depósito ou inscrição antes de qualquer coisa.','bad'],
   ['Fora do normal','Ganho fácil, preço impossível, pessoa “nova” pedindo dinheiro.','bad']],
@@ -889,16 +950,16 @@ var DECK=[
 {b:'E2·8',t:'bloco',n:'Bloco 8',hora:'21h00 – 22h00',h:'Apostas online e jogos',p:'O golpe que parece diversão.'},
 {b:'E2·8',t:'cards',k:'Bets e “tigrinho”',h:'Como funciona uma casa de apostas',cols:3,c:[
   ['O jogo','Você aposta em times ou em jogos de cassino, como o “tigrinho”. Às vezes ganha um pouco.'],
-  ['A casa','Faz as regras e fica com uma parte de todas as apostas. No fim, ela nunca perde.','bad'],
+  ['A casa','Faz as regras e fica com uma parte de todas as apostas. Se às vezes você ganha, como ela lucra? Vamos descobrir.'],
   ['A lei','No Brasil, apostar é <b>proibido para menores de 18 anos</b>.','gold']]},
-{b:'E2·8',t:'html',k:'A matemática da casa',h:'Por que a casa sempre ganha',html:'<div class="grid g2"><div class="c ok"><b class="t">Jogo justo (cara ou coroa)</b><p>Chance de ganhar: <b>50%</b>. Ganhou, leva o dobro.</p><p class="num">Em média: você empata.</p></div><div class="c bad"><b class="t">Jogo da casa</b><p>Chance de ganhar: <b>45%</b>. Ganhou, leva o dobro.</p><p class="num">Em média: perde R$ 0,10 a cada R$ 1.</p></div></div><div class="nota bad">Parece pouco. Mas em <b>1 milhão</b> de apostas de R$ 1, a casa fica com <b>R$ 100 mil</b>. Quanto mais você joga, mais certo é o prejuízo.</div>'},
 {b:'E2·8',t:'html',k:'Simulação',h:'Faça 100 apostas na Roleta da Onça',html:'<div class="split" style="grid-template-columns:1.2fr 1fr;align-items:start"><div class="c"><div class="row"><button class="btn on" type="button" id="zApJogar">Fazer 100 apostas de R$ 1</button><b class="score" id="zApSaldo">Saldo: R$ 100</b></div><svg class="chart" id="zApChart" viewBox="0 0 300 100" preserveAspectRatio="none" aria-label="Saldo ao longo das apostas"></svg><p id="zApRes" class="hint">Comece com R$ 100. Jogue várias vezes.</p></div><div class="c"><b class="t">E se 1.000 pessoas jogarem?</b><button class="btn" type="button" id="zApMil">Simular 1.000 jogadores</button><div id="zApMilRes" class="hint" style="min-height:6em">O influenciador mostra só quem ganhou.</div></div></div>'},
 {b:'E2·8',t:'cards',k:'O influenciador',h:'Por que ele só mostra quando ganha?',cols:3,c:[
   ['Conta de demonstração','Muitos jogam com dinheiro de mentira, dado pela própria casa de apostas.'],
   ['Ele é pago','Ganha por cada pessoa que se cadastra pelo link dele, e às vezes pelo que ela perde.','bad'],
   ['O vídeo editado','Ninguém posta as 50 vezes que perdeu. Só a vez que ganhou.']]},
 {b:'E2·8',t:'atv',id:'e2b8',h:'Prove: a casa sempre ganha',p:'Faça as apostas no seu celular e explique o resultado.',passos:['Faça 100 apostas várias vezes.','Simule 1.000 jogadores.','Responda: por que a casa ganha?'],min:8},
-{b:'E2·8',t:'html',k:'Dinâmica · simulação com dado',h:'A casa da turma',html:'<div class="split" style="align-items:start"><div class="col"><span class="chip-t din">TURMA TODA · 20 MIN</span><p>Cada jogador começa com <b>10 fichas</b> (papel). Em cada rodada, aposta 1 ficha e joga o dado:</p><ol class="passos"><li><b>Saiu 6:</b> ganha 4 fichas (e fica com a sua).</li><li><b>Saiu outro número:</b> perde a ficha para a casa.</li><li>Jogue 10 rodadas. Registre aqui cada jogada.</li></ol><p class="hint">Em 6 jogadas, a casa ganha 5 fichas e paga 4: lucro de 1 ficha. Sempre.</p></div><div class="c" style="text-align:center;align-items:center"><div class="row" style="justify-content:center"><button class="btn good" type="button" id="zD6">+ Saiu 6</button><button class="btn danger" type="button" id="zDn">+ Outro número</button><button class="btn sm" type="button" id="zD0">Zerar</button></div><p>Jogadas: <b class="num" id="zDJog">0</b></p><span class="k">Saldo da casa</span><span class="dado-n" id="zDCasa">0 fichas</span><p class="hint" id="zDMsg">Registre as jogadas da turma.</p></div></div>'},
+{b:'E2·8',conc:['valor-esp'],t:'html',k:'A matemática da casa',h:'Por que a casa sempre ganha',html:'<div class="grid g2"><div class="c ok"><b class="t">Jogo justo (cara ou coroa)</b><p>Chance de ganhar: <b>50%</b>. Ganhou, leva o dobro.</p><p class="num">Em média: você empata.</p></div><div class="c bad"><b class="t">Jogo da casa</b><p>Chance de ganhar: <b>45%</b>. Ganhou, leva o dobro.</p><p class="num">Em média: perde R$ 0,10 a cada R$ 1.</p></div></div><div class="nota bad rev">Parece pouco. Mas em <b>1 milhão</b> de apostas de R$ 1, a casa fica com <b>R$ 100 mil</b>. Quanto mais você joga, mais certo é o prejuízo.</div>'},
+{b:'E2·8',t:'html',k:'Dinâmica · simulação com dado',h:'A casa da turma',html:'<div class="split" style="align-items:start"><div class="col"><span class="chip-t din">TURMA TODA · 20 MIN</span><p>Cada jogador começa com <b>10 fichas</b> (papel). Em cada rodada, aposta 1 ficha e joga o dado:</p><ol class="passos"><li><b>Saiu 6:</b> ganha 4 fichas (e fica com a sua).</li><li><b>Saiu outro número:</b> perde a ficha para a casa.</li><li>Jogue 10 rodadas. Registre aqui cada jogada.</li></ol><p class="hint" id="zDLei" hidden>Em 6 jogadas, a casa ganha 5 fichas e paga 4: lucro de 1 ficha. Sempre.</p></div><div class="c" style="text-align:center;align-items:center"><div class="row" style="justify-content:center"><button class="btn good" type="button" id="zD6">+ Saiu 6</button><button class="btn danger" type="button" id="zDn">+ Outro número</button><button class="btn sm" type="button" id="zD0">Zerar</button></div><p>Jogadas: <b class="num" id="zDJog">0</b></p><span class="k">Saldo da casa</span><span class="dado-n" id="zDCasa">0 fichas</span><p class="hint" id="zDMsg">Registre as jogadas da turma.</p></div></div>'},
 {b:'E2·8',t:'cards',k:'Quando vira problema',h:'Sinais de vício e onde pedir ajuda',cols:3,c:[
   ['Sinais','Apostar para recuperar o que perdeu, esconder da família, pegar emprestado para jogar.','bad'],
   ['Mais sinais','Pensar no jogo o tempo todo, ficar irritado sem jogar, deixar de pagar contas.','bad'],
@@ -907,7 +968,7 @@ var DECK=[
   ['Davi e o tigrinho','Um amigo mostra um vídeo: ganhou R$ 300 no tigrinho com R$ 20. Davi acabou de receber R$ 50 de um bico. <b>Em duplas:</b> o que você diria ao Davi, com números?','bad'],
   ['Lara e o celular','A loja oferece um celular de R$ 900 em 12x de R$ 99 no crediário, no nome da mãe. A parcela “cabe” na mesada dela. <b>Quanto ela paga a mais? Qual é a alternativa?</b>','gold'],
   ['Lia e o primeiro cartão','O banco oferece a Lia um cartão universitário com limite de R$ 500 e anuidade grátis no primeiro ano. <b>Ela deve aceitar? Com quais regras?</b>']],
-  nota:'Lara: 12 × 99 = R$ 1.188, ou seja, R$ 288 a mais. Guardando R$ 100 por mês, compra à vista em 9 meses.'},
+  nota:'Para a Lara, façam as contas antes de opinar: total do crediário, quanto paga a mais e em quantos meses compraria à vista.'},
 {b:'E2·8',t:'atv',id:'e2q',h:'Quiz do Encontro 2',p:'Cinco perguntas sobre crédito, golpes e apostas.',passos:['Responda as 5 perguntas.','Leia a explicação de cada resposta.'],min:5},
 {b:'E2·8',t:'cards',k:'Fim do Encontro 2',h:'Leve para casa',cols:3,c:[
   ['Compare com o à vista','Parcela pequena pode esconder juro grande.','gold'],
@@ -946,7 +1007,7 @@ var DECK=[
 
 // ----- Bloco 9 -----
 {b:'E3·9',t:'bloco',n:'Bloco 9',hora:'18h00 – 19h00',h:'Reserva de emergência, metas e onde guardar',p:'Quem guarda, escolhe. Quem não guarda, se vira.'},
-{b:'E3·9',t:'cards',k:'Reserva de emergência',h:'O dinheiro para o imprevisto',cols:3,c:[
+{b:'E3·9',conc:['reserva'],t:'cards',k:'Reserva de emergência',h:'O dinheiro para o imprevisto',cols:3,c:[
   ['Para quê','Celular quebrado, remédio, conta inesperada: resolver sem pedir emprestado.'],
   ['Quanto','O ideal é guardar 3 meses dos seus gastos. Para começar: uma meta de R$ 300.','gold'],
   ['Onde','Num lugar seguro, que rende, e de onde você saca na hora.','ok']]},
@@ -956,11 +1017,13 @@ var DECK=[
   ['Lia · R$ 1.200 dos pais','Meta: um mês de gastos guardado (R$ 1.200). Guardando R$ 140 por mês, chega lá em 9 meses. Antes disso, cada imprevisto vira pedido aos pais.','ok']]},
 {b:'E3·9',t:'tab',k:'Metas',h:'Meta boa tem nome, valor e prazo',cab:['Prazo','Exemplo','Valor','Guardar por mês'],linhas:[['Curto (até 1 ano)','Fone bom','R$ 240','R$ 20 por 12 meses'],['Médio (1 a 5 anos)','Moto usada','R$ 6.000','R$ 167 por 3 anos'],['Longo (mais de 5 anos)','Faculdade ou casa','R$ 20.000','R$ 167 por 10 anos']],
   nota:'“Quero juntar dinheiro” não é meta. “Quero R$ 240 para um fone em dezembro de 2027” é.'},
-{b:'E3·9',t:'html',k:'Simulação',h:'Quanto rende guardar todo mês?',html:'<div class="split" style="grid-template-columns:1fr 1.4fr"><div class="col"><div class="row"><label for="zRV">Guardar por mês</label><input class="money" id="zRV" type="text" inputmode="decimal" value="50"></div><div class="row"><span>Por quanto tempo</span><input id="zRM" type="range" min="6" max="60" step="6" value="24" style="flex:1"><b class="num" id="zRMTxt"></b></div><p class="hint">Taxas aproximadas, já descontado o imposto. Elas mudam com o tempo.</p></div><div class="c"><div class="bars" id="zRBars"></div><p id="zRMsg"></p></div></div>'},
+{b:'E3·9',t:'html',k:'Simulação',h:'Quanto rende guardar todo mês?',html:'<div class="split" style="grid-template-columns:1fr 1.4fr"><div class="col"><div class="row"><label for="zRV">Guardar por mês</label><input class="money" id="zRV" type="text" inputmode="decimal" value="50"></div><div class="row"><span>Por quanto tempo</span><input id="zRM" type="range" min="6" max="60" step="6" value="24" style="flex:1"><b class="num" id="zRMTxt"></b></div><p class="hint">Taxas aproximadas, já descontado o imposto. Elas mudam com o tempo.</p><p><b>Palpite:</b> guardando R$ 50 por mês durante 2 anos, quanto o juro acrescenta?</p></div><div class="c rev palpite"><div class="bars" id="zRBars"></div><p id="zRMsg"></p></div></div>'},
 {b:'E3·9',t:'tab',k:'Onde guardar',h:'Poupança, conta que rende ou Tesouro?',cab:['','Segurança','Rendimento','Quando posso sacar'],linhas:[['Poupança','Alta (garantia do FGC)','Baixo','Quando quiser'],['Conta que rende (100% do CDI)','Alta (garantia do FGC)','Médio','Quando quiser'],['Tesouro Selic','Altíssima (governo federal)','Médio','Em até 1 dia útil']],
   nota:'<b>FGC:</b> se o banco quebrar, até <b>R$ 250 mil</b> por pessoa, em cada banco, estão garantidos.'},
 {b:'E3·9',t:'frase',h:'“Rendimento alto <u>garantido</u>” é golpe.',p:'Ninguém garante 5% ao mês, ao dia, ou “dobrar o seu dinheiro”. Se fosse verdade, não estariam oferecendo no WhatsApp.'},
 {b:'E3·9',t:'atv',id:'e3b9',h:'Defina as suas 3 metas',p:'Nome, valor e prazo: o site calcula quanto guardar por mês. Elas vão para a entrega final.',passos:['Comece pela reserva de emergência.','Coloque mais duas metas suas.','Salve as metas.'],min:10},
+{b:'E3·9',t:'atv',id:'e3d',h:'Desafio de decisão',p:'Curso ou reserva? Escolha, explique o motivo e espere a nova informação no telão.',passos:['Escolha uma divisão e marque o motivo.','Espere o professor mostrar a nova condição.','Mantenha ou mude, e diga por quê.'],min:6},
+{b:'E3·9',t:'desafio',id:'e3d'},
 {b:'E3·9',t:'din',k:'Dinâmica em dupla',h:'A meta na parede',p:'Cada um escreve num papel a sua meta de curto prazo. A dupla ajuda a tornar a meta possível.',passos:['Escreva: meta, valor e prazo.','A dupla calcula quanto guardar por semana.','Encontrem juntos um gasto que pode ser cortado.','Cole o papel no mural da sala.'],grupo:'Duplas',min:15},
 
 // ----- Bloco 10 -----
@@ -974,32 +1037,34 @@ var DECK=[
   ['Quanto paga','Uma taxa mensal fixa (o DAS), de uns R$ 80 a R$ 90. Dá direito ao INSS.','gold'],
   ['Para quem','Quem fatura até R$ 81 mil por ano: manicure, salgados, entregas, conserto de celular.','ok']]},
 {b:'E3·10',t:'lista',k:'Bico com segurança',h:'Antes de aceitar um bico',itens:['<b>Combine o preço antes</b>, de preferência por escrito (vale uma mensagem).','<b>Receba no dia</b>, ou metade antes e metade no fim.','<b>Não pague nada</b> para “começar a trabalhar”.','<b>Avise a família</b> onde você vai estar, e com quem.']},
-{b:'E3·10',t:'html',k:'Simulação',h:'Quanto cobrar? O exemplo do brigadeiro',html:'<div class="split" style="grid-template-columns:1fr 1fr;align-items:start"><div class="c"><div class="row"><label for="zPcCusto">Ingredientes</label><input class="money" id="zPcCusto" type="text" inputmode="decimal" value="40"></div><div class="row"><label for="zPcQtd">Quantos brigadeiros</label><input class="money" id="zPcQtd" type="text" inputmode="numeric" value="50"></div><div class="row"><label for="zPcHoras">Horas de trabalho</label><input class="money" id="zPcHoras" type="text" inputmode="decimal" value="3"></div><div class="row"><label for="zPcHora">Quanto vale sua hora</label><input class="money" id="zPcHora" type="text" inputmode="decimal" value="10"></div><div class="row"><label for="zPcPreco"><b>Preço que vou cobrar</b></label><input class="money" id="zPcPreco" type="text" inputmode="decimal" value="2,50"></div></div><div class="c" id="zPcRes"></div></div>'},
+{b:'E3·10',t:'dv',conc:['custo-op'],k:'Visual de decisão',h:'Vale a pena aceitar esta encomenda?',img0:'assets/documentos-aula/encomenda.svg',alt0:'Ficha de encomenda fictícia: pedido de 10 doces, R$ 50,00 recebidos pelo pedido, 2 horas de trabalho.',img1:'assets/documentos-aula/encomenda-revelacao.svg',alt1:'Revelação: ingredientes R$ 18 e embalagens R$ 6.',q0:'Pedido de 10 doces: <b>R$ 50</b> por <b>2 horas</b> de trabalho. Você aceitaria? Que informações faltam para avaliar?',q1:'Ingredientes <b>R$ 18</b> + embalagens <b>R$ 6</b>. <b>Quanto sobrou do pedido? E por hora?</b> Ouça a turma antes de corrigir.',fecho:'Considerando só os gastos informados: 50 − 18 − 6 = <b>R$ 26</b>, ou <b>R$ 13 por hora</b>. E o gás, o transporte e o tempo de comprar os ingredientes?'},
+{b:'E3·10',conc:['lucro','custo-op'],t:'html',k:'Simulação',h:'Quanto cobrar? O exemplo do brigadeiro',html:'<div class="split" style="grid-template-columns:1fr 1fr;align-items:start"><div class="c"><div class="row"><label for="zPcCusto">Ingredientes</label><input class="money" id="zPcCusto" type="text" inputmode="decimal" value="40"></div><div class="row"><label for="zPcQtd">Quantos brigadeiros</label><input class="money" id="zPcQtd" type="text" inputmode="numeric" value="50"></div><div class="row"><label for="zPcHoras">Horas de trabalho</label><input class="money" id="zPcHoras" type="text" inputmode="decimal" value="3"></div><div class="row"><label for="zPcHora">Quanto vale sua hora</label><input class="money" id="zPcHora" type="text" inputmode="decimal" value="10"></div><div class="row"><label for="zPcPreco"><b>Preço que vou cobrar</b></label><input class="money" id="zPcPreco" type="text" inputmode="decimal" value="2,50"></div></div><div class="c rev palpite" id="zPcRes"></div></div>'},
 {b:'E3·10',t:'atv',id:'e3b10',h:'Como você pode ganhar dinheiro?',p:'Escolha as possibilidades reais para a sua idade e para a nossa cidade.',passos:['Confira o que a lei permite na sua idade.','Marque as possibilidades reais para você.','Escreva uma ideia sua e salve.'],min:7},
 {b:'E3·10',t:'din',k:'Dinâmica em grupo',h:'Feira de ideias',p:'Cada dupla cria um mini-negócio possível em Nova Olinda do Norte: três ideias na turma.',passos:['Produto ou serviço, e para quem.','Custo, preço e onde vender.','Lucro em um mês, se vender bem, e se vender só a metade.','Apresentação relâmpago de 1 minuto para a turma.'],grupo:'Duplas',min:20},
 {b:'E3·10',t:'pausa',min:10},
 
 // ----- Bloco 11 -----
 {b:'E3·11',t:'bloco',n:'Bloco 11',hora:'20h00 – 21h00',h:'Primeiro salário: o contracheque',p:'Contrataram você por R$ 1.000. Por que caiu menos na conta?'},
-{b:'E3·11',t:'duas',k:'Bruto e líquido',h:'Duas palavras que você vai ver todo mês',
+{b:'E3·11',conc:['liquido'],t:'duas',k:'Bruto e líquido',h:'Duas palavras que você vai ver todo mês',
   a:{h:'Salário bruto',cls:'',conceito:'O valor total da remuneração combinada no contrato, antes de qualquer desconto.',itens:['O valor do contrato','O que aparece na proposta de emprego','A base para calcular INSS e FGTS']},
   b2:{h:'Salário líquido',cls:'ok',conceito:'O valor que sobra depois dos descontos obrigatórios (INSS, Imposto de Renda) e dos autorizados (vale-transporte).',itens:['O que cai na sua conta','O bruto menos os descontos','É com ele que você faz o orçamento']}},
 {b:'E3·11',t:'cards',k:'Os descontos',h:'O que sai do salário, e o que não sai',cols:3,c:[
   ['INSS','Sua contribuição para a Previdência: aposentadoria, auxílio-doença, licença-maternidade. Para salários baixos, 7,5%.'],
   ['Vale-transporte','Se você usar, a empresa pode descontar até 6% do salário e paga o resto da passagem.','gold'],
   ['FGTS: não sai!','A empresa deposita numa conta em seu nome: 2% para aprendiz, 8% para os demais.','ok']]},
-{b:'E3·11',t:'html',k:'Simulação',h:'Do salário bruto ao bolso',html:'<div class="split" style="grid-template-columns:1fr 1.2fr;align-items:start"><div class="c"><div class="row"><span>Salário bruto</span><input id="zSal" type="range" min="600" max="1500" step="50" value="1000" style="flex:1"><b class="num" id="zSalTxt"></b></div><label class="row" style="cursor:pointer"><input type="checkbox" id="zSalVT" checked> Uso vale-transporte</label><table><tbody id="zSalTab"></tbody></table><p class="hint">Simplificado: até 1 salário mínimo, o INSS é 7,5%.</p></div><div class="c"><b class="t">Dividindo o líquido no 50-30-20</b><div class="bars" id="zSalBars"></div></div></div>'},
 {b:'E3·11',t:'cards',k:'O contrato de aprendiz',h:'Seus direitos como jovem aprendiz',cols:3,c:[
   ['Carteira assinada','Contrato de até 2 anos, com salário, férias e 13º.','ok'],
   ['Jornada reduzida','Até 6 horas por dia, sem hora extra, num horário que não atrapalhe a escola.'],
   ['Formação','Parte do tempo é curso teórico, pago como hora de trabalho.','gold']]},
 {b:'E3·11',t:'atv',id:'e3b11',h:'Leia o seu primeiro contracheque',p:'Um contracheque fictício de jovem aprendiz. Calcule o INSS e o salário líquido.',passos:['Calcule 7,5% de R$ 1.000.','Tire os descontos do bruto.','Veja como dividir o líquido no 50-30-20.'],min:8},
+{b:'E3·11',t:'doc',conc:['liquido'],k:'Leitura guiada',h:'O contracheque, coluna por coluna',img:'assets/documentos-aula/contracheque.svg',alt:'Demonstrativo de pagamento fictício de jovem aprendiz, competência maio: salário-base R$ 1.000,00 em proventos; descontos de INSS (7,5%) R$ 75,00 e vale-transporte (6%) R$ 60,00.',q:'<b>Onde você procuraria o valor combinado na contratação? E o que entrou na conta?</b>',passos:[{g:'h1',r:[42.1,34.8,22.7,43.6],z:[53,56,1.3],p:'<b>Proventos:</b> o salário-base de <b>R$ 1.000</b> é o valor combinado. É o salário <b>bruto</b>.'},{g:'h2',r:[75.9,34.8,19,43.6],z:[86,56,1.3],cls:'gold',p:'<b>Descontos:</b> INSS R$ 75 + vale-transporte R$ 60 = <b>R$ 135</b>.'},{g:'h3',r:[4.6,83.6,90.7,9.9],z:[85,86,1.3],tampa:[73.1,84.2,21.5,8.6],cls:'ok',p:'<b>Líquido:</b> 1.000 − 135 = <b>R$ 865</b>. É o que cai na conta.'}],tab:[['Descrição','Proventos','Descontos'],['Salário-base','R$ 1.000,00','—'],['INSS · hipótese de 7,5%','—','R$ 75,00'],['Vale-transporte · 6%','—','R$ 60,00'],['Totais','R$ 1.000,00','R$ 135,00'],['Líquido a receber','',{g:'h3',v:'R$ 865,00'}]]},
+{b:'E3·11',t:'html',k:'Simulação',h:'Do salário bruto ao bolso',html:'<div class="split" style="grid-template-columns:1fr 1.2fr;align-items:start"><div class="c"><div class="row"><span>Salário bruto</span><input id="zSal" type="range" min="600" max="1500" step="50" value="1000" style="flex:1"><b class="num" id="zSalTxt"></b></div><label class="row" style="cursor:pointer"><input type="checkbox" id="zSalVT" checked> Uso vale-transporte</label><table><tbody id="zSalTab"></tbody></table><p class="hint">Simplificado: até 1 salário mínimo, o INSS é 7,5%.</p></div><div class="c"><b class="t">Dividindo o líquido no 50-30-20</b><div class="bars" id="zSalBars"></div></div></div>'},
 {b:'E3·11',t:'din',k:'Dinâmica em grupo',h:'O primeiro salário de vocês',p:'Cada dupla recebe um salário líquido de R$ 865 e decide o que fazer com ele.',passos:['Dividam no 50-30-20 adaptado.','Escolham uma meta para os 20% guardados.','Decidam se dão um presente para a família, e quanto.','Comparem as escolhas entre as três duplas.'],grupo:'Duplas',min:15},
 
 // ----- Bloco 12 -----
 {b:'E3·12',t:'bloco',n:'Bloco 12',hora:'21h00 – 22h00',h:'Plano financeiro pessoal e encerramento',p:'Tudo o que você aprendeu, num plano só.'},
 {b:'E3·12',t:'tab',k:'O plano da Lia',h:'Faculdade em Manaus com R$ 1.200 por mês',cab:['Gasto','Por mês','Tipo'],linhas:[['Guardar: R$ 140 de reserva e R$ 100 para a passagem de barco das férias','R$ 240','Guardar primeiro (20%)'],['Vaga em república','R$ 400','Fixa · necessidade'],['Alimentação (mercado e bandejão)','R$ 330','Variável · necessidade'],['Ônibus','R$ 100','Fixa · necessidade'],['Celular e internet','R$ 40','Fixa · necessidade'],['Xerox e material','R$ 50','Variável · necessidade'],['Lazer','R$ 40','Variável · desejo']],
-  nota:'Total: R$ 1.200. Sobra zero: cada real tem destino. Valores aproximados. Se o aluguel subir R$ 50, de onde sai? Primeiro do lazer, nunca do guardar.'},
+  nota:'Total: R$ 1.200. Sobra zero: cada real tem destino. Valores aproximados. Se o aluguel subir R$ 50, de onde sai? <span class="rev">Primeiro do lazer, nunca do guardar.</span>'},
 {b:'E3·12',t:'cards',k:'O seu plano',h:'O que entra no plano',cols:3,c:[
   ['Orçamento','O que entra e para onde vai, guardando primeiro.'],['Metas','3 metas com nome, valor e prazo.','gold'],['Hábitos','Os 2 hábitos que você vai mudar.'],
   ['Renda','Como você pode ganhar dinheiro agora.'],['Compromissos','Guardar primeiro, 24 horas, não às apostas, comparar com o à vista.','ok'],['Primeiro passo','O que você vai fazer já amanhã.','ok']]},
@@ -1072,7 +1137,64 @@ function botoesTimer(){return '<button class="btn on" type="button" data-tm="go"
 function timer(min,grande){return '<div class="timer" data-s="'+min*60+'"><span class="tm"'+(grande?' style="font-size:5em"':'')+'>'+mmss(min*60)+'</span><div class="row">'+botoesTimer()+'</div></div>'}
 function timerLinha(min){return '<div class="timer" data-s="'+min*60+'" style="flex-direction:row;gap:.6em;align-self:flex-start"><span class="tm" style="font-size:1.6em">'+mmss(min*60)+'</span>'+botoesTimer()+'</div>'}
 function ul(l){return '<ul>'+l.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>'}
+// ---------- conceitos clicáveis (o professor abre quando surge a dúvida) ----------
+var GLOS={
+  'custo-op':{t:'custo de oportunidade',h:'Custo de oportunidade',d:'Ao escolher uma opção, você abre mão do benefício que teria com a melhor alternativa disponível.',ex:'Com o celular funcionando, você poderia ganhar R$ 80 líquidos por semana fazendo entregas. Ficar três semanas sem trabalhar significa abrir mão de R$ 240.',q:'Que informação falta para comparar consertar, comprar parcelado ou usar um aparelho emprestado?'},
+  'juros':{t:'juro',h:'Juro',d:'O preço que você paga para usar, agora, um dinheiro que ainda não tem.',ex:'Celular: R$ 1.200 à vista ou 12 × R$ 135 = R$ 1.620. Os R$ 420 de diferença são o preço de não esperar.',q:'Se você guardasse a parcela por 9 meses, o que faria com os R$ 420 que sobram?'},
+  'juros-comp':{t:'juros compostos',h:'Juros compostos',d:'Juro cobrado em cima de um valor que já tem juro: a dívida cresce sobre ela mesma.',ex:'R$ 100 a 10% ao mês: R$ 110, R$ 121, R$ 133,10… em 12 meses, R$ 313,84.',q:'Por que o juro do mês 12 (R$ 28,53) é quase o triplo do juro do mês 1 (R$ 10)?'},
+  'rotativo':{t:'rotativo',h:'Rotativo do cartão',d:'O que fica sem pagar na fatura vira um empréstimo automático, com um dos juros mais altos do mercado.',ex:'Fatura de R$ 500, você paga o mínimo de R$ 75. Os R$ 425 que ficaram ganham 14% de juros (R$ 59,50), e o próximo saldo vai para R$ 484,50.',q:'Você pagou R$ 75. Quanto a dívida diminuiu de verdade?'},
+  'minimo':{t:'pagamento mínimo',h:'Pagamento mínimo',d:'O menor valor que o banco aceita para você não ficar em atraso. Ele não quita a fatura: o resto vira rotativo.',ex:'Na fatura de R$ 500, o mínimo é R$ 75. Pagando só isso, R$ 425 continuam devendo, com juros.',q:'Que campo da fatura mostra quanto você deve de verdade?'},
+  'valor-esp':{t:'perda média',h:'Perda média (valor esperado)',d:'O resultado médio de uma aposta repetida muitas vezes. Se é negativo, quem joga perde no longo prazo, mesmo que alguns ganhem.',ex:'Roleta da Onça: em 100 apostas de R$ 1, espera-se 45 vitórias e 55 derrotas, uma perda média de R$ 10.',q:'Se 1.000 pessoas jogam, quem fica com os R$ 10 que cada uma perde, em média?'},
+  'reserva':{t:'reserva de emergência',h:'Reserva de emergência',d:'Dinheiro guardado só para imprevistos, para você não precisar de empréstimo quando algo dá errado.',ex:'O celular quebrou e você depende dele para receber pedidos: com uma reserva, você conserta sem crediário.',q:'Que imprevisto já aconteceu na sua casa que uma reserva teria resolvido?'},
+  'nec-des':{t:'necessidade x desejo',h:'Necessidade x desejo',d:'Necessidade: sem ela há prejuízo real (saúde, segurança, estudo). Desejo: dá prazer ou conforto, mas a falta não causa prejuízo.',ex:'Internet extra para ver vídeos por diversão é desejo. Para entregar um trabalho que vence hoje, pode virar necessidade.',q:'O mesmo gasto pode ser desejo num dia e necessidade em outro? Dê um exemplo.'},
+  'preco-unit':{t:'preço por unidade',h:'Preço por unidade',d:'O preço dividido pela quantidade. Serve para comparar pacotes de tamanhos diferentes.',ex:'R$ 12 ÷ 4 = R$ 3,00 por sabonete. R$ 13,50 ÷ 5 = R$ 2,70 por sabonete.',q:'Quando o pacote mais caro por unidade ainda pode ser a melhor escolha?'},
+  'liquido':{t:'bruto e líquido',h:'Salário bruto e líquido',d:'Bruto é o valor combinado na contratação. Líquido é o que cai na conta, depois dos descontos.',ex:'R$ 1.000 brutos − R$ 75 de INSS − R$ 60 de vale-transporte = R$ 865 líquidos.',q:'Para planejar o mês, qual dos dois você deve usar? Por quê?'},
+  'saldo':{t:'saldo',h:'Saldo',d:'Quanto dinheiro está disponível num momento. Entradas somam; saídas tiram.',ex:'No extrato: R$ 100 de saldo inicial + R$ 50 − R$ 18 − R$ 12.',q:'Se aparecer um gasto de R$ 25 amanhã, quanto sobra?'},
+  'lucro':{t:'lucro',h:'Lucro',d:'O que sobra do que você recebeu depois de pagar todos os custos. Dividido pelas horas, mostra quanto vale a sua hora.',ex:'Pedido de R$ 50 − R$ 18 de ingredientes − R$ 6 de embalagens = R$ 26 em 2 horas: R$ 13 por hora.',q:'Que custo ainda ficou fora dessa conta?'},
+  'sinais':{t:'os 3 sinais do golpe',h:'Os 3 sinais do golpe',d:'Pressa, pedido de dinheiro antes (Pix, taxa, depósito) e um canal que você não escolheu.',ex:'“Correios: pague R$ 9,90 de taxa neste link até hoje.” Tem os três.',q:'Que caminho seguro você usaria para confirmar uma mensagem do “banco”?'}
+};
+function concRow(l){return '<div class="concs"><span class="lbl">Aprofundar:</span>'+l.map(function(k){return '<button type="button" class="conc" data-conc="'+k+'">'+GLOS[k].t+'</button>'}).join('')+'</div>'}
+function pos(r){return 'left:'+r[0]+'%;top:'+r[1]+'%;width:'+r[2]+'%;height:'+r[3]+'%'}
+// ---------- um desafio de decisão por encontro (QR no celular + pausa e revelação no telão) ----------
+var DES={
+  e1d:{n:1,q:'Você compraria internet extra para assistir a vídeos hoje?',ops:[['sim','Sim, compraria'],['nao','Não compraria'],['dep','Depende']],
+    mot:['É só diversão: pode esperar','Prefiro guardar o dinheiro','Dá para achar Wi-Fi grátis','Vídeo também ensina','Os amigos estão vendo agora'],
+    rev:'Um dos vídeos é para um trabalho que vence hoje, e você está sem Wi-Fi.',
+    mot2:['Agora é para a escola: virou necessidade','Antes, procuraria Wi-Fi grátis','Compraria só o pacote menor','Pediria ajuda a um colega','Para mim, nada mudou'],
+    fecho:'O que mudou? Que alternativa você verificaria antes de gastar?',abre:'Para que serve essa internet extra? O que acontece se você esperar?',
+    ex:'… a escola ou a biblioteca tivesse Wi-Fi aberto hoje.',conc:['nec-des','custo-op']},
+  e2d:{n:2,q:'O parcelamento custa R$ 420 a mais. Seu celular funciona. Você esperaria nove meses para comprar outro à vista?',ops:[['espera','Sim, espero e guardo'],['parcela','Não, parcelo agora'],['dep','Depende']],
+    mot:['R$ 420 é muito dinheiro','O meu ainda funciona','Quero o novo agora','A parcela cabe no meu mês','Posso juntar mais rápido com bicos'],
+    rev:'O aparelho quebrou, e você depende dele para receber pedidos.',
+    mot2:['Sem celular, eu perco renda','Antes, veria quanto custa o conserto','Usaria um aparelho emprestado','Usaria a minha reserva','Parcelaria um modelo mais simples','Para mim, nada mudou'],
+    fecho:'O que você precisa saber sobre conserto, renda e alternativas antes de decidir?',abre:'O que pesou mais: os R$ 420 ou a vontade de ter o novo?',
+    ex:'… o conserto custasse menos que três semanas de entregas.',conc:['custo-op','juros','reserva']},
+  e3d:{n:3,q:'Você tem R$ 100. Como dividiria entre um curso e uma reserva?',ops:[['c100','Tudo no curso'],['c70','R$ 70 curso · R$ 30 reserva'],['c50','Meio a meio'],['c30','R$ 30 curso · R$ 70 reserva'],['c0','Tudo na reserva']],
+    mot:['O curso aumenta a minha renda depois','Sem reserva, um imprevisto vira dívida','Quero equilibrar os dois','O curso pode esperar','Ainda não sei qual curso fazer'],
+    rev:'Surgiu uma turma gratuita do mesmo curso, e frequentá-la exige R$ 40 de transporte.',
+    mot2:['O curso ficou mais barato: sobra para a reserva','Separo os R$ 40 do transporte e guardo o resto','Antes, confiro se a turma é confiável','O transporte cabe, então mantenho','Para mim, nada mudou'],
+    fecho:'Como você distribuiria os R$ 100 agora? O que verificaria antes da inscrição?',abre:'Por que essa divisão? E se surgir um imprevisto no mês que vem?',
+    ex:'… a turma gratuita fosse longe demais para ir toda semana.',conc:['reserva','custo-op']}
+};
 var MODELO={
+  doc:function(s){
+    var fig='<figure class="docfig"><button type="button" class="docamp" data-zoom aria-label="Ampliar o documento"><div class="docin"><img src="'+s.img+'" alt="'+s.alt+'" width="1080" height="660">'+
+      s.passos.map(function(p){return '<span class="realce rev" data-g="'+p.g+'"'+(p.z?' data-z="'+p.z.join(',')+'"':'')+' style="'+pos(p.r)+'"></span>'+(p.tampa?'<span class="tampa" data-g="'+p.g+'" style="'+pos(p.tampa)+'">?</span>':'')}).join('')+
+      '</div></button><figcaption class="hint">Documento fictício · toque para ampliar</figcaption></figure>';
+    var tab='<details class="txtdoc"><summary>Ler o documento em texto</summary><table><thead><tr>'+s.tab[0].map(function(x){return '<th>'+x+'</th>'}).join('')+'</tr></thead><tbody>'+
+      s.tab.slice(1).map(function(l){return '<tr>'+l.map(function(x,i){return '<td'+(i===l.length-1?' class="num"':'')+'>'+(typeof x==='object'?'<span class="oc" data-g="'+x.g+'"><span class="q">?</span><span class="v">'+x.v+'</span></span>':x)+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table></details>';
+    return cab(s)+'<div class="split" style="grid-template-columns:1.35fr 1fr;align-items:start"><div>'+fig+'</div><div class="col"><p class="lead">'+s.q+'</p>'+
+      s.passos.map(function(p){return '<div class="c rev'+(p.cls?' '+p.cls:'')+'" data-g="'+p.g+'"><p style="margin:0">'+p.p+'</p></div>'}).join('')+tab+'</div></div>'+nota(s)},
+  dv:function(s){var col='<div class="col"><p class="lead">'+s.q0+'</p><div class="c rev"><span class="k">Pausa</span><p style="margin:0">'+(s.pausa||'Ouça <b>duas justificativas</b> antes de seguir.')+'</p></div>'+
+      (s.img1?'<div class="c gold rev" data-g="dv"><span class="k">Revelação</span><p style="margin:0">'+s.q1+'</p></div>':'')+
+      (s.fecho?'<div class="c ok rev"><span class="k">Depois de ouvir a turma</span><p style="margin:0">'+s.fecho+'</p></div>':'')+
+      (s.img1?'<button type="button" class="btn rev" data-g="dv" data-dvini style="align-self:flex-start">Ver a situação inicial</button>':'')+'</div>';
+    return cab(s)+'<div class="split dvw">'+col+'<figure class="dvfig"><img class="dv0" src="'+s.img0+'" alt="'+s.alt0+'" width="1120" height="650">'+(s.img1?'<img class="dv1 rev" data-g="dv" src="'+s.img1+'" alt="'+s.alt1+'" width="1120" height="650">':'')+'<figcaption class="hint">Exemplo fictício</figcaption></figure></div>'+nota(s)},
+  desafio:function(s){var d=DES[s.id];return '<span class="k">Desafio de decisão · Encontro '+d.n+'</span><h2>'+d.q+'</h2><div class="grid g2">'+
+    '<div class="c"><span class="k">1 · No celular</span><p style="margin:0">Cada um escolhe e marca o motivo. Ainda não há certo ou errado.</p></div>'+
+    '<div class="c rev"><span class="k">2 · Pausa</span><p style="margin:0">Ouça <b>duas justificativas</b>. '+d.abre+'</p></div>'+
+    '<div class="c gold rev"><span class="k">3 · Nova condição</span><p style="margin:0;font-size:1.15em"><b>'+d.rev+'</b></p><p class="hint" style="margin:0">No celular: toque em <b>Ver a nova condição</b>.</p></div>'+
+    '<div class="c ok rev"><span class="k">4 · Mantém ou muda?</span><p style="margin:0">'+d.fecho+'</p><p style="margin:0"><b>Complete:</b> “Eu mudaria de ideia se…”</p></div></div>'+concRow(d.conc)},
   capa:function(){return '<img class="logo-capa" src="logo-lotus.png" alt="Instituto Lótus" width="200" height="96"><span class="k">Educação Financeira para Jovens · Turma CF27-EDF4 · 07 a 09/12</span><h1>Ou você manda no seu dinheiro, ou ele manda em você.</h1><p class="lead">Em três noites você vai montar o seu orçamento, aprender a fugir de juros, golpes e apostas, e sair com um plano para o seu dinheiro.</p><div class="grid g3"><div class="c"><span class="k">Segunda · 07/12</span><b class="t">Dinheiro, consumo e orçamento</b></div><div class="c gold"><span class="k">Terça · 08/12</span><b class="t">Crédito, golpes e apostas</b></div><div class="c ok"><span class="k">Quarta · 09/12</span><b class="t">Poupar, ganhar e planejar</b></div></div><p class="hint">Instituto Lótus · Nova Olinda do Norte · 18h às 22h · Auditório</p>'},
   bloco:function(s){return '<img class="marca" src="simbolo-lotus.png" alt=""><div class="bl"><span class="bl-n">'+s.n.toUpperCase()+'</span><span class="bl-h">'+s.hora+'</span></div><h1>'+s.h+'</h1><p class="lead" style="font-size:1.4em">'+s.p+'</p>'},
   cards:function(s){return cab(s)+(s.p?'<p class="lead">'+s.p+'</p>':'')+'<div class="grid g'+s.cols+'">'+s.c.map(function(c){return '<div class="c rev '+(c[2]||'')+'"><b class="t">'+c[0]+'</b><p>'+c[1]+'</p></div>'}).join('')+'</div>'+nota(s)},
@@ -1093,7 +1215,7 @@ var FC={};
 var deckEl=$('deck');
 deckEl.innerHTML=DECK.map(function(s,i){
   var id=s.t==='atv'?'c-'+s.id:'s'+i;if(s.t==='flash')FC[id]=s.c;
-  return '<section class="slide" id="'+id+'" data-b="'+s.b+'"'+(s.t==='atv'?' data-atv="'+s.id+'"':'')+'><div class="stage"><div class="fit">'+MODELO[s.t](s)+'</div></div></section>';
+  return '<section class="slide" id="'+id+'" data-b="'+s.b+'"'+(s.t==='atv'?' data-atv="'+s.id+'"':'')+'><div class="stage"><div class="fit">'+MODELO[s.t](s)+(s.conc?concRow(s.conc):'')+'</div></div></section>';
 }).join('');
 var todos=[].slice.call(deckEl.querySelectorAll('.slide')),slides=[],atual=0,nav=$('nav');
 todos.forEach(function(sl,i){if(DECK[i].t!=='html')return;
@@ -1129,7 +1251,7 @@ var aoEntrar={};
 function ir(i,voltando){
   if(!slides.length)return;
   i=Math.max(0,Math.min(slides.length-1,i));atual=i;var s=slides[i];
-  s.querySelectorAll('.rev').forEach(function(n){n.classList.toggle('vis',!!voltando)});
+  s.querySelectorAll('.rev,[data-g]').forEach(function(n){n.classList.toggle('vis',!!voltando)});s.querySelectorAll('.docin').forEach(function(d){d.style.transform=''});s.querySelectorAll('.dvfig').forEach(function(f){f.classList.remove('ini')});s.querySelectorAll('[data-dvini]').forEach(function(b){b.textContent='Ver a situação inicial'});
   if(FC[s.id])fcMostrar(s,voltando?FC[s.id].length-1:0,voltando?1:0);
   escala();caber(s);
   todos.forEach(function(x){x.classList.toggle('on',x===s);x.setAttribute('aria-hidden',x!==s)});
@@ -1155,11 +1277,14 @@ function fcPasso(sl,dir){var el=sl&&sl.querySelector('.flash'),c=el&&FC[sl.id];i
   fcMostrar(sl,i,r);return true}
 deckEl.addEventListener('click',function(e){var c=e.target.closest('.fcard');if(!c)return;var sl=c.closest('.slide'),el=sl.querySelector('.flash');fcMostrar(sl,+el.dataset.i,+el.dataset.r?0:1)});
 deckEl.addEventListener('keydown',function(e){if((e.key==='Enter')&&e.target.classList.contains('fcard')){e.preventDefault();e.target.click()}});
-function avancar(){if(fcPasso(slides[atual],1))return;var n=slides[atual]&&slides[atual].querySelector('.rev:not(.vis)');if(n&&innerWidth>760){n.classList.add('vis');return}ir(atual+1)}
+function avancar(){if(fcPasso(slides[atual],1))return;var s=slides[atual],n=s&&s.querySelector('.rev:not(.vis)');if(n){n.classList.add('vis');if(n.dataset.g)revelarGrupo(s,n.dataset.g);if(innerWidth<=760)n.scrollIntoView({block:'nearest',behavior:'smooth'});return}ir(atual+1)}
+// um avanço revela juntas as peças que o professor explica juntas (destaque no documento + explicação)
+function revelarGrupo(s,g){s.querySelectorAll('[data-g="'+g+'"]').forEach(function(x){x.classList.add('vis')});var z=s.querySelector('[data-g="'+g+'"][data-z]');if(z){var v=z.dataset.z.split(','),d=z.closest('.docin');d.style.transformOrigin=v[0]+'% '+v[1]+'%';d.style.transform='scale('+v[2]+')'}}
 function voltar(){if(fcPasso(slides[atual],-1))return;ir(atual-1,true)}
 $('prev').addEventListener('click',voltar);
 $('next').addEventListener('click',avancar);
 addEventListener('keydown',function(e){
+  if(!$('concBox').hidden||!$('zoomBox').hidden){if(e.key==='Escape')fecharCaixa();return}
   if(e.key==='Escape'){$('qrBox').hidden=true;$('pMenu').hidden=true;fecharParcial();return}
   if(modo==='atividade'||!$('gate').hidden||!$('lock').hidden||!$('qrBox').hidden||!$('qrPrint').hidden||!$('parcialBox').hidden||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
   if(e.key==='ArrowRight'||e.key==='PageDown'||(e.key===' '&&!/BUTTON/.test(document.activeElement.tagName))){e.preventDefault();avancar()}
@@ -1170,6 +1295,22 @@ deckEl.addEventListener('touchstart',function(e){toque={x:e.touches[0].clientX,y
 deckEl.addEventListener('touchend',function(e){if(!toque)return;var dx=e.changedTouches[0].clientX-toque.x,dy=e.changedTouches[0].clientY-toque.y;
   if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.5&&!e.target.closest('input,textarea,select,.seg')){if(dx<0)avancar();else voltar()}toque=null});
 document.addEventListener('click',function(e){var b=e.target.closest('[data-ir]');if(b)irPara(b.dataset.ir)});
+function mostrarPalpite(e){var sl=e.target.closest&&e.target.closest('.slide');if(!sl)return;if(e.type==='click'&&!e.target.closest('.seg button,.btn'))return;sl.querySelectorAll('.palpite').forEach(function(x){x.classList.add('vis')})}
+document.addEventListener('input',mostrarPalpite);document.addEventListener('click',mostrarPalpite);
+// caixa de conceito e ampliação: não mudam o slide, a etapa nem as respostas; ao fechar, o foco volta para quem abriu
+var abriuCaixa=null;
+function abrirCaixa(id,quem){abriuCaixa=quem;$(id).hidden=false;$(id==='concBox'?'concFechar':'zoomFechar').focus()}
+function fecharCaixa(){$('concBox').hidden=true;$('zoomBox').hidden=true;if(abriuCaixa&&abriuCaixa.focus)abriuCaixa.focus();abriuCaixa=null}
+document.addEventListener('click',function(e){
+  var c=e.target.closest('[data-conc]');
+  if(c){var g=GLOS[c.dataset.conc];if(!g)return;$('concTit').textContent=g.h;$('concDef').textContent=g.d;$('concEx').textContent=g.ex;$('concQ').textContent=g.q;abrirCaixa('concBox',c);return}
+  var z=e.target.closest('[data-zoom]');
+  if(z){$('zoomFig').innerHTML=z.querySelector('.docin').innerHTML;abrirCaixa('zoomBox',z);return}
+  var v=e.target.closest('[data-dvini]');
+  if(v){var f=v.closest('.dvw').querySelector('.dvfig'),ini=f.classList.toggle('ini');v.textContent=ini?'Ver a revelação':'Ver a situação inicial';return}
+  if(e.target.id==='concBox'||e.target.id==='zoomBox'||e.target.id==='concFechar'||e.target.id==='zoomFechar')fecharCaixa();
+});
+
 
 // contador animado
 function contar(el){var alvo=+el.dataset.count,v=0,passo=Math.max(1,Math.round(alvo/60));clearInterval(el._t);
@@ -1247,7 +1388,7 @@ function sequencia(o){
   var i=0,c=0,feito=false,card=$(o.card),resp={};if(o.atv)SEQ[o.atv]=o;
   function desenhar(){
     if(i>=o.itens.length){
-      card.innerHTML='<h3>Você acertou '+c+' de '+o.itens.length+'</h3><p>'+o.fim+'</p><button class="btn" type="button" data-rec="1">Recomeçar</button>';
+      card.innerHTML='<h3>Você acertou '+c+' de '+o.itens.length+'</h3><p>'+o.fim+'</p><button class="btn" type="button" data-rec="1">Recomeçar</button>';if(o.aoFim)o.aoFim(card,resp,o);
       if(!feito){feito=true;var r={};Object.keys(resp).forEach(function(k){r['i'+k]=resp[k]});enviar({etapa:o.etapa,valor:c,atv:o.atv,respostas:r},$(o.sync))}return}
     var it=o.itens[i];
     card.innerHTML='<div class="seq-meta"><span class="chan">'+esc(it.c||o.rotulo)+'</span><span class="hint">'+(i+1)+' de '+o.itens.length+(o.ficticio?' · <span class="fake">FICTÍCIO</span>':'')+'</span></div>'+
@@ -1265,8 +1406,72 @@ function sequencia(o){
   });
   desenhar();
 }
+// questões parecidas, em outro contexto, para conferir se a ideia ficou (não contam nota)
+var QB={
+ quiz1:[{t:'O seu único tênis da escola rasgou. Comprar outro é…',o:['Necessidade','Desejo'],c:0,e:'Isso. Sem ele há prejuízo real: você precisa ir à escola calçado. Escolher o modelo mais caro é que seria desejo.'},
+  {t:'Às 23h você vê um fone em promoção e quer comprar já. O que a regra das 24 horas sugere?',o:['Comprar logo, antes que acabe','Salvar o link e decidir amanhã','Pedir emprestado para não perder'],c:1,e:'Isso. Se amanhã ainda fizer sentido e couber no orçamento, aí você decide.'},
+  {t:'Você recebeu R$ 200 de um bico. Pelo 50-30-20 adaptado, qual é o primeiro passo?',o:['Separar R$ 40 para guardar','Pagar o lanche dos amigos','Esperar o fim do mês para ver se sobra'],c:0,e:'Isso. 20% de R$ 200 = R$ 40, separados assim que o dinheiro chega.'},
+  {t:'O lanche da escola custa R$ 5 num dia e R$ 12 no outro. É uma despesa…',o:['Fixa','Variável'],c:1,e:'Isso. O valor muda de um dia para outro: variável.'},
+  {t:'Uma influenciadora mostra um batom e escreve “parceria paga”. Isso indica que…',o:['Ela usa o batom todo dia','A marca pagou pelo post','O batom está mais barato'],c:1,e:'Isso. “Parceria paga”, “#publi” e “#ad” avisam que é propaganda.'}],
+ quiz2:[{t:'Bicicleta: R$ 500 à vista ou 5x de R$ 120. Quanto você paga a mais parcelando?',o:['R$ 100','R$ 120','R$ 600'],c:0,e:'Isso. 5 × 120 = 600; 600 − 500 = R$ 100 a mais (20%).',w:'Calcule primeiro 5 × 120 e compare com R$ 500.'},
+  {t:'Fatura de R$ 200. Você paga o mínimo, R$ 30. Juros de 14% ao mês no que ficou. Quanto deve no mês seguinte?',o:['R$ 170,00','R$ 193,80','R$ 228,00'],c:1,e:'Isso. Ficaram R$ 170; 14% de 170 = 23,80; 170 + 23,80 = R$ 193,80.',w:'Quanto ficou sem pagar? Some 14% em cima desse valor.'},
+  {t:'Caio quer um videogame de R$ 1.500 e consegue guardar R$ 150 por mês. O crediário é 12x de R$ 160. O que custa menos?',o:['O crediário, porque a parcela é parecida com o que ele guarda','Guardar R$ 150 por mês e comprar à vista em 10 meses'],c:1,e:'Isso. O crediário custa 12 × 160 = R$ 1.920, R$ 420 a mais. Guardando, em 10 meses ele paga R$ 1.500.',w:'Calcule o total do crediário (12 × 160) e compare.'},
+  {t:'SMS: “Seu pacote está retido. Pague R$ 12,90 de taxa neste link para liberar a entrega.” O que fazer?',o:['Pagar, porque é pouco','Conferir o rastreio no app ou site oficial, sem clicar no link','Responder o SMS pedindo mais informações'],c:1,e:'Isso. Taxa por link é o sinal “dinheiro antes”. Confira por um caminho que você escolheu.',w:'Quem escolheu o caminho dessa conversa: você ou quem mandou o SMS?'},
+  {t:'Num jogo, você aposta R$ 5 e tem 40% de chance de receber R$ 10. Em média, quanto perde por aposta?',o:['R$ 1','Nada','R$ 3'],c:0,e:'Isso. Em média recebe 40% × R$ 10 = R$ 4 por aposta de R$ 5: perde R$ 1 toda vez.',w:'Multiplique a chance (40%) pelo prêmio (R$ 10) e compare com os R$ 5.'}],
+ quiz3:[{t:'Bia recebeu R$ 150 do primeiro bico e não tem reserva. Qual é o uso mais seguro?',o:['Gastar tudo num tênis que viu ontem','Guardar uma parte para a reserva e planejar um desejo com o resto','Apostar para tentar dobrar'],c:1,e:'Isso. A reserva protege de dívida; o desejo planejado também cabe.'},
+  {t:'Meta: um curso de R$ 360 em 6 meses. Você já tem R$ 60. Quanto guardar por mês?',o:['R$ 50','R$ 60','R$ 70'],c:0,e:'Isso. Faltam 360 − 60 = R$ 300; 300 ÷ 6 = R$ 50 por mês.',w:'Descubra quanto falta e divida pelos meses.'},
+  {t:'Ana tem 16 anos. Que trabalho a lei permite?',o:['Garçonete num bar até meia-noite','Trabalho de dia, sem atividade perigosa, sem atrapalhar a escola','Ajudante numa obra de construção'],c:1,e:'Isso. A partir dos 16 pode trabalhar, mas até os 18 nunca à noite nem em atividade perigosa ou insalubre.'},
+  {t:'Salário bruto de R$ 1.200. INSS de 7,5% e vale-transporte de 6%. Qual é o líquido?',o:['R$ 1.038','R$ 1.110','R$ 1.128'],c:0,e:'Isso. INSS: R$ 90. Vale-transporte: R$ 72. 1.200 − 90 − 72 = R$ 1.038.',w:'Calcule 7,5% e 6% de 1.200 e tire os dois do bruto.'},
+  {t:'Pedro recebe R$ 900 no dia 1. O aluguel da república, R$ 350, vence no dia 5. O que ele faz no dia 1?',o:['Separa o aluguel e a reserva antes de qualquer gasto','Compra o que precisa e paga o aluguel com o que sobrar','Atrasa o aluguel e paga com juros depois'],c:0,e:'Isso. O que não pode faltar sai primeiro; o resto é o limite do mês.'}]
+};
+function extenso(n){return ['zero','uma','duas','três','quatro','cinco'][n]||String(n)}
+// treino de golpes: o aluno toca no trecho que o fez desconfiar; depois vê o indício e como verificar com segurança
+var TREINO=[
+  {tag:'conhecido',c:'WhatsApp · foto da sua prima',partes:['Oi! Troquei de número, salva esse aqui. ','O app do banco travou aqui no mercado: ','me faz um Pix de R$ 150 agora? ','Te devolvo amanhã cedo.'],sus:[0,2],ex:'“Troquei de número” e um Pix com pressa: é o golpe do número novo.',ver:'Ligue para o número antigo da sua prima, com voz, ou pergunte algo que só ela sabe. Nada de Pix antes disso.'},
+  {tag:'codigo',c:'Ligação · “suporte do aplicativo”',partes:['Aqui é do suporte do seu app de mensagens. ','Vamos atualizar a sua conta. ','Leia para mim o código de 6 números que chegou por SMS ','e pronto, está resolvido.'],sus:[2],ex:'Pedir o código do SMS é o centro do golpe: com ele, roubam a sua conta.',ver:'Desligue. Nenhuma empresa pede código. Ative a verificação em duas etapas no próprio app.'},
+  {tag:'oferta',c:'Anúncio no Instagram',partes:['Tênis original de R$ 799 por R$ 189! ','Frete grátis para todo o Brasil. ','Pagamento só no Pix, ','promoção termina em 15 minutos.'],sus:[0,2,3],ex:'Preço impossível, só Pix e pressa: os três sinais juntos.',ver:'Procure a loja pelo nome no Reclame Aqui e no site oficial da marca. Prefira pagamento com proteção, em site conhecido.'},
+  {tag:'taxa',c:'SMS',partes:['Correios: sua encomenda está retida. ','Para liberar, pague a taxa de R$ 9,90 ','em correios-liberacao.net. ','Prazo: hoje.'],sus:[1,2],ex:'Taxa por link, num endereço que não é o oficial.',ver:'Digite você mesmo o site oficial ou use o app dos Correios com o código de rastreio.'},
+  {tag:'tarefa',c:'Telegram · vaga',partes:['Ganhe R$ 300 por dia curtindo vídeos. ','Já pagamos R$ 20 pela sua primeira tarefa! ','Para o nível VIP, deposite R$ 150 ','e receba o triplo.'],sus:[2,3],ex:'Depositar para trabalhar: trabalho de verdade não cobra de você.',ver:'Pesquise a empresa e o CNPJ. Vaga real tem contrato e não pede depósito.'},
+  {tag:'canal',c:'E-mail · “seu banco”',partes:['Prezado cliente, identificamos um acesso incomum. ','Clique no link abaixo e confirme os seus dados ','em até 2 horas ','para evitar o bloqueio.'],sus:[1,2],ex:'Link para “confirmar dados”, com prazo curto. O banco não pede dados por link.',ver:'Feche o e-mail e abra o app do banco que você já usa, ou ligue para o número do verso do cartão.'}];
+var GOLPE_TAG=['conhecido','canal','codigo','oferta','canal','taxa','tarefa','oferta'];
+function treinoGolpes(card,resp,o){
+  var erros=[];Object.keys(resp).forEach(function(k){if(resp[k]!==o.itens[k].v)erros.push(GOLPE_TAG[k])});
+  var fila=TREINO.filter(function(t){return erros.indexOf(t.tag)>=0}).concat(TREINO.filter(function(t){return erros.indexOf(t.tag)<0})),i=0;
+  var box=document.createElement('div');box.className='treino';box.style.marginTop='.8em';card.appendChild(box);
+  box.innerHTML='<button class="btn on" type="button" data-tr="ini">'+(erros.length?'Treinar os sinais que me confundiram':'Treinar mais sinais de golpe')+'</button>';
+  function msg(){var t=fila[i];box.innerHTML='<div class="seq-meta"><span class="chan">'+esc(t.c)+'</span><span class="hint">Treino '+(i+1)+' de '+fila.length+' · <span class="fake">FICTÍCIO</span></span></div><div class="bubble">'+
+    t.partes.map(function(p,k){return '<button type="button" class="trecho" data-tk="'+k+'">'+esc(p)+'</button>'}).join('')+'</div><p><b>Toque no trecho que mais faz você desconfiar.</b></p><div aria-live="polite" data-trfb></div>'}
+  box.addEventListener('click',function(e){var b=e.target.closest('[data-tr],[data-tk]');if(!b)return;
+    if(b.dataset.tr==='ini'){msg();return}
+    if(b.dataset.tr==='prox'){i++;msg();return}
+    if(b.dataset.tr==='fim'){box.innerHTML='<p class="note">Treino encerrado. Na dúvida, saia da conversa e confirme por um caminho que <b>você</b> escolheu.</p>';return}
+    var t=fila[i];if(box.querySelector('.trecho.ind'))return;
+    var ok=t.sus.indexOf(+b.dataset.tk)>=0;
+    box.querySelectorAll('.trecho').forEach(function(x){if(t.sus.indexOf(+x.dataset.tk)>=0)x.classList.add('ind')});b.classList.add('tocado');
+    box.querySelector('[data-trfb]').innerHTML='<p style="color:'+(ok?'var(--live)':'var(--bad)')+'"><b>'+(ok?'Isso! Esse trecho é um indício.':'Esse trecho sozinho não prova nada. Veja o que está destacado.')+'</b> '+esc(t.ex)+'</p><p class="note"><b>Como verificar com segurança:</b> '+esc(t.ver)+'</p><div class="row">'+
+      (i+1<fila.length?'<button class="btn on" type="button" data-tr="prox">Outra mensagem</button>':'')+'<button class="btn" type="button" data-tr="fim">Terminar o treino</button></div>'});
+}
 function quiz(box,scoreId,syncId,etapa,Q,atv){
-  var notaQ={},escolha={},enviado=false;if(atv)QDEF[atv]=Q;
+  var notaQ={},corr={},escolha={},enviado=false,extra=null,fila=null,fi=0;if(atv)QDEF[atv]=Q;
+  function mostrarExtra(){var qi=fila[fi],b=(QB[etapa]||[])[qi];if(!b){extra.hidden=true;return}
+    extra.innerHTML='<span class="k">Questão parecida · outro contexto</span><b>'+esc(b.t)+'</b><div class="opts">'+b.o.map(function(op,k){return '<button type="button" class="btn" data-xb="'+k+'">'+esc(op)+'</button>'}).join('')+'</div><div class="fb"></div>'}
+  function placar(){var feitas=Object.keys(notaQ).length;if(feitas<Q.length)return;
+    var certas=Object.keys(notaQ).filter(function(x){return notaQ[x]}).length,err=Q.length-certas,cor=Object.keys(corr).length;
+    var t='<b>'+certas+' de '+Q.length+' de primeira.</b> ';
+    if(!err)t+='Todas certas na primeira tentativa!';
+    else if(cor===err)t+=(err===1?'Você corrigiu a outra':'Você corrigiu as outras '+extenso(err))+' após rever a explicação.';
+    else t+='Você já corrigiu '+cor+' de '+err+'. Releia a explicação das que faltam e tente de novo.';
+    $(scoreId).innerHTML=t;
+    if(!enviado){enviado=true;enviar({etapa:etapa,valor:certas,atv:atv,respostas:escolha},$(syncId)).then(function(s){if(!s&&modo!=='prof'&&!DEMO)enviado=false})}
+    if(!extra){var erradas=Q.map(function(q,i){return i}).filter(function(i){return !notaQ[i]});fila=erradas.length?erradas:[Q.length-1];
+      extra=document.createElement('div');extra.className='card q extra';$(scoreId).after(extra);mostrarExtra();
+      extra.addEventListener('click',function(e){var bt=e.target.closest('[data-xb],[data-xn]');if(!bt)return;
+        if(bt.dataset.xn){fi++;mostrarExtra();return}
+        var qi=fila[fi],b=QB[etapa][qi],ok=+bt.dataset.xb===b.c;
+        extra.querySelectorAll('[data-xb]').forEach(function(x){x.classList.remove('right','wrong')});bt.classList.add(ok?'right':'wrong');
+        var fb=extra.querySelector('.fb');fb.style.color=ok?'var(--live)':'var(--bad)';fb.textContent=ok?b.e:(b.w||'Ainda não. Releia a explicação da questão '+(qi+1)+' e tente de novo.');
+        if(ok&&fi+1<fila.length&&!extra.querySelector('[data-xn]')){var n=document.createElement('button');n.type='button';n.className='btn on';n.dataset.xn='1';n.textContent='Outra questão parecida';extra.appendChild(n)}})}
+  }
   Q.forEach(function(q,qi){var d=document.createElement('div');d.className='card q';
     d.innerHTML='<b>'+(qi+1)+'. '+esc(q.t)+'</b><div class="opts"></div><div class="fb"></div>';
     var o=d.querySelector('.opts'),fb=d.querySelector('.fb');
@@ -1275,10 +1480,8 @@ function quiz(box,scoreId,syncId,etapa,Q,atv){
         o.querySelectorAll('button').forEach(function(x){x.classList.remove('right','wrong')});
         var ok=k===q.c;b.classList.add(ok?'right':'wrong');fb.style.color=ok?'var(--live)':'var(--bad)';
         fb.textContent=ok?q.e:(q.w||'Ainda não. Pense de novo.');
-        if(notaQ[qi]===undefined){notaQ[qi]=ok;escolha['q'+qi]=String(k)}
-        var feitas=Object.keys(notaQ).length,certas=Object.keys(notaQ).filter(function(x){return notaQ[x]}).length;
-        if(feitas===Q.length){$(scoreId).textContent='Acertou de primeira: '+certas+' de '+Q.length;
-          if(!enviado){enviado=true;enviar({etapa:etapa,valor:certas,atv:atv,respostas:escolha},$(syncId)).then(function(s){if(!s&&modo!=='prof'&&!DEMO)enviado=false})}}
+        if(notaQ[qi]===undefined){notaQ[qi]=ok;escolha['q'+qi]=String(k)}else if(ok&&!notaQ[qi])corr[qi]=1;
+        placar();
       });o.appendChild(b)});
     $(box).appendChild(d)});
 }
@@ -1288,31 +1491,53 @@ function dicas(btnId,boxId,lista){var n=0;$(btnId).addEventListener('click',func
 function montarFatura(segId,tabId,resId){
   var m='minimo';
   function calc(){
-    var d=500,linhas=[],pago=0;
-    for(var k=1;k<=6;k++){var p=m==='total'?d:m==='minimo'?d*0.15:0;pago+=p;d=(d-p)*1.14;if(d<0.005)d=0;linhas.push([k,p,d]);if(m==='total')break}
-    $(tabId).innerHTML=linhas.map(function(l){return '<tr><td class="num">Mês '+l[0]+'</td><td class="r num">'+brl(l[1])+'</td><td class="r num" style="color:'+(l[2]>0?'var(--bad)':'var(--live)')+'">'+brl(l[2])+'</td></tr>'}).join('');
-    var u=linhas[linhas.length-1];
-    $(resId).innerHTML=m==='total'?'<div class="okbox">Pagou tudo: <b>zero de juros</b>. Usado assim, o cartão é só um jeito de pagar.</div>':
+    // TETO: a lei (14.690/2023) limita juros e encargos do rotativo ao valor da dívida original, então a dívida não passa de 2 × 500.
+    var d=500,linhas=[],pago=0,semTeto=500,teto=1000;
+    for(var k=1;k<=6;k++){var p=m==='total'?d:m==='minimo'?d*0.15:0,lim=false;pago+=p;d=(d-p)*1.14;semTeto=m==='nada'?semTeto*1.14:d;if(d>teto){d=teto;lim=true}if(d<0.005)d=0;linhas.push([k,p,d,lim]);if(m==='total')break}
+    $(tabId).innerHTML=linhas.map(function(l){return '<tr><td class="num">Mês '+l[0]+'</td><td class="r num">'+brl(l[1])+'</td><td class="r num" style="color:'+(l[2]>0?'var(--bad)':'var(--live)')+'">'+brl(l[2])+(l[3]?' <small>(teto da lei)</small>':'')+'</td></tr>'}).join('');
+    var u=linhas[linhas.length-1],p1=m==='minimo'?75:0,r1=500-p1,j1=r1*0.14;
+    var conta=m==='total'?'<p style="margin:0 0 .6em;font-size:.92em"><b>A conta do mês 1:</b> você pagou os R$ 500,00 da fatura. Não sobrou nada para o rotativo, então não há juros.</p>':
+      m==='minimo'?'<p style="margin:0 0 .6em;font-size:.92em"><b>A conta do mês 1:</b> você pagou '+brl(p1)+' dos R$ 500,00. Ficaram '+brl(r1)+'. Com '+brl(j1)+' de juros (14% de '+brl(r1)+'), o próximo saldo é '+brl(r1+j1)+'. Todo mês a mesma conta se repete sobre o novo saldo.</p>':
+      '<p style="margin:0 0 .6em;font-size:.92em"><b>A conta do mês 1:</b> você não pagou nada. Com '+brl(j1)+' de juros (14% de R$ 500,00), o próximo saldo é '+brl(r1+j1)+'. No mês seguinte, os 14% são cobrados sobre esse saldo, que já tem juros dentro.</p>';
+    $(resId).innerHTML=conta+(m==='total'?'<div class="okbox">Pagou tudo: <b>zero de juros</b>. Usado assim, o cartão é só um jeito de pagar.</div>':
       m==='minimo'?'<div class="warn">Em 6 meses você pagou <b>'+brl(pago)+'</b> e ainda deve <b>'+brl(u[2])+'</b>. De tudo o que pagou, só <b>'+brl(500-u[2])+'</b> diminuíram a dívida. O resto foi embora em juros.</div>':
-      '<div class="warn">Sem pagar nada, a dívida de R$ 500 virou <b>'+brl(u[2])+'</b> em 6 meses, e o nome pode ir para o Serasa. A lei limita os juros do rotativo ao valor da dívida, mas ela ainda pode dobrar.</div>';
+      '<div class="warn">Só com os juros de 14%, a dívida chegaria a '+brl(semTeto)+' no 6º mês. Mas a lei limita juros e encargos do rotativo ao valor da dívida original: por isso ela para em <b>'+brl(teto)+'</b>, o <b>dobro</b> dos R$ 500. E o nome pode ir para o Serasa.</div>');
   }
   $(segId).addEventListener('click',function(e){var b=e.target.closest('[data-m]');if(!b)return;m=b.dataset.m;this.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});calc()});
   calc();
 }
 // apostas (usada no slide e na atividade)
 function apostar(n,saldo){var h=[saldo];for(var k=0;k<n;k++){saldo+=Math.random()<0.45?1:-1;h.push(saldo)}return h}
+function redeQ(o){o._rede=true;var d=document.createElement('div');d.className='card';d.style.marginTop='.8em';
+  var OP=['Quanto a pessoa perdeu antes desse ganho','Quantas pessoas perderam no mesmo jogo','Se o post é publicidade paga pela casa','Por quanto tempo ela jogou'];
+  d.innerHTML='<p style="margin:0"><b>Quando alguém mostrar um ganho nas redes sociais, que informação você vai procurar?</b> Marque uma ou mais.</p><div class="chips">'+OP.map(function(t){return '<button type="button" class="chip" data-rq="'+esc(t)+'">'+esc(t)+'</button>'}).join('')+'</div><p class="toast"></p>';
+  $(o.milRes).after(d);
+  d.addEventListener('click',function(e){var b=e.target.closest('[data-rq]');if(!b)return;b.classList.toggle('on');var n=d.querySelectorAll('.chip.on').length;
+    d.querySelector('.toast').innerHTML=n?'Boa pergunta'+(n>1?'s':'')+'. Um print de ganho mostra <b>1 resultado</b>; a simulação mostrou o que acontece com <b>1.000</b>. Sem as perdas, e sem saber se é publi, o ganho não prova nada.':''})}
 function montarApostas(o){
+  var prev=null;
   $(o.jogar).addEventListener('click',function(){
     var h=apostar(100,100),f=h[h.length-1],top=Math.max(Math.max.apply(null,h),110),bot=Math.min(Math.min.apply(null,h),80);
     var pts=h.map(function(v,k){return (k*3).toFixed(1)+','+(100-(v-bot)/(top-bot)*100).toFixed(1)}).join(' '),y=(100-(100-bot)/(top-bot)*100).toFixed(1);
     $(o.chart).innerHTML='<line x1="0" x2="300" y1="'+y+'" y2="'+y+'" stroke="var(--muted)" stroke-dasharray="3 3" stroke-width="1" vector-effect="non-scaling-stroke"/><polyline fill="none" stroke="'+(f>=100?'var(--live)':'var(--bad)')+'" stroke-width="2" vector-effect="non-scaling-stroke" points="'+pts+'"/>';
     $(o.saldo).textContent='Saldo: R$ '+f;
-    $(o.res).innerHTML=f>100?'Terminou com <b>R$ '+(f-100)+' a mais</b>. Sorte! Jogue de novo e veja quanto tempo ela dura.':f===100?'Empatou. Jogue de novo.':'Perdeu <b>R$ '+(100-f)+'</b>. Em média, quem faz 100 apostas perde R$ 10. A conta não falha.';
+    var conv=' Antes de jogar de novo: o que você prevê para <b>1.000 jogadores</b>? Toque em <b>Simular 1.000 jogadores</b>.';
+    $(o.res).innerHTML=f>100?'Você terminou no lucro: <b>R$ '+(f-100)+' a mais</b>.'+conv:f===100?'Empatou: terminou com os mesmos R$ 100.'+conv:'Perdeu <b>R$ '+(100-f)+'</b>. Foi azar ou era esperado?'+conv;
   });
+  function rodar(){
+    var perd=0,ganh=0,casa=0;for(var k=0;k<1000;k++){var f=apostar(100,100)[100];if(f<100)perd++;else if(f>100)ganh++;casa+=100-f}
+    var pp=Math.round(perd/10),pg=Math.round(ganh/10);
+    var cmp='<div class="cmpbox"><div><span class="k">Sua previsão</span><b>'+{menos:'Menos da metade perderia',metade:'Mais ou menos metade perderia',maioria:'A maioria perderia'}[prev]+'</b></div><div><span class="k">Resultado</span><b>'+pp+'% perderam</b></div><p>'+(prev==='maioria'?'Você previu bem: a maioria perde.':'Perderam mais pessoas do que você esperava.')+'</p></div>';
+    $(o.milRes).innerHTML='<div class="row" style="gap:1.2em;flex-wrap:nowrap;align-items:flex-start"><div><span class="bigstat" style="color:var(--bad)">'+pp+'%</span><br><span class="hint">perderam</span></div><div><span class="bigstat" style="color:var(--live)">'+pg+'%</span><br><span class="hint">no lucro</span></div><div><span class="bigstat" style="color:var(--navy)">'+brl(casa/1000)+'</span><br><span class="hint">perda média</span></div></div>'+cmp+
+      (o.rede?'':'<p class="rev" style="font-size:.9em;margin:.4em 0 0"><b>Por quê?</b> Em 100 apostas de R$ 1, espera-se <b>45 vitórias</b> (+R$ 1) e <b>55 derrotas</b> (−R$ 1): <b>perda média de R$ 10</b>. Cada um tem um resultado diferente, e alguns até lucram. Mas a média de todos fica perto de −R$ 10, e é isso que a casa embolsa: <b>'+brl0(casa)+'</b>.</p>');
+    $(o.mil).textContent='Simular de novo';$(o.milRes).classList.remove('hint');
+    if(o.rede&&!o._rede)redeQ(o);
+  }
   $(o.mil).addEventListener('click',function(){
-    var perd=0,casa=0;for(var k=0;k<1000;k++){var f=apostar(100,100)[100];if(f<100)perd++;casa+=100-f}
-    $(o.milRes).innerHTML='<div class="row" style="gap:1.5em"><div><span class="bigstat" style="color:var(--bad)">'+Math.round(perd/10)+'%</span><br><span class="hint">terminaram perdendo</span></div><div><span class="bigstat" style="color:var(--navy)">'+brl0(casa)+'</span><br><span class="hint">ficaram com a casa</span></div></div><p class="hint">Os poucos que ganharam postam o vídeo. A casa ganha um pouco em <b>cada</b> rodada, de <b>todo mundo</b>.</p>';
+    if(prev===null){$(o.milRes).classList.remove('hint');$(o.milRes).innerHTML='<p><b>Antes de ver: de 1.000 pessoas que fazem 100 apostas, quantas terminam perdendo?</b></p><div class="row"><button class="btn" type="button" data-prev="menos">Menos da metade</button><button class="btn" type="button" data-prev="metade">Mais ou menos metade</button><button class="btn" type="button" data-prev="maioria">A maioria</button></div>';return}
+    rodar();
   });
+  $(o.milRes).addEventListener('click',function(e){var b=e.target.closest('[data-prev]');if(!b)return;prev=b.dataset.prev;rodar()});
 }
 
 // =============== SIMULAÇÕES DOS SLIDES ===============
@@ -1339,7 +1564,7 @@ montarFatura('zFatModo','zFatTab','zFatRes');
 montarApostas({jogar:'zApJogar',saldo:'zApSaldo',chart:'zApChart',res:'zApRes',mil:'zApMil',milRes:'zApMilRes'});
 var dado={s:0,n:0};
 function zDado(){var casa=dado.n-4*dado.s;$('zDJog').textContent=dado.s+dado.n;$('zDCasa').textContent=(casa>0?'+':'')+casa+' fichas';$('zDCasa').style.color=casa>=0?'var(--bad)':'var(--live)';
-  $('zDMsg').textContent=dado.s+dado.n<12?'Continue registrando…':casa>0?'A casa está ganhando, como a matemática previu.':'Os jogadores estão com sorte… por enquanto. Jogue mais rodadas.'}
+  $('zDLei').hidden=dado.s+dado.n<12;$('zDMsg').textContent=dado.s+dado.n<12?'Continue registrando…':casa>0?'A casa está ganhando, como a matemática previu.':'Os jogadores estão com sorte… por enquanto. Jogue mais rodadas.'}
 $('zD6').addEventListener('click',function(){dado.s++;zDado()});$('zDn').addEventListener('click',function(){dado.n++;zDado()});$('zD0').addEventListener('click',function(){dado={s:0,n:0};zDado()});
 function zR(){var x=num($('zRV').value),n=+$('zRM').value;$('zRMTxt').textContent=n+' meses';
   function fv(r){return r?x*(Math.pow(1+r,n)-1)/r:x*n}
@@ -1415,25 +1640,34 @@ function linhasOrc(){
     '<td class="acao"><button class="btn sm" type="button" data-del="'+i+'" aria-label="Remover este gasto">✕<span class="so-cel"> Remover</span></button></td></tr>'}).join('')||'<tr><td colspan="5" class="hint cheia">Escolha um modelo acima ou adicione seus gastos.</td></tr>';
 }
 function somaOrc(){var r=num(orc.renda),nec=0,des=0,fix=0,vari=0;orc.linhas.forEach(function(l){var v=num(l[1]);if(l[3]==='Desejo')des+=v;else nec+=v;if(l[2]==='Fixa')fix+=v;else vari+=v});
-  return {renda:r,guardar:r*0.2,nec:nec,des:des,fix:fix,vari:vari,sobra:r-r*0.2-nec-des}}
+  var g=orc.guardar!=null?num(orc.guardar):r*0.2;
+  return {renda:r,guardar:g,auto:orc.guardar==null,nec:nec,des:des,fix:fix,vari:vari,sobra:r-g-nec-des}}
 function resumoOrc(){
   var s=somaOrc(),r=s.renda;
-  barras($('orcBarras'),[{n:'Guardar (20%)',v:s.guardar,c:'var(--live)'},{n:'Necessidades',v:s.nec,meta:r*0.5,t:brl(s.nec)+' / '+brl0(r*0.5)},{n:'Desejos',v:s.des,c:'var(--gold)',meta:r*0.3,t:brl(s.des)+' / '+brl0(r*0.3)},{n:'Sobra',v:Math.max(0,s.sobra),c:'var(--p1)',t:brl(s.sobra)}],r||1);
+  $('orcGuardar').placeholder=r?'20% = '+String((r*0.2).toFixed(2)).replace('.',','):'20% da renda';
+  var pg=r?Math.round(s.guardar/r*100):20;
+  barras($('orcBarras'),[{n:'Guardar ('+pg+'%)',v:s.guardar,c:'var(--live)'},{n:'Necessidades',v:s.nec,meta:r*0.5,t:brl(s.nec)+' / '+brl0(r*0.5)},{n:'Desejos',v:s.des,c:'var(--gold)',meta:r*0.3,t:brl(s.des)+' / '+brl0(r*0.3)},{n:'Sobra',v:Math.max(0,s.sobra),c:'var(--p1)',t:brl(s.sobra)}],r||1);
   var m='';
   if(!r)m='<p class="hint">Digite quanto você recebe por mês.</p>';
+  else if(s.nec>r+0.005)m='<div class="warn">Só as necessidades já somam <b>'+brl(s.nec)+'</b>: '+brl(s.nec-r)+' a mais do que você recebe. Confira se todas são mesmo necessidades e se alguma pode custar menos.</div>';
+  else if(s.nec+s.guardar>r+0.005){var rest=r-s.nec,op=[Math.floor(rest*2/3/10)*10,Math.floor(rest/10)*10||Math.floor(rest)].filter(function(v,i,a){return v>0&&a.indexOf(v)===i});
+    m='<div class="warn">Depois do essencial, restam <b>'+brl(rest)+'</b>. Sua meta de guardar '+brl(s.guardar)+' ficou <b>'+brl(s.guardar-rest)+'</b> acima disso.'+(s.des>0?' Os desejos ('+brl(s.des)+') vão ter que esperar este mês.':'')+' <b>Que valor você consegue reservar neste mês?</b>'+
+      (op.length?'<div class="row" style="margin-top:.5em">'+op.map(function(v){return '<button class="btn sm" type="button" data-g="'+v+'">Testar '+brl0(v)+'</button>'}).join('')+'</div>':'')+'</div>'}
   else if(s.sobra<-0.005)m='<div class="warn">Passou <b>'+brl(-s.sobra)+'</b> do que você ganha. Corte primeiro um <b>desejo</b>. O "guardar" não se corta.</div>';
   else if(s.des>r*0.3+0.005)m='<div class="note">Os desejos passaram de 30%. Dá para fechar a conta, mas veja se algum pode esperar.</div>';
-  else if(s.nec>r*0.5+0.005)m='<div class="note">As necessidades passaram de 50%. É normal quando a renda é pequena. Diminua os desejos, não o guardar.</div>';
-  else m='<div class="okbox">Orçamento fechado: você guarda <b>'+brl(s.guardar)+'</b> por mês, o que dá <b>'+brl0(s.guardar*12)+'</b> em um ano. Fixas: '+brl(s.fix)+' · Variáveis: '+brl(s.vari)+'.</div>';
+  else if(s.nec>r*0.5+0.005)m='<div class="note">As necessidades ocupam <b>'+Math.round(s.nec/r*100)+'%</b> da renda. É normal quando a renda é pequena. Você guarda <b>'+brl(s.guardar)+'</b> ('+pg+'%)'+(s.sobra>0.005?' e ainda sobram <b>'+brl(s.sobra)+'</b>: dá para guardar mais ou usar num desejo.':', e o mês fecha certinho.')+(s.des>0?' Se precisar apertar, diminua os desejos, não o guardar.':'')+'</div>';
+  else m='<div class="okbox">Orçamento fechado: você guarda <b>'+brl(s.guardar)+'</b> por mês ('+pg+'% da renda), o que dá <b>'+brl0(s.guardar*12)+'</b> em um ano.'+(pg<20?' Ficou abaixo dos 20%, mas é um começo: quando a renda crescer, aumente o guardar.':'')+' Fixas: '+brl(s.fix)+' · Variáveis: '+brl(s.vari)+'.</div>';
   $('orcMsg').innerHTML=m;
 }
 function salvarOrcLocal(){gravar('orc',orc);resumoOrc()}
 $('orcPerfis').addEventListener('click',function(e){var b=e.target.closest('[data-p]');if(!b)return;
   if(orc.linhas.length&&orc.perfil!==b.dataset.p&&!confirm('Trocar pelo modelo? Os gastos que você digitou serão substituídos.'))return;
-  var md=MODELOS[b.dataset.p];orc={perfil:b.dataset.p,renda:md.renda,linhas:md.linhas.map(function(l){return l.slice()})};
+  var md=MODELOS[b.dataset.p];orc={perfil:b.dataset.p,renda:md.renda,guardar:null,linhas:md.linhas.map(function(l){return l.slice()})};$('orcGuardar').value='';
   $('orcRenda').value=String(md.renda).replace('.',',');marcarPerfil();linhasOrc();salvarOrcLocal()});
 function marcarPerfil(){$('orcPerfis').querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x.dataset.p===orc.perfil)})}
 $('orcRenda').addEventListener('input',function(){orc.renda=num(this.value);salvarOrcLocal()});
+$('orcGuardar').addEventListener('input',function(){orc.guardar=this.value.trim()===''?null:num(this.value);salvarOrcLocal()});
+$('orcMsg').addEventListener('click',function(e){var b=e.target.closest('[data-g]');if(!b)return;orc.guardar=+b.dataset.g;$('orcGuardar').value=String(orc.guardar).replace('.',',');salvarOrcLocal()});
 $('orcLinhas').addEventListener('input',function(e){var tr=e.target.closest('tr[data-i]');if(!tr||e.target.dataset.f===undefined)return;var f=+e.target.dataset.f;
   orc.linhas[+tr.dataset.i][f]=f===1?num(e.target.value):e.target.value;salvarOrcLocal()});
 $('orcLinhas').addEventListener('change',function(e){if(e.target.tagName==='SELECT'){var tr=e.target.closest('tr[data-i]');orc.linhas[+tr.dataset.i][+e.target.dataset.f]=e.target.value;salvarOrcLocal()}});
@@ -1449,7 +1683,7 @@ $('orcSalvar').addEventListener('click',function(){
   if(s.sobra<-0.005){el.className='sync err';el.textContent='Seus gastos passaram da sua renda. Ajuste antes de salvar.';return}
   enviar({etapa:'orcamento',valor:1,textos:{orcamento:textoOrc()},atv:'e1b3',respostas:{perfil:orc.perfil||'outro',renda:s.renda,nec:Math.round(s.nec/s.renda*100),des:Math.round(s.des/s.renda*100),sobra:Math.round(s.sobra/s.renda*100)}},el);
 });
-if(orc.renda)$('orcRenda').value=String(orc.renda).replace('.',',');marcarPerfil();linhasOrc();resumoOrc();
+if(orc.renda)$('orcRenda').value=String(orc.renda).replace('.',',');if(orc.guardar!=null)$('orcGuardar').value=String(orc.guardar).replace('.',',');marcarPerfil();linhasOrc();resumoOrc();
 
 // =============== ATIVIDADE E1·4 CONTROLE ===============
 var CATS=['Alimentação','Transporte','Escola','Celular e internet','Lazer','Jogos e apps'];
@@ -1506,20 +1740,27 @@ $('jConferir').addEventListener('click',function(){
   else if(okT&&okM){fb.style.color='var(--bad)';fb.textContent='Total e diferença certos. Agora: quantas parcelas de R$ 135 juntam R$ 1.200? (Arredonde para cima.)'}
   else if(okT){fb.style.color='var(--bad)';fb.textContent='O total está certo. Agora compare o total com o preço à vista.'}
   else{fb.style.color='var(--bad)';fb.textContent='Ainda não. Peça uma dica.'}
+  if(ms===8)barraCel(false);else $('jBarra').hidden=true;
 });
+// quem responde 8 meses vê que ainda falta: R$ 1.080 contra o preço de R$ 1.200, e faz o 9º depósito
+function barraCel(dep){var v=dep?1215:1080,b=$('jBarra');b.hidden=false;
+  b.innerHTML='<p style="margin:.6em 0 .3em"><b>'+(dep?'Com o 9º depósito:':'Guardando R$ 135 por mês, em 8 meses você junta:')+'</b></p><div class="bars" id="jBars"></div><p class="hint" style="margin:.2em 0"><b style=\"color:var(--bad)\">▍</b> A marca vermelha é o preço à vista: R$ 1.200.</p>'+
+    (dep?'<p style="color:var(--live)">Agora sim: <b>R$ 1.215</b> passa do preço. Por isso são <b>9 meses</b>: 1.200 ÷ 135 = 8,9, e arredonda para cima.</p>':'<p>8 × 135 = <b>R$ 1.080</b>. Ainda faltam <b>R$ 120</b>.</p><div class="row"><button class="btn on" type="button" id="jDep">Fazer mais um depósito de R$ 135</button></div>');
+  barras($('jBars'),[{n:dep?'9 depósitos':'8 depósitos',v:v,meta:1200,c:dep?'var(--live)':'var(--gold)',t:brl(v)}],1300);
+  if(!dep)$('jDep').addEventListener('click',function(){barraCel(true)})}
 dicas('jDica','jDicas',['Quantas parcelas são, e de quanto é cada uma?','O total é <code>12 × 135</code>.','Quanto paga a mais = <code>total do parcelado − 1.200</code>.','Meses: <code>1.200 ÷ 135</code> dá 8,9. Em 8 meses ainda falta; arredonde para cima.']);
 
 // =============== ATIVIDADE E2·6 FATURA ===============
 montarFatura('fatModo','fatTabela','fatResumo');
 var fatOk=false,fatPrim=true,FATOPC=[['Porque o pagamento mínimo vai primeiro para a anuidade e as taxas do cartão',0],['Porque os juros do rotativo são cobrados em cima de tudo que ficou sem pagar',1],['Porque o banco cobra uma multa fixa de 15% todo mês',0]];
 $('fatOpts').innerHTML=FATOPC.map(function(o,i){return '<button class="btn" type="button" data-f="'+i+'">'+esc(o[0])+'</button>'}).join('');
-$('fatOpts').addEventListener('click',function(e){var b=e.target.closest('[data-f]');if(!b)return;var ok=FATOPC[+b.dataset.f][1]===1,fb=$('fatFb');
+$('fatOpts').addEventListener('click',function(e){var b=e.target.closest('[data-f]');if(!b)return;$('fatResumo').hidden=false;var ok=FATOPC[+b.dataset.f][1]===1,fb=$('fatFb');
   fb.style.color=ok?'var(--live)':'var(--bad)';fb.textContent=ok?'Isso. Você paga 15%, mas os 85% que ficaram ganham 14% de juros. Quase todo o seu pagamento vai embora em juros.':'Não é isso. Olhe a tabela: o que acontece com o que fica sem pagar?';
   if(fatPrim){fatPrim=false;if(ok)fatOk=true;enviar({etapa:'fatura',valor:ok?1:0,atv:'e2b6',respostas:{r:b.dataset.f}},$('syncFat'))}
   else if(ok&&!fatOk){fatOk=true;enviar({etapa:'fatura',valor:1},$('syncFat'))}});
 
 // =============== ATIVIDADE E2·7 GOLPES ===============
-sequencia({card:'golpeCard',sync:'syncGo',etapa:'golpes',atv:'e2b7',balao:true,ficticio:true,
+sequencia({card:'golpeCard',sync:'syncGo',etapa:'golpes',atv:'e2b7',aoFim:treinoGolpes,balao:true,ficticio:true,
   opcoes:[{v:'g',t:'É golpe',cls:'danger'},{v:'s',t:'É seguro',cls:'good'}],
   itens:[
     {c:'WhatsApp · número que você já conhece',m:'Mensagem do número de sempre do seu tio: “Tô sem limite no app, faz um Pix de R$ 200 para a chave da minha esposa? Te devolvo à noite.”',v:'g',r:'Golpe. O número é o de sempre, mas a conta pode ter sido invadida. Ligue para o seu tio, com voz, antes de qualquer Pix.'},
@@ -1533,11 +1774,11 @@ sequencia({card:'golpeCard',sync:'syncGo',etapa:'golpes',atv:'e2b7',balao:true,f
   fim:'Os golpes mais perigosos parecem normais: número conhecido, muitos seguidores, “central do banco”. Na dúvida, <b>saia da conversa</b> e confirme por um caminho que <b>você</b> escolheu.'});
 
 // =============== ATIVIDADE E2·8 APOSTAS ===============
-montarApostas({jogar:'apJogar',saldo:'apSaldo',chart:'apChart',res:'apRes',mil:'apMil',milRes:'apMilRes'});
+montarApostas({jogar:'apJogar',saldo:'apSaldo',chart:'apChart',res:'apRes',mil:'apMil',milRes:'apMilRes',rede:true});
 var apOk=false,apPrim=true,APOPC=[['Porque quem ganha no começo tende a perder depois, quando a sorte acaba',0],['Porque as regras dão vantagem à casa em toda rodada',1],['Porque a casa escolhe quem vai ganhar',0]];
 $('apOpts').innerHTML=APOPC.map(function(o,i){return '<button class="btn" type="button" data-a="'+i+'">'+esc(o[0])+'</button>'}).join('');
 $('apOpts').addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b)return;var ok=APOPC[+b.dataset.a][1]===1,fb=$('apFb');
-  fb.style.color=ok?'var(--live)':'var(--bad)';fb.textContent=ok?'Isso. A chance é de 45%, e não de 50%. Esses 5% de diferença, multiplicados por milhões de apostas, são o lucro da casa.':'Não. A sorte não “acaba” e a casa nem precisa escolher ninguém: olhe a simulação de 1.000 jogadores e veja quantos terminam no lucro.';
+  fb.style.color=ok?'var(--live)':'var(--bad)';fb.innerHTML=ok?'Isso. A chance é de 45%, e não de 50%. Esses 5% de diferença, multiplicados por milhões de apostas, são o lucro da casa. <b>Por quê?</b> Em 100 apostas de R$ 1, espera-se 45 vitórias (+R$ 1) e 55 derrotas (−R$ 1): perda média de R$ 10 por jogador. Alguns lucram, mas a média de todos fica perto de −R$ 10, e é isso que a casa embolsa.':'Não. A sorte não “acaba” e a casa nem precisa escolher ninguém: olhe a simulação de 1.000 jogadores e veja quantos terminam no lucro.';
   if(apPrim){apPrim=false;if(ok)apOk=true;enviar({etapa:'apostas',valor:ok?1:0,atv:'e2b8',respostas:{r:b.dataset.a}},$('syncAp'))}
   else if(ok&&!apOk){apOk=true;enviar({etapa:'apostas',valor:1},$('syncAp'))}});
 
@@ -1553,14 +1794,28 @@ function linhasMeta(){
 }
 $('metaLinhas').addEventListener('input',function(e){var tr=e.target.closest('tr[data-i]');if(!tr)return;var i=+tr.dataset.i,f=e.target.dataset.f;
   metas[i][f]=f==='n'?e.target.value.trim():f==='v'?num(e.target.value):parseInt(e.target.value,10)||0;gravar('metas',metas);
-  $('mt'+i).textContent=tipoMeta(metas[i].p);$('mm'+i).textContent=metaValida(metas[i])?brl(metas[i].v/metas[i].p):'—';contaMetas()});
+  $('mt'+i).textContent=tipoMeta(metas[i].p);$('mm'+i).textContent=metaValida(metas[i])?brl(metas[i].v/metas[i].p):'—';contaMetas();cabeMetas()});
+var metaG=ler('metaG',null);
+function guardarMetas(){if(metaG!=null)return num(metaG);var so=somaOrc();return so.renda>0?so.guardar:0}
+function totMetas(){return metas.filter(metaValida).reduce(function(a,m){return a+m.v/m.p},0)}
+function cabeMetas(){var mv=metas.filter(metaValida),el=$('metaCabe');if(!mv.length){el.innerHTML='';return}
+  var tot=totMetas(),g=guardarMetas();
+  if(!g){el.innerHTML='<div class="note">Suas metas pedem <b>'+brl(tot)+'</b> por mês. Diga quanto você consegue guardar por mês para ver se elas cabem.</div>';return}
+  if(tot>g+0.005){var big=mv.reduce(function(a,m){return m.v/m.p>a.v/a.p?m:a}),livre=g-(tot-big.v/big.p),sug;
+    if(livre>0.005){var p2=Math.ceil(big.v/livre);sug=' Por exemplo: se “'+esc(big.n)+'” passar de '+big.p+' para <b>'+p2+' meses</b>, a conta fecha.'}
+    else sug=' Mesmo adiando uma delas, não cabe: escolha qual meta fica para depois.';
+    el.innerHTML='<div class="warn">Suas metas pedem <b>'+brl(tot)+'</b> por mês. Você consegue guardar <b>'+brl(g)+'</b>. Faltam <b>'+brl(tot-g)+'</b>. <b>Qual delas pode esperar?</b> Aumente o prazo de uma meta e veja a diferença mudar.'+sug+'</div>'}
+  else el.innerHTML='<div class="okbox">Suas metas pedem <b>'+brl(tot)+'</b> por mês e cabem nos <b>'+brl(g)+'</b> que você guarda. Sobram '+brl(g-tot)+'.</div>'}
+(function(){var so=somaOrc();if(metaG!=null)$('metaGuardar').value=String(metaG).replace('.',',');
+  else if(so.renda>0){$('metaGuardar').value=String(Math.round(so.guardar*100)/100).replace('.',',');$('metaGuardarHint').textContent='Veio do seu orçamento. Pode mudar.'}})();
+$('metaGuardar').addEventListener('input',function(){metaG=this.value.trim()===''?null:num(this.value);gravar('metaG',metaG);$('metaGuardarHint').textContent='';cabeMetas()});
 function contaMetas(){var n=metas.filter(metaValida).length;$('metaScore').textContent=n+' de 3 metas completas';return n}
-function textoMetas(){return metas.filter(metaValida).map(function(m){return m.n+': '+brl(m.v)+' em '+m.p+' meses ('+tipoMeta(m.p)+' prazo; '+brl(m.v/m.p)+'/mês)'}).join(' | ')}
+function textoMetas(){var g=guardarMetas();return metas.filter(metaValida).map(function(m){return m.n+': '+brl(m.v)+' em '+m.p+' meses ('+tipoMeta(m.p)+' prazo; '+brl(m.v/m.p)+'/mês)'}).join(' | ')+(g?' || Pedem '+brl(totMetas())+'/mês; consigo guardar '+brl(g)+'/mês':'')}
 $('metaSalvar').addEventListener('click',function(){var n=contaMetas(),el=$('syncMeta');
   if(!n){el.className='sync err';el.textContent='Preencha nome, valor e prazo de pelo menos uma meta.';return}
   var mv=metas.filter(metaValida);
   enviar({etapa:'metas',valor:n,textos:{metas:textoMetas()},atv:'e3b9',respostas:{tipos:mv.map(function(m){return tipoMeta(m.p)}),valor:Math.round(mv.reduce(function(a,m){return a+m.v},0)/mv.length),prazo:Math.round(mv.reduce(function(a,m){return a+m.p},0)/mv.length)}},el)});
-linhasMeta();contaMetas();
+linhasMeta();contaMetas();cabeMetas();
 
 // =============== ATIVIDADE E3·10 RENDA ===============
 var RD=[
@@ -1664,6 +1919,64 @@ document.querySelectorAll('[data-ref]').forEach(function(box){var n=box.dataset.
       else{fb.style.color='var(--bad)';fb.textContent='Não consegui enviar. Confira a internet e tente de novo.'}});
   });
 });
+
+// ---------- desafio de decisão no celular: escolher + motivo → nova condição → manter ou mudar + motivo → fechamento ----------
+function desafioCel(box){var id=box.dataset.des,d=DES[id],st=ler('des'+id,{});
+  function salvar(){gravar('des'+id,st)}
+  function nomeOp(v){for(var i=0;i<d.ops.length;i++)if(d.ops[i][0]===v)return d.ops[i][1];return ''}
+  function mot(m,o){return m==='Outro motivo'?((o||'').trim()||'outro motivo'):m}
+  function pronto(m,o){return !!m&&(m!=='Outro motivo'||(o||'').trim().length>2)}
+  function chips(l,sel,a){return '<div class="chips">'+l.concat(['Outro motivo']).map(function(t){return '<button type="button" class="chip'+(sel===t?' on':'')+'" data-'+a+'="'+esc(t)+'">'+esc(t)+'</button>'}).join('')+'</div>'}
+  function desenhar(){
+    var h='<span class="addr">ENCONTRO '+d.n+' · DESAFIO DE DECISÃO</span><h2>'+esc(d.q)+'</h2><div class="card"><span class="k">1 · Sua escolha</span>';
+    if(!st.ok1){
+      h+='<div class="row">'+d.ops.map(function(o){return '<button type="button" class="btn'+(st.ini===o[0]?' on':'')+'" data-ini="'+o[0]+'">'+esc(o[1])+'</button>'}).join('')+'</div>';
+      if(st.ini){h+='<p style="margin:0"><b>Por quê?</b> Toque no motivo que mais pesou.</p>'+chips(d.mot,st.mi,'mi');
+        if(st.mi==='Outro motivo')h+='<input type="text" data-k="mio" maxlength="140" placeholder="Escreva o seu motivo" value="'+esc(st.mio||'')+'">';
+        h+='<div class="row"><button type="button" class="btn on" data-ok="1"'+(pronto(st.mi,st.mio)?'':' disabled')+'>Confirmar minha escolha</button></div>'}
+      else h+='<p class="hint" style="margin:0">Ainda não há certo ou errado. Escolha o que você faria de verdade.</p>';
+    }else h+='<p style="margin:0">Você escolheu <b>'+esc(nomeOp(st.ini))+'</b>, porque: <b>'+esc(mot(st.mi,st.mio))+'</b>.</p>';
+    h+='</div>';
+    if(st.ok1&&!st.rev)h+='<div class="card"><span class="k">2 · Olhe para o telão</span><p style="margin:0">O professor vai ouvir duas justificativas e depois mostrar uma <b>nova condição</b>. Quando ela aparecer no telão, toque abaixo.</p><div class="row"><button type="button" class="btn on" data-ver="1">Ver a nova condição</button></div></div>';
+    if(st.rev){
+      h+='<div class="card revela" style="border-top-color:var(--gold)"><span class="k">2 · Nova condição</span><p class="lead" style="margin:0">'+esc(d.rev)+'</p><p class="hint" style="margin:0">Aprofundar: '+d.conc.map(function(k){return '<button type="button" class="conc" data-conc="'+k+'">'+GLOS[k].t+'</button>'}).join(' · ')+'</p></div><div class="card"><span class="k">3 · Mantém ou muda?</span>';
+      if(!st.ok2){
+        h+='<div class="row">'+d.ops.map(function(o){return '<button type="button" class="btn'+(st.fim===o[0]?' on':'')+'" data-fim="'+o[0]+'">'+esc(o[1])+(o[0]===st.ini?' (minha 1ª escolha)':'')+'</button>'}).join('')+'</div>';
+        if(st.fim){h+='<p style="margin:0"><b>'+(st.fim===st.ini?'Por que mantém?':'Por que muda?')+'</b></p>'+chips(d.mot2,st.mf,'mf');
+          if(st.mf==='Outro motivo')h+='<input type="text" data-k="mfo" maxlength="140" placeholder="Escreva o seu motivo" value="'+esc(st.mfo||'')+'">';
+          h+='<div class="row"><button type="button" class="btn on" data-ok="2"'+(pronto(st.mf,st.mfo)?'':' disabled')+'>Confirmar</button></div>'}
+      }else{var mudou=st.fim!==st.ini;
+        h+='<p style="margin:0">'+(mudou?'Você mudou de <b>'+esc(nomeOp(st.ini))+'</b> para <b>'+esc(nomeOp(st.fim))+'</b>':'Você manteve <b>'+esc(nomeOp(st.ini))+'</b>')+', porque: <b>'+esc(mot(st.mf,st.mfo))+'</b>.</p><p class="note" style="margin:0">'+
+          (mudou?'A situação mudou e você reviu a decisão. Decidir bem é isso: olhar de novo quando chega uma informação nova.':'Manter a escolha, sabendo explicar por quê depois da informação nova, também mostra que você pensou.')+'</p>'}
+      h+='</div>'}
+    if(st.ok2)h+='<div class="card"><span class="k">4 · Para fechar</span><label for="dt'+id+'"><b>'+esc(d.fecho)+'</b></label><textarea id="dt'+id+'" data-k="txt" maxlength="500" placeholder="Escreva com as suas palavras.">'+esc(st.txt||'')+'</textarea>'+
+      '<label for="ds'+id+'"><b>Complete: “Eu mudaria de ideia se…”</b></label><input id="ds'+id+'" type="text" data-k="se" maxlength="200" placeholder="'+esc(d.ex)+'" value="'+esc(st.se||'')+'">'+
+      '<div class="row"><button type="button" class="btn on" data-env="1">Enviar</button></div><p class="toast" data-fb></p><p class="sync" data-sync></p></div>';
+    box.innerHTML=h;
+  }
+  box.addEventListener('click',function(e){var b=e.target.closest('button');if(!b||b.disabled||b.dataset.conc)return;var a=b.dataset,foco=null;
+    if(a.ini){st.ini=a.ini;st.mi=null}
+    else if(a.mi!==undefined){st.mi=a.mi;if(a.mi==='Outro motivo')foco='mio'}
+    else if(a.ok==='1')st.ok1=true;
+    else if(a.ver)st.rev=true;
+    else if(a.fim){st.fim=a.fim;st.mf=null}
+    else if(a.mf!==undefined){st.mf=a.mf;if(a.mf==='Outro motivo')foco='mfo'}
+    else if(a.ok==='2'){st.ok2=true;foco='txt'}
+    else if(a.env){enviarDes();return}
+    else return;
+    salvar();desenhar();var f=foco&&box.querySelector('[data-k="'+foco+'"]');if(f)f.focus()});
+  box.addEventListener('input',function(e){var k=e.target.dataset.k;if(!k)return;st[k]=e.target.value;salvar();
+    var ok=box.querySelector('[data-ok]');if(ok&&(k==='mio'||k==='mfo'))ok.disabled=!pronto(k==='mio'?st.mi:st.mf,st[k])});
+  function enviarDes(){var fb=box.querySelector('[data-fb]'),txt=(st.txt||'').trim(),se=(st.se||'').trim().replace(/^(eu\s+)?mudaria de ideia se\s*/i,'');
+    if(txt.length<10){fb.style.color='var(--bad)';fb.textContent='Responda à pergunta de fechamento com pelo menos uma frase.';return}
+    if(se.length<6){fb.style.color='var(--bad)';fb.textContent='Complete com uma condição concreta. Exemplo: Eu mudaria de ideia se'+d.ex.slice(1);return}
+    var mudou=st.fim!==st.ini,t={};
+    t['desafio'+d.n]='Antes: '+nomeOp(st.ini)+' ('+mot(st.mi,st.mio)+'). Depois: '+nomeOp(st.fim)+' ('+mot(st.mf,st.mfo)+'). Fechamento: '+txt+' | Eu mudaria de ideia se '+se;
+    fb.style.color='var(--live)';fb.textContent='Pronto! Você escolheu, justificou, '+(mudou?'mudou com um motivo':'manteve com um motivo')+' e disse o que faria você mudar de ideia. Olhe para o telão.';
+    enviar({etapa:'desafio'+d.n,valor:1,atv:id,respostas:{ini:st.ini,mi:st.mi,fim:st.fim,mf:st.mf,mudou:mudou?'Mudou':'Manteve'},textos:t},box.querySelector('[data-sync]'))}
+  desenhar();
+}
+document.querySelectorAll('[data-des]').forEach(desafioCel);
 
 // ---------- idade e entrada com nome ----------
 function aplicarIdade(){if(idade>=13&&idade<=29)$('rdIdade').value=idade;desenharRenda();$('hNome').textContent=aluno||'Você'}
@@ -1789,6 +2102,7 @@ PAINEL.e3b9=function(){return [{t:'Prazo das metas da turma',tipo:'barras',k:'ti
   {t:'A meta média da turma',tipo:'medias',itens:[['valor','Valor médio','R$'],['prazo','Prazo médio','meses']]}]};
 PAINEL.e3b10=function(){return [{t:'Como a turma pode ganhar dinheiro',tipo:'nuvem',k:'lista'}]};
 PAINEL.e3b11=function(){return [{t:'Contracheque: primeira tentativa',tipo:'acerto',moeda:true,itens:[['inss','INSS (certo: R$ 75)','75'],['liq','Salário líquido (certo: R$ 865)','865']]}]};
+['e1d','e2d','e3d'].forEach(function(id){PAINEL[id]=function(){var d=DES[id],nm={};d.ops.forEach(function(o){nm[o[0]]=o[1]});return [{t:'Escolha inicial',tipo:'barras',k:'ini',nomes:nm},{t:'Depois da nova condição',tipo:'barras',k:'fim',nomes:nm},{t:'Quem mudou de ideia',tipo:'barras',k:'mudou'},{t:'Motivos antes da revelação',tipo:'nuvem',k:'mi'},{t:'Motivos depois',tipo:'nuvem',k:'mf'}]}});
 ['e1q','e2q','e3q'].forEach(function(id){PAINEL[id]=function(){var Q=QDEF[id];return [{t:'Acertos de primeira, por pergunta',tipo:'acerto',itens:Q.map(function(q,i){var nm={};q.o.forEach(function(op,k){nm[String(k)]=op});return ['q'+i,(i+1)+'. '+q.t,String(q.c),nm]})}]}});
 var CORES_NUVEM=['var(--navy)','var(--goldtxt)','var(--live)','var(--navy)','var(--muted)'];
 function desenharCard(cfg,dados){

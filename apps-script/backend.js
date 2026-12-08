@@ -17,6 +17,9 @@ var ETAPAS = {
   renda:        { titulo: 'E3·10 Possibilidades de renda', total: 1 },
   contracheque: { titulo: 'E3·11 Contracheque (acertos)', total: 2 },
   quiz3:        { titulo: 'E3 Quiz (acertos)', total: 5 },
+  desafio1:     { titulo: 'E1 Desafio de decisão', total: 1 },
+  desafio2:     { titulo: 'E2 Desafio de decisão', total: 1 },
+  desafio3:     { titulo: 'E3 Desafio de decisão', total: 1 },
   entrega:      { titulo: 'ENTREGA FINAL', total: 1 },
   aval1:        { titulo: 'E1 Reflexão do encontro', total: 1 },
   aval2:        { titulo: 'E2 Reflexão do encontro', total: 1 },
@@ -29,7 +32,10 @@ var TEXTOS = {
   orcamento: 'Orçamento',
   metas: 'Metas',
   renda: 'Renda possível',
-  plano: 'Plano final'
+  plano: 'Plano final',
+  desafio1: 'E1 Desafio: antes e depois',
+  desafio2: 'E2 Desafio: antes e depois',
+  desafio3: 'E3 Desafio: antes e depois'
 };
 // A coluna "Código" guarda um código secreto de cada navegador: só ele atualiza a própria linha.
 // Para liberar o aluno em outro computador, apague o código dele na planilha.
@@ -40,7 +46,7 @@ var FIXAS = ['Aluno', 'Idade', 'Entrou em', 'Última atividade'];
 // B3 = SIM/NÃO (site completo liberado para os alunos). Pode ser editada direto na planilha.
 var CONTROLE = 'Controle';
 var ATIVIDADES = ['e1b1', 'e1b2', 'e1b3', 'e1b4', 'e1q', 'e2b5', 'e2b6', 'e2b7', 'e2b8', 'e2q',
-  'e3b9', 'e3b10', 'e3b11', 'e3q', 'e3b12', 'e1r', 'e2r', 'e3r'];
+  'e3b9', 'e3b10', 'e3b11', 'e3q', 'e3b12', 'e1r', 'e2r', 'e3r', 'e1d', 'e2d', 'e3d'];
 
 function soValidas(lista) {
   return ATIVIDADES.filter(function (a) { return lista.indexOf(a) >= 0; });

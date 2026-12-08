@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 660" role="img" aria-labelledby="title"><title id="title">Fatura do cartão · exemplo fictício para aula</title>
+<rect width="1080" height="660" fill="#edf1f2"/><rect x="22" y="20" width="1036" height="620" rx="14" fill="#fff"/><g font-family="Arial, sans-serif" fill="#173647">
+<text x="62" y="77" font-size="17">EDUCAÇÃO FINANCEIRA     /     DOCUMENTO FICTÍCIO</text>
+<text x="60" y="150" font-size="49">Fatura do cartão</text><text x="62" y="195" font-size="24">Período de compras · 1 a 31 de maio</text>
+<rect x="50" y="230" width="980" height="50" rx="5" fill="#e3eeed"/>
+<text x="62" y="263" font-size="20">Data</text><text x="473" y="263" font-size="20">Lançamento</text><text x="1007" y="263" font-size="20" text-anchor="end">Valor</text>
+<text x="62" y="327" font-size="24">03 MAI</text><text x="473" y="327" font-size="24">Mercado</text><text x="1007" y="327" font-size="24" text-anchor="end">R$ 240,00</text><path d="M62 344H1007" stroke="#d1dcde"/>
+<text x="62" y="385" font-size="24">12 MAI</text><text x="473" y="385" font-size="24">Material de estudo</text><text x="1007" y="385" font-size="24" text-anchor="end">R$ 160,00</text><path d="M62 402H1007" stroke="#d1dcde"/>
+<text x="62" y="443" font-size="24">23 MAI</text><text x="473" y="443" font-size="24">Transporte</text><text x="1007" y="443" font-size="24" text-anchor="end">R$ 100,00</text><path d="M62 460H1007" stroke="#d1dcde"/>
+<text x="62" y="501" font-size="24">10 JUN</text><text x="473" y="501" font-size="24">Vencimento · pagamento mínimo</text><text x="1007" y="501" font-size="24" text-anchor="end">R$ 75,00</text><path d="M62 518H1007" stroke="#d1dcde"/>
+<rect x="50" y="552" width="980" height="65" rx="6" fill="#173647"/><g fill="white"><text x="70" y="595" font-size="26">Total da fatura</text><text x="1004" y="595" font-size="32" text-anchor="end">R$ 500,00</text></g></g></svg>
