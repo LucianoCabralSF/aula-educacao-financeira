@@ -171,8 +171,14 @@ function doPost(e) {
   var d;
   try { d = JSON.parse((e && e.postData && e.postData.contents) || '{}'); }
   catch (err) { return json({ ok: false, erro: 'Pedido inválido.' }); }
-  // Professor fora da fila: senha errada espera 1,5 s sem travar a gravação dos alunos
-  if (d.acao === 'login' || d.acao === 'config') return acaoProfessor(d);
+  // Professor fora da fila dos alunos: senha errada espera 1,5 s sem travar a gravação deles.
+  // As tentativas de senha passam uma de cada vez numa fila própria (trava do documento),
+  // para que pedidos em paralelo não acelerem quem tenta adivinhar a senha.
+  if (d.acao === 'login' || d.acao === 'config') {
+    var trava = LockService.getDocumentLock();
+    if (trava && !trava.tryLock(15000)) return json({ ok: false, erro: 'Servidor ocupado. Tente de novo em instantes.' });
+    try { return acaoProfessor(d); } finally { if (trava) trava.releaseLock(); }
+  }
   var lock = LockService.getScriptLock();
   lock.waitLock(60000); // turma inteira terminando junto: espera na fila em vez de falhar
   try {
