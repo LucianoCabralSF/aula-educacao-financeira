@@ -168,11 +168,14 @@ function acaoProfessor(d) {
 
 // Recebe {nome, codigo, idade?, etapa?, valor?, textos?}; guarda a melhor tentativa de cada etapa
 function doPost(e) {
+  var d;
+  try { d = JSON.parse((e && e.postData && e.postData.contents) || '{}'); }
+  catch (err) { return json({ ok: false, erro: 'Pedido inválido.' }); }
+  // Professor fora da fila: senha errada espera 1,5 s sem travar a gravação dos alunos
+  if (d.acao === 'login' || d.acao === 'config') return acaoProfessor(d);
   var lock = LockService.getScriptLock();
   lock.waitLock(60000); // turma inteira terminando junto: espera na fila em vez de falhar
   try {
-    var d = JSON.parse((e && e.postData && e.postData.contents) || '{}');
-    if (d.acao === 'login' || d.acao === 'config') return acaoProfessor(d);
     var nome = limpar(d.nome, 60);
     if (!nome) return json({ ok: false, erro: 'Informe o nome.' });
     var codigo = String(d.codigo || '');
